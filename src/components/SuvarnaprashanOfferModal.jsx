@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShoppingCart, Zap, Sparkles, ShieldCheck, Check, Copy, Tag } from 'lucide-react';
+import { X, ShoppingCart, Zap, Sparkles, ShieldCheck } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
@@ -17,21 +17,17 @@ const SUVARNA_PRODUCT = {
     packSize: '15ml',
     sku: 'HRD-SUV-001',
     category: 'Child care',
-    countInStock: 100,
+    countInStock: 91,
     gst: 0,
     weight: 0.2,
 };
 
-const PROMO_CODE = 'WELCOME20';
-const DISCOUNTED_PRICE = 719; // 899 - 20% = ~719
-
 const SuvarnaprashanOfferModal = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const [copied, setCopied] = useState(false);
     const [isAdding, setIsAdding] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
-    const { addToCart, openCartDrawer, applyCouponCode } = useCart();
+    const { addToCart, openCartDrawer } = useCart();
     const { addToast } = useToast() || {};
 
     useEffect(() => {
@@ -49,7 +45,6 @@ const SuvarnaprashanOfferModal = () => {
             const timer = setTimeout(() => {
                 setIsOpen(true);
                 trackWebsiteEvent('offer_modal_view', {
-                    offer: 'WELCOME20',
                     product: SUVARNA_PRODUCT.name,
                 });
             }, 1800);
@@ -63,23 +58,12 @@ const SuvarnaprashanOfferModal = () => {
         sessionStorage.setItem('hridved_suvarna_popup_seen', 'true');
     };
 
-    const handleCopyCode = () => {
-        navigator.clipboard.writeText(PROMO_CODE);
-        setCopied(true);
-        if (addToast) addToast(`Coupon ${PROMO_CODE} copied to clipboard!`, 'success');
-        setTimeout(() => setCopied(false), 2000);
-    };
-
     const handleAddToCart = async () => {
         setIsAdding(true);
         addToCart(SUVARNA_PRODUCT, 1);
         trackLeadEvent({ actionType: 'add_to_cart', product: SUVARNA_PRODUCT });
-        
-        if (applyCouponCode) {
-            applyCouponCode(PROMO_CODE).catch(() => {});
-        }
 
-        if (addToast) addToast('Suvarnaprashan Drops added with 20% OFF coupon!', 'success');
+        if (addToast) addToast('Suvarnaprashan Drops added to your bag!', 'success');
         handleClose();
 
         setTimeout(() => {
@@ -92,10 +76,6 @@ const SuvarnaprashanOfferModal = () => {
         setIsAdding(true);
         addToCart(SUVARNA_PRODUCT, 1);
         trackLeadEvent({ actionType: 'buy_now', product: SUVARNA_PRODUCT });
-
-        if (applyCouponCode) {
-            applyCouponCode(PROMO_CODE).catch(() => {});
-        }
 
         handleClose();
         navigate('/checkout/address');
@@ -128,27 +108,27 @@ const SuvarnaprashanOfferModal = () => {
                         className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden border border-amber-200/50 my-auto z-10 font-body"
                     >
                         {/* Header Banner */}
-                        <div className="bg-gradient-to-r from-primary via-[#0c4028] to-primary text-white p-3.5 sm:p-4 text-center relative overflow-hidden">
+                        <div className="bg-gradient-to-r from-primary via-[#0c4028] to-primary text-white p-4 sm:p-5 text-center relative overflow-hidden">
                             <div className="absolute -right-6 -top-6 w-24 h-24 bg-secondary/20 rounded-full blur-xl pointer-events-none" />
                             <div className="flex items-center justify-center gap-2">
                                 <Sparkles size={16} className="text-secondary animate-pulse" />
                                 <span className="text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-secondary">
-                                    Special Welcome Offer
+                                    Classical Bal Sanskar
                                 </span>
                                 <Sparkles size={16} className="text-secondary animate-pulse" />
                             </div>
                             <h2 
                                 id="offer-modal-title"
-                                className="text-base sm:text-xl font-display font-black text-white mt-0.5"
+                                className="text-base sm:text-xl font-display font-black text-white mt-1"
                             >
-                                Get Flat 20% OFF on Suvarnaprashan Drops!
+                                Hridved 24K Gold Suvarnaprashan Drops
                             </h2>
 
                             {/* Close Button */}
                             <button
                                 onClick={handleClose}
                                 aria-label="Close offer popup"
-                                className="absolute right-3 top-3 p-1.5 rounded-full bg-white/10 hover:bg-white/25 text-white/90 hover:text-white transition-colors cursor-pointer"
+                                className="absolute right-3.5 top-3.5 p-1.5 rounded-full bg-white/10 hover:bg-white/25 text-white/90 hover:text-white transition-colors cursor-pointer"
                             >
                                 <X size={18} />
                             </button>
@@ -156,7 +136,7 @@ const SuvarnaprashanOfferModal = () => {
 
                         {/* Modal Body */}
                         <div className="p-4 sm:p-6 bg-[#FDFBF7]">
-                            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-5">
+                            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-6">
                                 {/* Product Image Card */}
                                 <div className="relative w-36 sm:w-44 shrink-0 aspect-square rounded-2xl bg-white p-2 border border-amber-200/60 shadow-sm flex items-center justify-center">
                                     <img
@@ -164,81 +144,56 @@ const SuvarnaprashanOfferModal = () => {
                                         alt={SUVARNA_PRODUCT.name}
                                         className="w-full h-full object-contain hover:scale-105 transition-transform duration-300"
                                     />
-                                    {/* 20% OFF Badge */}
-                                    <div className="absolute -top-2.5 -left-2 bg-gradient-to-r from-secondary to-[#c59e2b] text-primary text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-md uppercase tracking-wider">
-                                        20% OFF
-                                    </div>
                                     {/* 24K Gold Badge */}
+                                    <div className="absolute -top-2.5 -left-2 bg-gradient-to-r from-secondary to-[#c59e2b] text-primary text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-md uppercase tracking-wider flex items-center gap-1">
+                                        <Sparkles size={11} /> 24K Gold Ash
+                                    </div>
+                                    {/* Ayush Certified Badge */}
                                     <div className="absolute -bottom-2 right-2 bg-emerald-800 text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-xs flex items-center gap-1">
                                         <ShieldCheck size={11} className="text-secondary" />
-                                        <span>24K Gold</span>
+                                        <span>100% Ayush Certified</span>
                                     </div>
                                 </div>
 
                                 {/* Product Info & Pricing */}
                                 <div className="text-center sm:text-left flex-1">
-                                    <div className="inline-block bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-md border border-emerald-200 mb-1">
+                                    <div className="inline-block bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-md border border-emerald-200 mb-1.5">
                                         👶 For Kids (0 - 16 Years)
                                     </div>
                                     <h3 className="text-sm sm:text-base font-bold text-gray-900 leading-snug">
                                         Hridved 24K Gold Suvarnaprashan Drops (15ml)
                                     </h3>
-                                    <p className="text-[11px] sm:text-xs text-gray-500 mt-1 leading-relaxed">
-                                        Classical Ayurvedic memory, immunity, and growth drops prepared with certified Swarna Bhasma.
+                                    <p className="text-[11px] sm:text-xs text-gray-500 mt-1.5 leading-relaxed">
+                                        Prepared with 24K Swarna Bhasma, Brahmi, Shankhpushpi, Desi Cow Ghee & Honey for memory, immunity, and healthy growth.
                                     </p>
 
                                     {/* Price Breakdown */}
-                                    <div className="mt-3 flex items-baseline justify-center sm:justify-start gap-2">
+                                    <div className="mt-3 flex items-baseline justify-center sm:justify-start gap-2.5">
                                         <span className="text-2xl sm:text-3xl font-black text-primary font-sans">
-                                            ₹{DISCOUNTED_PRICE}
-                                        </span>
-                                        <span className="text-xs sm:text-sm text-gray-400 line-through">
                                             ₹{SUVARNA_PRODUCT.price}
                                         </span>
-                                        <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-md">
-                                            Save ₹{SUVARNA_PRODUCT.price - DISCOUNTED_PRICE}
+                                        <span className="text-xs sm:text-sm text-gray-400 line-through">
+                                            ₹{SUVARNA_PRODUCT.mrp}
+                                        </span>
+                                        <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2.5 py-0.5 rounded-md">
+                                            Save ₹{SUVARNA_PRODUCT.mrp - SUVARNA_PRODUCT.price}
                                         </span>
                                     </div>
-                                    <p className="text-[10px] text-gray-400 mt-0.5">
-                                        Inclusive of all taxes • Free express shipping
+                                    <p className="text-[10px] text-gray-400 mt-1">
+                                        Inclusive of all statutory taxes • Free Express Shipping
                                     </p>
                                 </div>
                             </div>
 
-                            {/* Promo Code Box */}
-                            <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 mb-5 flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-8 h-8 rounded-xl bg-secondary/30 text-primary flex items-center justify-center shrink-0">
-                                        <Tag size={16} />
-                                    </div>
-                                    <div>
-                                        <span className="text-[10px] uppercase font-bold text-gray-500 block">
-                                            First Order Coupon Code:
-                                        </span>
-                                        <span className="font-mono font-black text-primary text-sm sm:text-base tracking-wider">
-                                            {PROMO_CODE}
-                                        </span>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={handleCopyCode}
-                                    type="button"
-                                    className="px-3 py-1.5 rounded-xl bg-white border border-secondary text-primary font-bold text-xs hover:bg-secondary/15 transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                                >
-                                    {copied ? <Check size={13} className="text-emerald-700" /> : <Copy size={13} />}
-                                    <span>{copied ? 'Copied!' : 'Copy'}</span>
-                                </button>
-                            </div>
-
                             {/* Action Buttons: Buy Now & Add to Cart */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <button
                                     onClick={handleBuyNow}
                                     disabled={isAdding}
                                     className="w-full py-3.5 px-4 bg-gradient-to-r from-secondary to-[#c59e2b] text-primary font-black text-xs uppercase tracking-wider rounded-2xl hover:brightness-105 transition-all shadow-md active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <Zap size={15} className="fill-current shrink-0" />
-                                    <span>Buy Now @ ₹{DISCOUNTED_PRICE}</span>
+                                    <span>Buy Now @ ₹{SUVARNA_PRODUCT.price}</span>
                                 </button>
 
                                 <button
