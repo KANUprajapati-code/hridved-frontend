@@ -4,6 +4,7 @@ import Footer from './Footer';
 import MobileNavigation from './MobileNavigation';
 import CartDrawer from './CartDrawer';
 import AIAssistantModal from './AIAssistantModal';
+import SuvarnaprashanOfferModal from './SuvarnaprashanOfferModal';
 
 const MainLayout = () => {
     return (
@@ -24,6 +25,7 @@ const MainLayout = () => {
             <Footer />
             <CartDrawer />
             <AIAssistantModal />
+            <SuvarnaprashanOfferModal />
         </div>
     );
 };
