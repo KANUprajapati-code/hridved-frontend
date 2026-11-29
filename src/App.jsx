@@ -147,6 +147,8 @@ if (typeof window !== 'undefined') {
             import('./pages/CategoryLandingPage');
             import('./pages/CartPage');
             import('./pages/CheckoutAddressPage');
+            import('./pages/CheckoutShippingPage');
+            import('./pages/CheckoutPaymentPage');
             import('./pages/ProfilePage');
         } catch {
             // Silently ignore idle preload errors

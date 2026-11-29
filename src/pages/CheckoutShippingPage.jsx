@@ -10,15 +10,28 @@ import ScrollReveal from '../components/ScrollReveal';
 import { Truck, MapPin, Check, ChevronLeft, ArrowRight } from 'lucide-react';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
 
+const DEFAULT_SHIPPING_OPTIONS = [
+    {
+        type: 'Standard',
+        days: '3-5 Days',
+        charge: 0,
+        description: 'Standard Express Delivery (Free Delivery)',
+        provider: 'Delhivery / Xpressbees'
+    }
+];
+
 export default function CheckoutShippingPage() {
     const navigate = useNavigate();
     const { cart } = useCart();
     const { checkoutData, updateShippingMethod, updateStep, setErrorMessage, clearError, setShippingOptions, shippingOptions } = useCheckout();
 
+    const activeOptions = useMemo(() => {
+        return (shippingOptions && shippingOptions.length > 0) ? shippingOptions : DEFAULT_SHIPPING_OPTIONS;
+    }, [shippingOptions]);
+
     const [selectedMethod, setSelectedMethod] = useState(checkoutData.shippingMethod || 'Standard');
-    const [shippingProvider, setShippingProvider] = useState('Local Courier');
-    const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const [isCheckingCourier, setIsCheckingCourier] = useState(false);
 
     const addressPincode = checkoutData.address?.pincode;
 
@@ -31,7 +44,7 @@ export default function CheckoutShippingPage() {
         let isMounted = true;
         const fetchRates = async () => {
             try {
-                setLoading(true);
+                setIsCheckingCourier(true);
                 clearError();
                 const cartItems = cart?.cartItems || [];
                 const totalWeight = cartItems.reduce((acc, item) => acc + (Number(item.weight || 0.5) * item.qty), 0);
@@ -46,28 +59,16 @@ export default function CheckoutShippingPage() {
                 if (!isMounted) return;
 
                 const options = data.shippingOptions || [];
-                setShippingOptions(options);
-
                 if (options.length > 0) {
+                    setShippingOptions(options);
                     setSelectedMethod(prev => prev || options[0].type);
                 }
             } catch (error) {
-                console.error('Error fetching shipping rates:', error);
-                const defaultOptions = [
-                    {
-                        type: 'Standard',
-                        days: '3-5',
-                        charge: 0,
-                        description: 'Standard Delivery (Free Delivery)',
-                        provider: 'Local Courier'
-                    }
-                ];
-                if (isMounted) {
-                    setShippingOptions(defaultOptions);
-                    setSelectedMethod(prev => prev || 'Standard');
+                if (isMounted && (!shippingOptions || shippingOptions.length === 0)) {
+                    setShippingOptions(DEFAULT_SHIPPING_OPTIONS);
                 }
             } finally {
-                if (isMounted) setLoading(false);
+                if (isMounted) setIsCheckingCourier(false);
             }
         };
 
@@ -85,12 +86,12 @@ export default function CheckoutShippingPage() {
             setSubmitting(true);
             clearError();
 
-            const selectedShipping = shippingOptions.find(s => s.type === selectedMethod);
+            const selectedShipping = activeOptions.find(s => s.type === selectedMethod) || activeOptions[0];
             if (selectedShipping) {
                 trackWebsiteEvent('add_shipping_info', {
                     shippingMethod: selectedMethod,
                 });
-                updateShippingMethod(selectedMethod, selectedShipping.charge, selectedShipping.provider || 'Wayuvega');
+                updateShippingMethod(selectedMethod, selectedShipping.charge, selectedShipping.provider || 'Delhivery / Xpressbees');
                 updateStep(3);
                 navigate('/checkout/payment');
             }
@@ -112,22 +113,6 @@ export default function CheckoutShippingPage() {
             grandTotal: Math.max(0, sub + shipping - discount)
         };
     }, [cart?.cartItems, checkoutData.discount, checkoutData.shippingCost]);
-
-    if (loading) {
-        return (
-            <AnimatedPage>
-                <div className="bg-background min-h-screen py-8">
-                    <div className="container mx-auto px-4 max-w-4xl">
-                        <CheckoutStepIndicator />
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
-                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto mb-4"></div>
-                            <p className="text-gray-500">Loading shipping options...</p>
-                        </div>
-                    </div>
-                </div>
-            </AnimatedPage>
-        );
-    }
 
     return (
         <AnimatedPage>
@@ -167,13 +152,13 @@ export default function CheckoutShippingPage() {
                                 <Truck size={18} className="text-primary" /> Select Shipping Method
                             </h2>
 
-                            {shippingOptions.length === 0 ? (
+                            {activeOptions.length === 0 ? (
                                 <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 text-center text-yellow-800">
                                     <p>No shipping options available for this pincode.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
-                                    {shippingOptions.map((option, index) => (
+                                    {activeOptions.map((option, index) => (
                                         <ScrollReveal key={option.type} delay={index * 0.1}>
                                             <div
                                                 className={`border-2 rounded-xl p-4 md:p-6 cursor-pointer transition-all flex items-center gap-4 ${selectedMethod === option.type

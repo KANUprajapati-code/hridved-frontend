@@ -15,25 +15,52 @@ export default function CheckoutAddressPage() {
     const navigate = useNavigate();
     const { user, openAuthModal } = useAuth();
     const { cart } = useCart();
-    const { updateAddress, updateStep, setErrorMessage, clearError, checkoutData, setOrderId } = useCheckout();
+    const { updateAddress, updateShippingMethod, updateStep, setErrorMessage, clearError, checkoutData, setOrderId } = useCheckout();
 
-    const [addresses, setAddresses] = useState([]);
-    const [selectedAddressId, setSelectedAddressId] = useState(null);
-    const [showForm, setShowForm] = useState(false);
-    const [loading, setLoading] = useState(true);
+    // Hydrate initial addresses immediately from memory/cache with zero loading delay
+    const initialGuestAddr = useMemo(() => {
+        try {
+            return JSON.parse(localStorage.getItem('shippingAddress') || 'null') || checkoutData.address;
+        } catch {
+            return checkoutData.address;
+        }
+    }, []);
+
+    const [addresses, setAddresses] = useState(() => {
+        try {
+            const cached = JSON.parse(localStorage.getItem('savedAddresses') || 'null');
+            if (Array.isArray(cached) && cached.length > 0) return cached;
+            if (initialGuestAddr) return [initialGuestAddr];
+            return [];
+        } catch {
+            return initialGuestAddr ? [initialGuestAddr] : [];
+        }
+    });
+
+    const [selectedAddressId, setSelectedAddressId] = useState(() => {
+        return checkoutData.address?._id || initialGuestAddr?._id || null;
+    });
+
+    const [showForm, setShowForm] = useState(() => {
+        if (!user && !checkoutData.address && !initialGuestAddr) return true;
+        if (addresses.length === 0) return true;
+        return false;
+    });
+
+    const [loading, setLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
 
-    const [formData, setFormData] = useState({
-        fullName: '',
-        mobileNumber: '',
-        email: user?.email || '',
-        pincode: '',
-        state: '',
-        city: '',
-        houseNumber: '',
-        landmark: '',
-        addressType: 'Home',
-    });
+    const [formData, setFormData] = useState(() => ({
+        fullName: initialGuestAddr?.fullName || '',
+        mobileNumber: initialGuestAddr?.mobileNumber || '',
+        email: user?.email || initialGuestAddr?.email || '',
+        pincode: initialGuestAddr?.pincode || '',
+        state: initialGuestAddr?.state || '',
+        city: initialGuestAddr?.city || '',
+        houseNumber: initialGuestAddr?.houseNumber || '',
+        landmark: initialGuestAddr?.landmark || '',
+        addressType: initialGuestAddr?.addressType || 'Home',
+    }));
 
     const [formErrors, setFormErrors] = useState({});
     const [pincodeChecking, setPincodeChecking] = useState(false);
@@ -45,8 +72,14 @@ export default function CheckoutAddressPage() {
             return;
         }
         setPincodeChecking(true);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2000); // 2s max timeout
+
         try {
-            const resp = await fetch(`https://api.postalpincode.in/pincode/${code}`);
+            const resp = await fetch(`https://api.postalpincode.in/pincode/${code}`, {
+                signal: controller.signal
+            });
+            clearTimeout(timeoutId);
             const data = await resp.json();
             if (data && data[0] && data[0].Status === 'Success' && data[0].PostOffice?.length > 0) {
                 const po = data[0].PostOffice[0];
@@ -60,6 +93,7 @@ export default function CheckoutAddressPage() {
                 setPincodeNotice('✓ Pincode verified. Express & Standard Delivery Available across India.');
             }
         } catch (e) {
+            clearTimeout(timeoutId);
             setPincodeNotice('✓ Standard Delivery Available across India.');
         } finally {
             setPincodeChecking(false);
@@ -76,51 +110,30 @@ export default function CheckoutAddressPage() {
         }
     }, []);
 
-    // Stabilized address fetching (Only runs on initial mount or when login status changes)
+    // Non-blocking address sync for logged-in users
     useEffect(() => {
         let isMounted = true;
+        if (!user) return;
 
         const fetchAddresses = async () => {
             try {
-                if (user) {
-                    const { data } = await api.get('/addresses');
-                    if (!isMounted) return;
-                    setAddresses(data);
-                    if (data.length === 0) {
-                        setShowForm(true);
-                    }
-                    if (checkoutData.address?._id) {
-                        setSelectedAddressId(checkoutData.address._id);
-                    } else if (data.length > 0) {
-                        setSelectedAddressId(data[0]._id);
-                    }
-                } else {
-                    // Guest checkout support
-                    if (checkoutData.address) {
-                        const guestAddr = checkoutData.address;
-                        if (!isMounted) return;
-                        setAddresses([guestAddr]);
-                        setSelectedAddressId(guestAddr._id);
-                        setFormData(prev => ({
-                            ...prev,
-                            fullName: guestAddr.fullName || '',
-                            mobileNumber: guestAddr.mobileNumber || '',
-                            pincode: guestAddr.pincode || '',
-                            state: guestAddr.state || '',
-                            city: guestAddr.city || '',
-                            houseNumber: guestAddr.houseNumber || '',
-                            landmark: guestAddr.landmark || '',
-                            addressType: guestAddr.addressType || 'Home',
-                        }));
-                    } else {
-                        if (isMounted) setShowForm(true);
-                    }
+                const { data } = await api.get('/addresses');
+                if (!isMounted) return;
+                setAddresses(data);
+                try {
+                    localStorage.setItem('savedAddresses', JSON.stringify(data));
+                } catch {}
+
+                if (data.length === 0 && !initialGuestAddr) {
+                    setShowForm(true);
+                }
+                if (checkoutData.address?._id) {
+                    setSelectedAddressId(checkoutData.address._id);
+                } else if (!selectedAddressId && data.length > 0) {
+                    setSelectedAddressId(data[0]._id);
                 }
             } catch (error) {
-                console.error('Error fetching addresses:', error);
-                if (isMounted) setErrorMessage('Failed to load addresses');
-            } finally {
-                if (isMounted) setLoading(false);
+                // Silently keep using local/cached addresses
             }
         };
 
@@ -211,6 +224,8 @@ export default function CheckoutAddressPage() {
                 setShowForm(false);
                 updateAddress(savedAddr);
                 localStorage.setItem('shippingAddress', JSON.stringify(savedAddr));
+                // Pre-configure Free Standard Delivery so Step 2 / 3 have zero delay
+                updateShippingMethod('Standard', 0, 'Delhivery / Xpressbees');
                 updateStep(2);
                 navigate('/checkout/shipping');
                 return;
@@ -235,6 +250,7 @@ export default function CheckoutAddressPage() {
             if (selectedAddr) {
                 updateAddress(selectedAddr);
                 localStorage.setItem('shippingAddress', JSON.stringify(selectedAddr));
+                updateShippingMethod('Standard', 0, 'Delhivery / Xpressbees');
                 updateStep(2);
                 navigate('/checkout/shipping');
             } else {
@@ -257,22 +273,6 @@ export default function CheckoutAddressPage() {
             grandTotal: Math.max(0, sub - discount)
         };
     }, [cart?.cartItems, checkoutData.discount]);
-
-    if (loading) {
-        return (
-            <AnimatedPage>
-                <div className="bg-background min-h-screen py-8">
-                    <div className="container mx-auto px-4 max-w-4xl">
-                        <CheckoutStepIndicator />
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
-                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto mb-4"></div>
-                            <p className="text-gray-500">Loading addresses...</p>
-                        </div>
-                    </div>
-                </div>
-            </AnimatedPage>
-        );
-    }
 
     return (
         <AnimatedPage>
