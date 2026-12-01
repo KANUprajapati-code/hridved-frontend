@@ -27,13 +27,51 @@ import BulkEnquiryModal from '../components/BulkEnquiryModal';
 import { trackLeadEvent } from '../utils/tracking';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
 import { prefetchCheckoutAssets } from '../utils/checkoutPrefetch';
+import { getCachedProduct, fetchProductFast } from '../utils/productCache';
+
+const getInitialCachedProductById = (targetId) => {
+    const direct = getCachedProduct(targetId);
+    if (direct) return direct;
+    try {
+        for (const key of ['hridved_cached_bestsellers', 'hridved_cached_shop_products']) {
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            const list = Array.isArray(parsed) ? parsed : parsed?.products || [];
+            const found = list.find((p) => p?._id === targetId);
+            if (found) return found;
+        }
+    } catch {
+        // ignore storage errors
+    }
+    return null;
+};
+
+const getInitialRelatedFromCache = (targetId, category) => {
+    try {
+        for (const key of ['hridved_cached_shop_products', 'hridved_cached_bestsellers']) {
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            const list = Array.isArray(parsed) ? parsed : parsed?.products || [];
+            const matches = list.filter((p) => p?._id && p._id !== targetId && (!category || p.category === category));
+            if (matches.length > 0) return matches.slice(0, 4);
+        }
+    } catch {
+        // ignore
+    }
+    return [];
+};
 
 const ProductPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const [product, setProduct] = useState(null);
-    const [relatedProducts, setRelatedProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [product, setProduct] = useState(() => getInitialCachedProductById(id));
+    const [relatedProducts, setRelatedProducts] = useState(() => {
+        const cached = getInitialCachedProductById(id);
+        return getInitialRelatedFromCache(id, cached?.category);
+    });
+    const [loading, setLoading] = useState(() => !getInitialCachedProductById(id));
     const [reviewLoading, setReviewLoading] = useState(false);
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState('');
@@ -56,33 +94,55 @@ const ProductPage = () => {
     const { animateAddToCart } = useFlyingElement();
     const imageRef = useRef(null);
 
-    // Fetch product details & related items
-    const fetchProduct = async () => {
+    // Fetch product details & related items (Stale-While-Revalidate for instant render)
+    const fetchProduct = async ({ silent = false, bypassCache = false } = {}) => {
         try {
-            setLoading(true);
-            const { data } = await api.get(`/products/${id}`);
-            setProduct(data);
+            if (!silent) setLoading(true);
+            const data = await fetchProductFast(id, { bypassCache });
+            if (data) {
+                setProduct(data);
+            }
             setLoading(false);
 
-            // Fetch related products from the same category in background
+            // Fetch related products from cache first, then refresh silently in background
+            const cachedRel = getInitialRelatedFromCache(id, data?.category);
+            if (cachedRel.length > 0 && relatedProducts.length === 0) {
+                setRelatedProducts(cachedRel);
+            }
+
             try {
-                const { data: allProductsData } = await api.get(`/products?category=${encodeURIComponent(data.category || '')}&limit=5`);
+                const { data: allProductsData } = await api.get(
+                    `/products?category=${encodeURIComponent(data?.category || '')}&pageSize=5`
+                );
                 const productsList = allProductsData.products || allProductsData || [];
                 const filtered = productsList
-                    .filter(p => p._id !== data._id)
+                    .filter((p) => p._id !== data?._id)
                     .slice(0, 4);
-                setRelatedProducts(filtered);
+                if (filtered.length > 0) {
+                    setRelatedProducts(filtered);
+                }
             } catch (err) {
-                console.debug("Related products fetch skipped", err);
+                console.debug('Related products fetch skipped', err);
             }
         } catch (error) {
-            console.error("Error fetching product", error);
+            console.error('Error fetching product', error);
             setLoading(false);
         }
     };
 
     useEffect(() => {
-        fetchProduct();
+        const cached = getInitialCachedProductById(id);
+        if (cached) {
+            setProduct(cached);
+            setRelatedProducts(getInitialRelatedFromCache(id, cached.category));
+            setLoading(false);
+        } else {
+            setProduct(null);
+            setRelatedProducts([]);
+            setLoading(true);
+        }
+        setSelectedVariantId('single');
+        fetchProduct({ silent: Boolean(cached) });
         window.scrollTo(0, 0);
     }, [id]);
 
@@ -280,7 +340,7 @@ const ProductPage = () => {
             setRating(5);
             setComment('');
             setReviewImages([]);
-            fetchProduct();
+            fetchProduct({ silent: true, bypassCache: true });
         } catch (error) {
             if (addToast) addToast(error.response?.data?.message || 'Failed to submit review', 'error');
         } finally {

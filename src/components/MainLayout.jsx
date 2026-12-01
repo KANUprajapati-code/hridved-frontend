@@ -3,7 +3,6 @@ import Header from './Header';
 import Footer from './Footer';
 import MobileNavigation from './MobileNavigation';
 import CartDrawer from './CartDrawer';
-import AIAssistantModal from './AIAssistantModal';
 import SuvarnaprashanOfferModal from './SuvarnaprashanOfferModal';
 import WhatsAppSupportButton from './WhatsAppSupportButton';
 
@@ -25,7 +24,6 @@ const MainLayout = () => {
             <MobileNavigation />
             <Footer />
             <CartDrawer />
-            <AIAssistantModal />
             <WhatsAppSupportButton />
             <SuvarnaprashanOfferModal />
         </div>

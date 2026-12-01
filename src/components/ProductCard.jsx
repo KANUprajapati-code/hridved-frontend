@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import ProductImage from './ProductImage';
 import { useFlyingElement } from '../hooks/useFlyingElement';
 import { trackLeadEvent } from '../utils/tracking';
+import { prefetchProductDetail, seedProductPreview } from '../utils/productCache';
 
 /**
  * ProductCard Component (Prompt 06 Deliverable)
@@ -49,8 +50,9 @@ const ProductCard = ({ product, onQuickView }) => {
                         className="w-full h-full block focus:outline-none focus:ring-2 focus:ring-primary" 
                         ref={imageRef}
                         aria-label={`View details for ${product.name}`}
-                        onMouseEnter={() => import('../pages/ProductPage')}
-                        onTouchStart={() => import('../pages/ProductPage')}
+                        onMouseEnter={() => prefetchProductDetail(product._id, product)}
+                        onTouchStart={() => prefetchProductDetail(product._id, product)}
+                        onClick={() => seedProductPreview(product)}
                     >
                         <ProductImage
                             src={product.image}

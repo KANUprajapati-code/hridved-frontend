@@ -47,7 +47,7 @@ const ProductEditPage = () => {
 
         const fetchProduct = async () => {
             try {
-                const { data } = await api.get(`/products/${id}`);
+                const { data } = await api.get(`/products/${id}?noCache=true&t=${Date.now()}`);
                 setName(data.name || '');
                 setPrice(data.price || 0);
                 setMrp(data.mrp || 0);
