@@ -26,8 +26,8 @@ const AnimatedButton = ({
       onClick={onClick}
       disabled={disabled}
       className={`
-        relative rounded-xl font-medium transition-all duration-300 ease-in-out
-        hover:shadow-md hover:scale-[1.02] active:scale-[0.98]
+        relative rounded-xl font-medium transition-transform duration-100 ease-out
+        hover:shadow-md hover:scale-[1.01] active:scale-[0.98]
         ${sizeClasses[size] || sizeClasses.md}
         ${variantClasses[variant] || variantClasses.primary}
         ${disabled ? 'opacity-50 cursor-not-allowed hover:scale-100 hover:shadow-none' : 'cursor-pointer'}

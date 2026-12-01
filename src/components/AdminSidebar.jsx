@@ -1,10 +1,39 @@
+import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, ShoppingBag, ShoppingCart, Users, FileText, LogOut, MessageSquare, Layout, ListOrdered, Tag, ArrowLeft, X, Truck, Calendar, Megaphone, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
+const PRELOAD_MAP = {
+    '/admin': () => import('../pages/admin/AdminDashboard'),
+    '/admin/system-health': () => import('../pages/admin/SystemHealthPage'),
+    '/admin/marketing': () => import('../pages/admin/AudienceMarketingPage'),
+    '/admin/website-analytics': () => import('../pages/admin/WebsiteAnalyticsPage'),
+    '/admin/productlist': () => import('../pages/admin/ProductListPage'),
+    '/admin/orderlist': () => import('../pages/admin/OrderListPage'),
+    '/admin/userlist': () => import('../pages/admin/UserListPage'),
+    '/admin/doctorlist': () => import('../pages/admin/DoctorListPage'),
+    '/admin/doctor-bookings': () => import('../pages/admin/DoctorBookingListPage'),
+    '/admin/categorylist': () => import('../pages/admin/CategoryListPage'),
+    '/admin/promocodelist': () => import('../pages/admin/PromoCodeListPage'),
+    '/admin/homepage': () => import('../pages/admin/HomePageEdit'),
+    '/admin/contactlist': () => import('../pages/admin/ContactListPage'),
+    '/admin/bloglist': () => import('../pages/admin/BlogListPage'),
+    '/admin/shipping': () => import('../pages/admin/ShippingSettingsPage'),
+};
+
 const AdminSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
     const location = useLocation();
     const { logout } = useAuth();
+
+    useEffect(() => {
+        const t = setTimeout(() => {
+            PRELOAD_MAP['/admin/marketing']?.().catch(() => {});
+            PRELOAD_MAP['/admin/website-analytics']?.().catch(() => {});
+            PRELOAD_MAP['/admin/orderlist']?.().catch(() => {});
+            PRELOAD_MAP['/admin/userlist']?.().catch(() => {});
+        }, 400);
+        return () => clearTimeout(t);
+    }, []);
 
     const isActive = (path) => {
         return location.pathname === path ? 'bg-white/10 text-white border-l-4 border-secondary' : 'text-gray-300 hover:bg-white/5 hover:text-white';
@@ -74,7 +103,9 @@ const AdminSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
                         <Link
                             key={item.path}
                             to={item.path}
-                            className={`flex items-center gap-3 px-6 py-3 transition-colors ${isActive(item.path)}`}
+                            className={`flex items-center gap-3 px-6 py-3 transition-colors duration-150 ${isActive(item.path)}`}
+                            onMouseEnter={() => PRELOAD_MAP[item.path]?.().catch(() => {})}
+                            onTouchStart={() => PRELOAD_MAP[item.path]?.().catch(() => {})}
                             onClick={() => setIsMobileOpen(false)}
                         >
                             {item.icon}

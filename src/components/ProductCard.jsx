@@ -207,7 +207,7 @@ const ProductCard = ({ product, onQuickView }) => {
                             if (openCartDrawer) openCartDrawer();
                         }}
                         aria-label={`Add ${product.name} to cart`}
-                        className={`w-full h-9 sm:h-9.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5 font-bold text-[10.5px] sm:text-[11px] uppercase tracking-wider active:scale-[0.98] disabled:opacity-50 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${
+                        className={`w-full h-9 sm:h-9.5 rounded-xl transition-colors duration-100 flex items-center justify-center gap-1.5 font-bold text-[10.5px] sm:text-[11px] uppercase tracking-wider active:scale-[0.98] disabled:opacity-50 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${
                             cardAdded
                                 ? 'bg-emerald-700 text-white shadow-sm'
                                 : 'bg-primary text-white hover:bg-opacity-95 hover:shadow-md'
@@ -237,7 +237,7 @@ const ProductCard = ({ product, onQuickView }) => {
                         }}
                         aria-label={`Buy ${product.name} now`}
                         disabled={product.countInStock === 0}
-                        className="w-full h-9 sm:h-9.5 bg-gradient-to-r from-secondary to-[#c59e2b] text-primary rounded-xl hover:brightness-105 hover:shadow-md transition-all duration-300 flex items-center justify-center gap-1.5 font-bold text-[10.5px] sm:text-[11px] uppercase tracking-wider active:scale-[0.98] disabled:opacity-50 text-center cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+                        className="w-full h-9 sm:h-9.5 bg-gradient-to-r from-secondary to-[#c59e2b] text-primary rounded-xl hover:brightness-105 hover:shadow-md transition-transform duration-100 flex items-center justify-center gap-1.5 font-bold text-[10.5px] sm:text-[11px] uppercase tracking-wider active:scale-[0.98] disabled:opacity-50 text-center cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-secondary"
                         title={`Buy ${product.name} Now`}
                     >
                         <Zap size={13} className="shrink-0 fill-current" />

@@ -42,7 +42,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }

@@ -133,7 +133,6 @@ export const CartProvider = ({ children }) => {
         }
 
         try {
-            setServerTotals(prev => ({ ...prev, loading: true }));
             const { data } = await api.post('/cart/recalculate', {
                 cartItems: items,
                 couponCode: code,
@@ -306,7 +305,7 @@ export const CartProvider = ({ children }) => {
             setCart(optimisticCart);
             saveToLocalStorage(optimisticCart);
 
-            // 2. Background non-blocking sync with server
+            // 2. Background non-blocking sync with server (debounced effect recalculates totals once)
             if (user) {
                 api.post('/cart', cartItemData)
                     .then(({ data }) => {
@@ -319,9 +318,6 @@ export const CartProvider = ({ children }) => {
                         console.error('Background server cart sync skipped or failed:', err?.message);
                     });
             }
-
-            // 3. Background totals recalculation
-            recalculateServerTotals(optimisticCart.cartItems, appliedCoupon?.code);
         } catch (error) {
             console.error('Error adding to cart', error);
         }

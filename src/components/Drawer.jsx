@@ -66,7 +66,7 @@ const Drawer = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-300"
+        className="fixed inset-0 bg-black/50 transition-opacity duration-150"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -74,7 +74,7 @@ const Drawer = ({
       {/* Drawer Surface */}
       <div
         className={`
-          fixed bg-white shadow-2xl border-accent/30 flex flex-col z-10 transition-transform duration-300 ease-in-out overscroll-contain
+          fixed bg-white shadow-2xl border-accent/30 flex flex-col z-10 transition-transform duration-150 ease-out overscroll-contain
           ${positionStyles[position] || positionStyles.right}
           ${className}
         `}
