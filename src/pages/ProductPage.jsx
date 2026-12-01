@@ -1,12 +1,13 @@
 import { useState, useEffect, useMemo, useRef, useContext } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import api from '../utils/api';
+import api, { getImageUrl } from '../utils/api';
+import { compressImage } from '../utils/imageCompression';
 import { 
     Star, Truck, ShieldCheck, ShoppingCart, Clock, Heart, Zap, 
     ChevronRight, CheckCircle2, AlertCircle, Share2, 
     Sparkles, Leaf, Award, Stethoscope, Building2,
     FileText, HelpCircle, FileCheck, ChevronDown, ChevronUp, Lock,
-    Check, MessageCircle, Banknote, Flame, MapPin
+    Check, MessageCircle, Banknote, Flame, MapPin, Camera, X
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -35,6 +36,9 @@ const ProductPage = () => {
     const [reviewLoading, setReviewLoading] = useState(false);
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState('');
+    const [reviewImages, setReviewImages] = useState([]);
+    const [uploadingReviewImages, setUploadingReviewImages] = useState(false);
+    const [activeReviewLightboxUrl, setActiveReviewLightboxUrl] = useState(null);
     const [qty, setQty] = useState(1);
     const [selectedVariantId, setSelectedVariantId] = useState('single');
     const [activeTab, setActiveTab] = useState('description');
@@ -230,6 +234,36 @@ const ProductPage = () => {
         }
     };
 
+    // Upload Customer Review Photos
+    const handleCustomerReviewImageUpload = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+
+        const remaining = Math.max(0, 3 - reviewImages.length);
+        const chosen = files.slice(0, remaining);
+        if (chosen.length === 0) {
+            if (addToast) addToast('You can upload up to 3 photos per review', 'error');
+            return;
+        }
+
+        try {
+            setUploadingReviewImages(true);
+            const formData = new FormData();
+            for (const file of chosen) {
+                const compressed = await compressImage(file, { quality: 0.72, maxWidth: 1000 });
+                formData.append('images', compressed);
+            }
+            const { data } = await api.post('/upload/multiple', formData);
+            const urls = Array.isArray(data) ? data : [data];
+            setReviewImages((prev) => [...prev, ...urls.filter(Boolean)].slice(0, 3));
+        } catch {
+            if (addToast) addToast('Photo upload failed, please try a smaller image', 'error');
+        } finally {
+            setUploadingReviewImages(false);
+            e.target.value = '';
+        }
+    };
+
     // Submit Customer Review
     const submitReviewHandler = async (e) => {
         e.preventDefault();
@@ -240,10 +274,11 @@ const ProductPage = () => {
 
         try {
             setReviewLoading(true);
-            await api.post(`/products/${id}/reviews`, { rating, comment });
+            await api.post(`/products/${id}/reviews`, { rating, comment, images: reviewImages });
             if (addToast) addToast('Review submitted successfully!', 'success');
             setRating(5);
             setComment('');
+            setReviewImages([]);
             fetchProduct();
         } catch (error) {
             if (addToast) addToast(error.response?.data?.message || 'Failed to submit review', 'error');
@@ -1191,6 +1226,26 @@ const ProductPage = () => {
                                                     </div>
                                                 </div>
                                                 <p className="text-xs sm:text-sm text-gray-700 leading-relaxed mt-2">{rev.comment}</p>
+                                                {Array.isArray(rev.images) && rev.images.length > 0 && (
+                                                    <div className="flex flex-wrap gap-2 mt-3">
+                                                        {rev.images.map((imgUrl, idx) => (
+                                                            <button
+                                                                key={idx}
+                                                                type="button"
+                                                                onClick={() => setActiveReviewLightboxUrl(getImageUrl(imgUrl))}
+                                                                className="group relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-accent/40 bg-white shadow-2xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary"
+                                                                title="Click to view full review photo"
+                                                            >
+                                                                <img
+                                                                    src={getImageUrl(imgUrl)}
+                                                                    alt={`Customer review photo by ${rev.name || 'Customer'}`}
+                                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                                                    loading="lazy"
+                                                                />
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                )}
                                                 {reviewDisplayDate && (
                                                     <p className="text-[10px] text-gray-400 mt-2">
                                                         {new Date(reviewDisplayDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -1238,9 +1293,44 @@ const ProductPage = () => {
                                         required
                                     />
                                 </div>
+                                <div>
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                                        Add Photos (Optional, up to 3)
+                                    </label>
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <input
+                                            type="file"
+                                            id="customer-review-photos"
+                                            accept="image/*"
+                                            multiple
+                                            className="hidden"
+                                            onChange={handleCustomerReviewImageUpload}
+                                        />
+                                        <label
+                                            htmlFor="customer-review-photos"
+                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FDFBF7] hover:bg-gray-100 border border-accent/50 rounded-xl text-xs font-bold text-primary cursor-pointer transition"
+                                        >
+                                            <Camera size={14} />
+                                            <span>{uploadingReviewImages ? 'Uploading...' : 'Upload Product Photo'}</span>
+                                        </label>
+
+                                        {reviewImages.map((imgUrl, idx) => (
+                                            <div key={idx} className="relative w-12 h-12 rounded-lg overflow-hidden border border-accent/40 bg-white">
+                                                <img src={getImageUrl(imgUrl)} alt="Uploaded review preview" className="w-full h-full object-cover" />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setReviewImages((prev) => prev.filter((_, i) => i !== idx))}
+                                                    className="absolute top-0.5 right-0.5 w-4 h-4 bg-red-600 text-white rounded-full flex items-center justify-center cursor-pointer"
+                                                >
+                                                    <X size={10} />
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
                                 <button
                                     type="submit"
-                                    disabled={reviewLoading}
+                                    disabled={reviewLoading || uploadingReviewImages}
                                     className="px-6 py-2.5 bg-primary text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-primary/90 transition shadow-sm disabled:opacity-50 cursor-pointer"
                                 >
                                     {reviewLoading ? 'Submitting...' : 'Submit Review'}
@@ -1298,6 +1388,30 @@ const ProductPage = () => {
                 isOpen={isWhatsAppModalOpen} 
                 onClose={() => setIsWhatsAppModalOpen(false)} 
             />
+
+            {/* Review Photo Lightbox Modal */}
+            {activeReviewLightboxUrl && (
+                <div
+                    className="fixed inset-0 z-[80] bg-black/85 backdrop-blur-xs flex items-center justify-center p-4"
+                    onClick={() => setActiveReviewLightboxUrl(null)}
+                >
+                    <div className="relative max-w-2xl w-full flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+                        <button
+                            type="button"
+                            onClick={() => setActiveReviewLightboxUrl(null)}
+                            className="absolute -top-11 right-0 w-9 h-9 rounded-full bg-white text-gray-900 flex items-center justify-center shadow-lg hover:bg-gray-100 cursor-pointer"
+                            aria-label="Close review photo"
+                        >
+                            <X size={18} />
+                        </button>
+                        <img
+                            src={activeReviewLightboxUrl}
+                            alt="Customer Review Photo"
+                            className="max-h-[82vh] w-auto max-w-full rounded-2xl shadow-2xl border border-white/20 object-contain bg-white"
+                        />
+                    </div>
+                </div>
+            )}
 
             {/* Practitioner & Clinic Bulk Wholesale Modal */}
             <BulkEnquiryModal

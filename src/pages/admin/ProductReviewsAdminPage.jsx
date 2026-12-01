@@ -12,8 +12,12 @@ import {
     Calendar,
     Save,
     Search,
+    Upload,
+    Image as ImageIcon,
+    X,
 } from 'lucide-react';
 import api, { getImageUrl } from '../../utils/api';
+import { compressImage } from '../../utils/imageCompression';
 import { useToast } from '../../context/ToastContext';
 
 const ProductReviewsAdminPage = () => {
@@ -32,6 +36,9 @@ const ProductReviewsAdminPage = () => {
     const [comment, setComment] = useState('');
     const [reviewDate, setReviewDate] = useState(() => new Date().toISOString().split('T')[0]);
     const [isVerified, setIsVerified] = useState(true);
+    const [reviewImages, setReviewImages] = useState([]);
+    const [imageUrlInput, setImageUrlInput] = useState('');
+    const [uploadingImages, setUploadingImages] = useState(false);
     const [submittingReview, setSubmittingReview] = useState(false);
 
     // Inline Monthly Sold Count editor state
@@ -106,6 +113,44 @@ const ProductReviewsAdminPage = () => {
         }
     };
 
+    const handleUploadReviewImages = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+
+        const remainingSlots = Math.max(0, 5 - reviewImages.length);
+        const selectedFiles = files.slice(0, remainingSlots);
+        if (selectedFiles.length === 0) {
+            addToast?.('Maximum 5 review photos allowed per review', 'error');
+            return;
+        }
+
+        try {
+            setUploadingImages(true);
+            const formData = new FormData();
+            for (const file of selectedFiles) {
+                const compressed = await compressImage(file, { quality: 0.72, maxWidth: 1000 });
+                formData.append('images', compressed);
+            }
+            const { data } = await api.post('/upload/multiple', formData);
+            const uploadedUrls = Array.isArray(data) ? data : [data];
+            setReviewImages((prev) => [...prev, ...uploadedUrls.filter(Boolean)].slice(0, 5));
+            addToast?.('Review photo(s) uploaded!', 'success');
+        } catch (err) {
+            console.error('Review image upload failed:', err);
+            addToast?.('Failed to upload review photo', 'error');
+        } finally {
+            setUploadingImages(false);
+            e.target.value = '';
+        }
+    };
+
+    const handleAddImageUrl = () => {
+        const trimmed = imageUrlInput.trim();
+        if (!trimmed) return;
+        setReviewImages((prev) => [...prev, trimmed].slice(0, 5));
+        setImageUrlInput('');
+    };
+
     const handleAddReview = async (e) => {
         e.preventDefault();
         if (!selectedProduct) return;
@@ -123,6 +168,7 @@ const ProductReviewsAdminPage = () => {
                 comment: comment.trim(),
                 reviewDate,
                 isVerified,
+                images: reviewImages,
             });
 
             setProducts((prev) =>
@@ -137,6 +183,8 @@ const ProductReviewsAdminPage = () => {
             setReviewerLocation('');
             setRating(5);
             setComment('');
+            setReviewImages([]);
+            setImageUrlInput('');
             addToast?.('Customer review added to product!', 'success');
         } catch (err) {
             addToast?.(err.response?.data?.message || 'Failed to add review', 'error');
@@ -398,6 +446,72 @@ const ProductReviewsAdminPage = () => {
                                         />
                                     </div>
 
+                                    {/* Review Photos Uploader */}
+                                    <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <label className="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
+                                                <ImageIcon size={14} className="text-primary" />
+                                                <span>Review Photos (Optional, Max 5)</span>
+                                            </label>
+                                            <div>
+                                                <input
+                                                    type="file"
+                                                    id="admin-review-images-upload"
+                                                    accept="image/*"
+                                                    multiple
+                                                    className="hidden"
+                                                    onChange={handleUploadReviewImages}
+                                                />
+                                                <label
+                                                    htmlFor="admin-review-images-upload"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg text-xs font-bold text-gray-700 cursor-pointer shadow-2xs"
+                                                >
+                                                    <Upload size={13} />
+                                                    <span>{uploadingImages ? 'Uploading...' : 'Upload Photo(s)'}</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex gap-2">
+                                            <input
+                                                type="text"
+                                                value={imageUrlInput}
+                                                onChange={(e) => setImageUrlInput(e.target.value)}
+                                                placeholder="Or paste photo URL (https://...) and click Add"
+                                                className="flex-1 px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-primary"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={handleAddImageUrl}
+                                                className="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg text-xs font-bold cursor-pointer"
+                                            >
+                                                Add URL
+                                            </button>
+                                        </div>
+
+                                        {reviewImages.length > 0 && (
+                                            <div className="flex flex-wrap gap-2.5 pt-1">
+                                                {reviewImages.map((imgUrl, idx) => (
+                                                    <div key={idx} className="relative group w-16 h-16 rounded-lg overflow-hidden border border-gray-300 bg-white">
+                                                        <img
+                                                            src={getImageUrl(imgUrl)}
+                                                            alt={`Review upload ${idx + 1}`}
+                                                            className="w-full h-full object-cover"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setReviewImages((prev) => prev.filter((_, i) => i !== idx))}
+                                                            className="absolute top-0.5 right-0.5 w-5 h-5 bg-red-600 text-white rounded-full flex items-center justify-center shadow cursor-pointer"
+                                                            title="Remove photo"
+                                                        >
+                                                            <X size={11} />
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                                         <label className="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
                                             <input
@@ -462,6 +576,19 @@ const ProductReviewsAdminPage = () => {
                                                         </div>
 
                                                         <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">{rev.comment}</p>
+
+                                                        {Array.isArray(rev.images) && rev.images.length > 0 && (
+                                                            <div className="flex flex-wrap gap-2 pt-1.5">
+                                                                {rev.images.map((imgUrl, idx) => (
+                                                                    <img
+                                                                        key={idx}
+                                                                        src={getImageUrl(imgUrl)}
+                                                                        alt={`Customer photo ${idx + 1}`}
+                                                                        className="w-14 h-14 rounded-lg object-cover border border-gray-200 bg-white"
+                                                                    />
+                                                                ))}
+                                                            </div>
+                                                        )}
 
                                                         <div className="flex flex-wrap items-center gap-3 text-[11px] text-gray-400">
                                                             {rev.location && (
