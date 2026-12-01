@@ -1,22 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { CreditCard, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import { Lock, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import AnimatedButton from './AnimatedButton';
 import api from '../utils/api';
-
-const loadRazorpayScript = () => {
-    return new Promise((resolve) => {
-        if (window.Razorpay) {
-            resolve(true);
-            return;
-        }
-        const script = document.createElement('script');
-        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-        script.async = true;
-        script.onload = () => resolve(true);
-        script.onerror = () => resolve(false);
-        document.body.appendChild(script);
-    });
-};
+import { loadRazorpayScript, getCachedRazorpayKey } from '../utils/checkoutPrefetch';
 
 const PaymentButton = ({ 
     amount, 
@@ -32,34 +18,29 @@ const PaymentButton = ({
     const [rzpKey, setRzpKey] = useState(null);
     const [keyError, setKeyError] = useState(false);
 
-    // Pre-fetch Razorpay Key so it's ready when user clicks
+    // Pre-fetch Razorpay Key + SDK script immediately so checkout opens with zero delay
     useEffect(() => {
-        const fetchKey = async () => {
-            try {
-                const { data: keyRes } = await api.get('/razorpay/key');
-                if (keyRes && keyRes.success && keyRes.key) {
-                    setRzpKey(keyRes.key);
-                    setKeyError(false);
-                } else {
-                    setKeyError(true);
-                }
-            } catch (err) {
-                console.warn("[RAZORPAY] Key endpoint unavailable or unconfigured:", err.message);
+        let isMounted = true;
+        loadRazorpayScript();
+        getCachedRazorpayKey().then((key) => {
+            if (!isMounted) return;
+            if (key) {
+                setRzpKey(key);
+                setKeyError(false);
+            } else {
                 setKeyError(true);
             }
-        };
-        fetchKey();
+        });
+        return () => { isMounted = false; };
     }, []);
 
     const handlePayment = async () => {
         try {
             setLoading(true);
 
-            // Ensure Razorpay script is loaded
-            const isLoaded = await loadRazorpayScript();
-            if (!isLoaded || !window.Razorpay) {
-                throw new Error("Unable to load secure payment gateway. Please check your internet connection.");
-            }
+            // Load Razorpay script + pre-fetched key in parallel while creating backend order
+            const scriptPromise = loadRazorpayScript();
+            const keyPromise = rzpKey ? Promise.resolve(rzpKey) : getCachedRazorpayKey();
 
             let currentOrderId = orderId;
             if (onBeforePayment) {
@@ -68,18 +49,15 @@ const PaymentButton = ({
                 currentOrderId = result._id;
             }
 
-            // 1. Get Razorpay Key from state (pre-fetched) or fallback fetch
-            let key = rzpKey;
-            if (!key) {
-                const { data: keyRes } = await api.get('/razorpay/key');
-                key = keyRes.key;
+            const [isLoaded, key] = await Promise.all([scriptPromise, keyPromise]);
+            if (!isLoaded || !window.Razorpay) {
+                throw new Error("Unable to load secure payment gateway. Please check your internet connection.");
             }
-
             if (!key) {
                 throw new Error("Razorpay gateway keys are not configured on the server.");
             }
 
-            // 2. Create Razorpay Order on server
+            // Create Razorpay Order on server
             const { data: orderRes } = await api.post('/razorpay/order', {
                 amount,
                 currency: 'INR',
@@ -87,14 +65,12 @@ const PaymentButton = ({
             });
             const orderData = orderRes.data;
 
-            // 3. Pre-save Razorpay Order ID to DB
-            try {
-                await api.patch(`/razorpay/pre-save/${currentOrderId}`, {
-                    razorpayOrderId: orderData.id
-                });
-            } catch (preSaveError) {
+            // Fire-and-forget pre-save so Razorpay modal opens immediately without waiting an extra roundtrip
+            api.patch(`/razorpay/pre-save/${currentOrderId}`, {
+                razorpayOrderId: orderData.id
+            }).catch((preSaveError) => {
                 console.warn('Pre-save reference warning:', preSaveError.message);
-            }
+            });
 
             // 4. Initialize Razorpay Modal with locked brand color #053807
             const options = {
@@ -189,7 +165,9 @@ const PaymentButton = ({
                 </>
             ) : (
                 <>
-                    Pay Online ₹{amount.toLocaleString()} <ArrowRight size={18} />
+                    <Lock size={16} />
+                    <span>Pay Securely ₹{amount.toLocaleString()}</span>
+                    <ArrowRight size={18} />
                 </>
             )}
         </AnimatedButton>

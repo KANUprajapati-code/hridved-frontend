@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, Truck, ShieldCheck, Sparkles } from 'lucide-react';
+import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, Truck, ShieldCheck, Lock, RotateCcw } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import Drawer from './Drawer';
 import Badge from './Badge';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
+import { prefetchCheckoutAssets } from '../utils/checkoutPrefetch';
 
 const CartDrawer = () => {
   const { cart, isCartDrawerOpen, closeCartDrawer, updateCartItemQuantity, removeFromCart, calculateShipping, shippingConfig } = useCart();
@@ -13,6 +14,8 @@ const CartDrawer = () => {
   const cartItems = cart?.cartItems || [];
   const itemsCount = cartItems.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
   const subtotal = cartItems.reduce((acc, item) => acc + (Number(item.qty) || 1) * (Number(item.price) || 0), 0);
+  const mrpTotal = cartItems.reduce((acc, item) => acc + (Number(item.qty) || 1) * (Number(item.mrp || item.price) || 0), 0);
+  const totalSavings = Math.max(0, mrpTotal - subtotal);
   
   const shippingCharge = calculateShipping ? calculateShipping(subtotal) : 0;
   const isFreeShipping = shippingCharge === 0;
@@ -22,8 +25,11 @@ const CartDrawer = () => {
   const progressPercent = hasThreshold ? Math.min(100, Math.round((subtotal / threshold) * 100)) : 100;
 
   useEffect(() => {
-    if (isCartDrawerOpen && cartItems.length > 0) {
-      trackWebsiteEvent('view_cart', { cartTotal: subtotal });
+    if (isCartDrawerOpen) {
+      prefetchCheckoutAssets();
+      if (cartItems.length > 0) {
+        trackWebsiteEvent('view_cart', { cartTotal: subtotal });
+      }
     }
   }, [isCartDrawerOpen]);
 
@@ -55,23 +61,29 @@ const CartDrawer = () => {
           <div className="p-4 sm:p-5 bg-[#FDFBF7] border-t border-accent/40 space-y-3 font-body">
             {/* Calculation Summary */}
             <div className="space-y-1.5 text-xs">
+              {totalSavings > 0 && (
+                <div className="flex justify-between text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-lg font-bold">
+                  <span>Your Instant Savings</span>
+                  <span>-₹{totalSavings.toLocaleString()}</span>
+                </div>
+              )}
               <div className="flex justify-between text-gray-600">
-                <span>Subtotal</span>
+                <span>Subtotal ({itemsCount} item{itemsCount > 1 ? 's' : ''})</span>
                 <span className="font-bold text-gray-900">₹{subtotal.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-gray-600">
-                <span>Shipping Estimate</span>
+                <span>Shipping</span>
                 <span className={`font-bold ${isFreeShipping ? 'text-emerald-700' : 'text-gray-900'}`}>
                   {isFreeShipping ? 'FREE' : `₹${shippingCharge}`}
                 </span>
               </div>
               <div className="border-t border-accent/30 pt-2 flex justify-between items-baseline">
-                <span className="text-sm font-bold text-primary">Estimated Total</span>
+                <span className="text-sm font-bold text-primary">Total Payable</span>
                 <div className="text-right">
                   <span className="text-xl font-sans font-black text-primary">
                     ₹{(subtotal + shippingCharge).toLocaleString()}
                   </span>
-                  <p className="text-[10px] text-gray-500">Taxes & GST included</p>
+                  <p className="text-[10px] text-gray-500">All taxes included</p>
                 </div>
               </div>
             </div>
@@ -81,24 +93,26 @@ const CartDrawer = () => {
               <button
                 type="button"
                 onClick={handleProceedToCheckout}
-                className="w-full h-11 bg-primary text-white rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-12 bg-[#053807] text-white rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-[#074609] transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Proceed to Checkout</span>
+                <Lock size={14} className="text-secondary" />
+                <span>Proceed to Fast Checkout</span>
                 <ArrowRight size={16} />
               </button>
 
               <button
                 type="button"
                 onClick={handleViewCart}
-                className="w-full h-10 bg-white text-primary border border-primary/30 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-primary/5 transition flex items-center justify-center cursor-pointer"
+                className="w-full h-9 bg-white text-primary border border-primary/25 rounded-xl font-bold text-[11px] uppercase tracking-wider hover:bg-primary/5 transition flex items-center justify-center cursor-pointer"
               >
-                View Full Basket & Coupons
+                View Cart &amp; Promo Codes
               </button>
             </div>
 
-            <div className="flex items-center justify-center gap-2 pt-1 text-[11px] text-gray-500">
-              <ShieldCheck size={14} className="text-secondary shrink-0" />
-              <span>Authentic Ayurvedic Quality Guaranteed</span>
+            <div className="grid grid-cols-3 gap-1 pt-1 text-[10px] text-gray-600 font-semibold text-center">
+              <span className="inline-flex items-center justify-center gap-1"><ShieldCheck size={12} className="text-emerald-700" /> 100% Pure</span>
+              <span className="inline-flex items-center justify-center gap-1"><RotateCcw size={12} className="text-emerald-700" /> 7-Day Return</span>
+              <span className="inline-flex items-center justify-center gap-1"><Lock size={12} className="text-emerald-700" /> UPI &amp; COD</span>
             </div>
           </div>
         ) : null

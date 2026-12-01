@@ -1,146 +1,81 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { ShieldCheck, Check, MapPin, CreditCard, CheckCircle2 } from 'lucide-react';
 import { useCheckout } from '../context/CheckoutContext';
 
-export default function CheckoutStepIndicator() {
+export default function CheckoutStepIndicator({ activeStep }) {
     const { checkoutData } = useCheckout();
-    
+    const navigate = useNavigate();
+
+    // Map legacy 4-step values cleanly onto a 3-milestone Amazon/Flipkart style bar
+    const rawStep = activeStep || checkoutData.currentStep || 1;
+    const normalizedStep = rawStep >= 4 ? 3 : rawStep === 3 ? 2 : rawStep;
+
     const steps = [
-        { number: 1, label: 'Address', id: 'address' },
-        { number: 2, label: 'Shipping', id: 'shipping' },
-        { number: 3, label: 'Payment', id: 'payment' },
-        { number: 4, label: 'Success', id: 'success' },
+        { number: 1, label: 'Address', path: '/checkout/address', icon: MapPin },
+        { number: 2, label: 'Review & Pay', path: '/checkout/payment', icon: CreditCard },
+        { number: 3, label: 'Confirmed', path: '/checkout/success', icon: CheckCircle2 },
     ];
 
-    const containerVariants = {
-        hidden: { opacity: 0, y: 10 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            transition: {
-                duration: 0.5,
-                staggerChildren: 0.1,
-            },
-        },
-    };
-
-    const stepVariants = {
-        hidden: { opacity: 0, y: 10 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            transition: { duration: 0.3 },
-        },
-    };
-
-    const circleVariants = {
-        idle: { scale: 1 },
-        active: {
-            scale: 1.15,
-            boxShadow: '0 0 0 8px rgba(59, 130, 246, 0.2)',
-            transition: { type: 'spring', stiffness: 300, damping: 20 },
-        },
-        completed: {
-            scale: 1,
-            transition: { duration: 0.2 },
-        },
-    };
-
-    const lineVariants = {
-        hidden: { scaleX: 0 },
-        active: {
-            scaleX: 1,
-            transition: {
-                duration: 0.5,
-                ease: 'easeInOut',
-            },
-        },
-    };
-
     return (
-        <motion.div
-            className="w-full py-6 bg-white border-b border-gray-100"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-        >
-            <div className="container mx-auto px-4 max-w-2xl">
-                <div className="flex items-center justify-between gap-2">
-                    {steps.map((step, index) => (
-                        <React.Fragment key={step.id}>
-                            <motion.div
-                                className="flex flex-col items-center flex-1"
-                                variants={stepVariants}
-                            >
-                                <motion.div
-                                    className={`
-                                        w-10 h-10 rounded-full flex items-center justify-center mb-2 font-bold text-sm
-                                        transition-all duration-300
-                                        ${checkoutData.currentStep > step.number
-                                            ? 'bg-green-500 text-white'
-                                            : checkoutData.currentStep === step.number
-                                            ? 'bg-blue-500 text-white border-2 border-blue-600'
-                                            : 'bg-gray-100 text-gray-600 border-2 border-gray-200'
-                                        }
-                                    `}
-                                    variants={circleVariants}
-                                    animate={
-                                        checkoutData.currentStep > step.number
-                                            ? 'completed'
-                                            : checkoutData.currentStep === step.number
-                                            ? 'active'
-                                            : 'idle'
-                                    }
-                                >
-                                    {checkoutData.currentStep > step.number ? (
-                                        <motion.span
-                                            animate={{ scale: [0.8, 1.2, 1] }}
-                                            transition={{ duration: 0.3 }}
-                                        >
-                                            ✓
-                                        </motion.span>
-                                    ) : (
-                                        <span>{step.number}</span>
-                                    )}
-                                </motion.div>
-                                <motion.p
-                                    className={`
-                                        text-xs font-medium whitespace-nowrap text-center
-                                        transition-colors duration-300
-                                        ${checkoutData.currentStep >= step.number
-                                            ? 'text-blue-600'
-                                            : 'text-gray-600'
-                                        }
-                                    `}
-                                    animate={{
-                                        opacity: checkoutData.currentStep >= step.number ? 1 : 0.6,
-                                    }}
-                                >
-                                    {step.label}
-                                </motion.p>
-                            </motion.div>
+        <div className="w-full bg-white border border-stone-200/80 rounded-2xl shadow-2xs mb-5 px-4 sm:px-6 py-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                {/* Progress Steps */}
+                <div className="flex items-center flex-1 max-w-xl">
+                    {steps.map((step, index) => {
+                        const isCompleted = normalizedStep > step.number;
+                        const isCurrent = normalizedStep === step.number;
+                        const StepIcon = step.icon;
+                        const canNavigate = isCompleted && step.number < 3;
 
-                            {index < steps.length - 1 && (
-                                <motion.div
-                                    className={`
-                                        h-1 flex-1 rounded-full mb-6
-                                        transition-all duration-300
-                                        ${checkoutData.currentStep > step.number
-                                            ? 'bg-green-500'
-                                            : checkoutData.currentStep === step.number
-                                            ? 'bg-blue-300'
-                                            : 'bg-gray-200'
-                                        }
-                                    `}
-                                    variants={lineVariants}
-                                    animate={checkoutData.currentStep > step.number ? 'active' : 'hidden'}
-                                    initial="hidden"
-                                />
-                            )}
-                        </React.Fragment>
-                    ))}
+                        return (
+                            <React.Fragment key={step.label}>
+                                <button
+                                    type="button"
+                                    disabled={!canNavigate}
+                                    onClick={() => canNavigate && navigate(step.path)}
+                                    className={`flex items-center gap-2 shrink-0 ${canNavigate ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
+                                >
+                                    <span
+                                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-black transition-all ${
+                                            isCompleted
+                                                ? 'bg-emerald-700 text-white shadow-xs'
+                                                : isCurrent
+                                                ? 'bg-[#053807] text-white ring-4 ring-emerald-700/15 shadow-sm'
+                                                : 'bg-stone-100 text-stone-400 border border-stone-200'
+                                        }`}
+                                    >
+                                        {isCompleted ? <Check size={14} strokeWidth={3} /> : <StepIcon size={14} />}
+                                    </span>
+                                    <span
+                                        className={`text-xs sm:text-sm font-bold whitespace-nowrap ${
+                                            isCompleted || isCurrent ? 'text-[#053807]' : 'text-stone-400'
+                                        }`}
+                                    >
+                                        {step.label}
+                                    </span>
+                                </button>
+
+                                {index < steps.length - 1 && (
+                                    <div className="flex-1 mx-2 sm:mx-3 h-1 rounded-full bg-stone-200 overflow-hidden min-w-[20px]">
+                                        <div
+                                            className={`h-full transition-all duration-300 ${
+                                                isCompleted ? 'w-full bg-emerald-700' : isCurrent ? 'w-1/2 bg-emerald-500/40' : 'w-0'
+                                            }`}
+                                        />
+                                    </div>
+                                )}
+                            </React.Fragment>
+                        );
+                    })}
+                </div>
+
+                {/* Amazon/Flipkart-Style Trust Assurance Pill */}
+                <div className="hidden sm:flex items-center gap-1.5 bg-emerald-50 border border-emerald-200/80 text-emerald-900 px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0">
+                    <ShieldCheck size={14} className="text-emerald-700" />
+                    <span>100% Safe &amp; Secure Payments</span>
                 </div>
             </div>
-        </motion.div>
+        </div>
     );
 }

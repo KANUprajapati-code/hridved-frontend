@@ -17,6 +17,7 @@ import PincodeShippingCheck from '../components/PincodeShippingCheck';
 import api from '../utils/api';
 import { trackLeadEvent } from '../utils/tracking';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
+import { prefetchCheckoutAssets } from '../utils/checkoutPrefetch';
 
 const CartPage = () => {
     const { 
@@ -28,7 +29,9 @@ const CartPage = () => {
         appliedCoupon,
         applyCouponCode,
         removeCouponCode,
-        activeCoupons
+        activeCoupons,
+        shippingConfig,
+        calculateShipping,
     } = useCart();
     
     const { user } = useAuth();
@@ -55,6 +58,11 @@ const CartPage = () => {
     const [formErrors, setFormErrors] = useState({});
     const [isProcessingOrder, setIsProcessingOrder] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState('Prepaid');
+
+    // Prefetch checkout routes & Razorpay SDK in background for zero-lag transition
+    useEffect(() => {
+        prefetchCheckoutAssets();
+    }, []);
 
     // Fetch recommended products
     useEffect(() => {
@@ -120,12 +128,15 @@ const CartPage = () => {
         ? serverTotals.mrpSavings
         : Math.max(0, calculatedMrpTotal - subtotal);
     const discount = serverTotals.discount || 0;
-    const isFreeShipping = (subtotal - discount) >= 999;
-    const shipping = isFreeShipping || subtotal === 0 ? 0 : 49;
-    const freeShippingThreshold = 999;
-    const amountNeeded = Math.max(0, freeShippingThreshold - Math.max(0, subtotal - discount));
-    const progressPercent = Math.min(100, Math.round((Math.max(0, subtotal - discount) / freeShippingThreshold) * 100));
-    const grandTotal = Math.max(0, subtotal - discount + shipping);
+    const postDiscountSubtotal = Math.max(0, subtotal - discount);
+    const shipping = subtotal === 0 ? 0 : (calculateShipping ? calculateShipping(postDiscountSubtotal) : (postDiscountSubtotal >= 999 ? 0 : 49));
+    const isFreeShipping = shipping === 0;
+    const freeShippingThreshold = Number(shippingConfig?.freeShippingThreshold) || 999;
+    const amountNeeded = !isFreeShipping ? Math.max(0, freeShippingThreshold - postDiscountSubtotal) : 0;
+    const progressPercent = isFreeShipping
+        ? 100
+        : Math.min(100, Math.round((postDiscountSubtotal / Math.max(1, freeShippingThreshold)) * 100));
+    const grandTotal = Math.max(0, postDiscountSubtotal + shipping);
 
     useEffect(() => {
         if (cartItems.length > 0) {
@@ -797,19 +808,27 @@ const CartPage = () => {
                                     <span>{isProcessingOrder ? 'Processing...' : 'Place Order via WhatsApp'}</span>
                                 </button>
 
-                                {/* Trust Strip */}
-                                <div className="grid grid-cols-3 gap-2 mt-6 pt-5 border-t border-accent/40 text-center text-[10px] text-gray-500">
-                                    <div>
-                                        <ShieldCheck size={16} className="text-secondary mx-auto mb-1" />
-                                        <span>Authentic Purity</span>
+                                {/* Trust Strip (Amazon / Flipkart Style Buyer Assurance) */}
+                                <div className="mt-6 pt-5 border-t border-accent/40 space-y-3">
+                                    <div className="grid grid-cols-3 gap-2 text-center text-[10px] text-gray-600 font-semibold">
+                                        <div className="p-2 rounded-xl bg-[#FDFBF7] border border-accent/30">
+                                            <ShieldCheck size={16} className="text-emerald-700 mx-auto mb-1" />
+                                            <span>100% Authentic</span>
+                                        </div>
+                                        <div className="p-2 rounded-xl bg-[#FDFBF7] border border-accent/30">
+                                            <Truck size={16} className="text-emerald-700 mx-auto mb-1" />
+                                            <span>Fast Dispatch</span>
+                                        </div>
+                                        <div className="p-2 rounded-xl bg-[#FDFBF7] border border-accent/30">
+                                            <Lock size={16} className="text-emerald-700 mx-auto mb-1" />
+                                            <span>256-Bit SSL</span>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <Truck size={16} className="text-secondary mx-auto mb-1" />
-                                        <span>Fast Dispatch</span>
-                                    </div>
-                                    <div>
-                                        <Lock size={16} className="text-secondary mx-auto mb-1" />
-                                        <span>256-Bit SSL</span>
+                                    <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold text-gray-500">
+                                        <span className="px-2 py-0.5 bg-gray-100 rounded">UPI / GPay</span>
+                                        <span className="px-2 py-0.5 bg-gray-100 rounded">PhonePe</span>
+                                        <span className="px-2 py-0.5 bg-gray-100 rounded">Cards</span>
+                                        <span className="px-2 py-0.5 bg-gray-100 rounded">Cash on Delivery</span>
                                     </div>
                                 </div>
 

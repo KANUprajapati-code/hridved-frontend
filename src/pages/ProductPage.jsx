@@ -26,6 +26,7 @@ import WhatsAppOrderModal from '../components/WhatsAppOrderModal';
 import BulkEnquiryModal from '../components/BulkEnquiryModal';
 import { trackLeadEvent } from '../utils/tracking';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
+import { prefetchCheckoutAssets } from '../utils/checkoutPrefetch';
 
 const ProductPage = () => {
     const { id } = useParams();
@@ -323,6 +324,7 @@ const ProductPage = () => {
 
     // Buy Now handler
     const handleBuyNow = () => {
+        prefetchCheckoutAssets();
         const item = getCartPayload();
         addToCart(item, qty);
         trackLeadEvent({ actionType: 'buy_now', product: item });
