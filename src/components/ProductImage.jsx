@@ -33,7 +33,7 @@ const ProductImage = ({
                 src={imageSource}
                 alt={alt}
                 placeholder={placeholderSvg}
-                className={`w-full h-full ${objectFit === 'contain' ? 'object-contain p-1' : 'object-cover'} transition-opacity duration-500 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
+                className={`w-full h-full ${objectFit === 'contain' ? 'object-contain' : 'object-cover'} transition-opacity duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
                 width={width}
                 height={height}
                 onLoad={() => {

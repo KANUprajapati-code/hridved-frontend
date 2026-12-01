@@ -5,6 +5,7 @@ import MobileNavigation from './MobileNavigation';
 import CartDrawer from './CartDrawer';
 import AIAssistantModal from './AIAssistantModal';
 import SuvarnaprashanOfferModal from './SuvarnaprashanOfferModal';
+import WhatsAppSupportButton from './WhatsAppSupportButton';
 
 const MainLayout = () => {
     return (
@@ -25,6 +26,7 @@ const MainLayout = () => {
             <Footer />
             <CartDrawer />
             <AIAssistantModal />
+            <WhatsAppSupportButton />
             <SuvarnaprashanOfferModal />
         </div>
     );

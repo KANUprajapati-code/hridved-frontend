@@ -27,7 +27,7 @@ const SuvarnaprashanOfferModal = () => {
     const [isAdding, setIsAdding] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
-    const { addToCart, openCartDrawer } = useCart();
+    const { addToCart, openCartDrawer, shippingConfig } = useCart();
     const { addToast } = useToast() || {};
 
     useEffect(() => {
@@ -138,7 +138,7 @@ const SuvarnaprashanOfferModal = () => {
                         <div className="p-4 sm:p-6 bg-[#FDFBF7]">
                             <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-6">
                                 {/* Product Image Card */}
-                                <div className="relative w-36 sm:w-44 shrink-0 aspect-square rounded-2xl bg-white p-2 border border-amber-200/60 shadow-sm flex items-center justify-center">
+                                <div className="relative w-40 sm:w-48 shrink-0 aspect-square rounded-2xl bg-white p-1 border border-amber-200/60 shadow-sm flex items-center justify-center">
                                     <img
                                         src={SUVARNA_PRODUCT.image}
                                         alt={SUVARNA_PRODUCT.name}
@@ -179,8 +179,11 @@ const SuvarnaprashanOfferModal = () => {
                                             Save ₹{SUVARNA_PRODUCT.mrp - SUVARNA_PRODUCT.price}
                                         </span>
                                     </div>
-                                    <p className="text-[10px] text-gray-400 mt-1">
-                                        Inclusive of all statutory taxes • Free Express Shipping
+                                    <p className="text-[10px] text-gray-500 font-medium mt-1">
+                                        {shippingConfig?.isFreeShipping || Number(shippingConfig?.shippingFee) === 0 || SUVARNA_PRODUCT.price >= (Number(shippingConfig?.freeShippingThreshold) || 999)
+                                            ? 'FREE Delivery (3–5 Days)'
+                                            : `Delivery ₹${Number(shippingConfig?.shippingFee) || 50} (FREE ₹${Number(shippingConfig?.freeShippingThreshold) || 999}+) · 3–5 Days`}{' '}
+                                        • COD Available
                                     </p>
                                 </div>
                             </div>

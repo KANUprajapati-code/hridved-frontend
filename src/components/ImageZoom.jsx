@@ -30,7 +30,7 @@ const ImageZoom = ({ images = [] }) => {
         <div className="flex flex-col gap-4">
             {/* Main Image with Zoom */}
             <div
-                className="relative w-full aspect-square bg-white rounded-xl overflow-hidden cursor-zoom-in group border border-gray-200"
+                className="relative w-full aspect-[4/4.2] sm:aspect-square bg-white rounded-2xl overflow-hidden cursor-zoom-in group border border-gray-200"
                 onMouseMove={handleMouseMove}
                 onMouseEnter={() => setIsZoomed(true)}
                 onMouseLeave={() => setIsZoomed(false)}
@@ -41,8 +41,8 @@ const ImageZoom = ({ images = [] }) => {
                     className={`w-full h-full transition-transform duration-200 ${
                         isZoomed ? 'scale-200 cursor-zoom-out' : 'scale-100'
                     }`}
-                    width={600}
-                    height={600}
+                    width={900}
+                    height={900}
                     objectFit="contain"
                 />
 

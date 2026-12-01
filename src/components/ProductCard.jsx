@@ -41,12 +41,12 @@ const ProductCard = ({ product, onQuickView }) => {
         <div
             className="group bg-white flex flex-col h-full relative border border-gray-100 rounded-[2rem] shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ease-out overflow-hidden"
         >
-            {/* Image Container */}
-            <div className="p-1.5 pb-0 bg-white">
-                <div className="relative aspect-square overflow-hidden bg-white border border-gray-50 rounded-2xl flex items-center justify-center">
+            {/* Image Container (Larger, edge-to-edge presentation) */}
+            <div className="p-0 bg-white">
+                <div className="relative aspect-[4/4.3] overflow-hidden bg-[#FDFBF7]/50 border-b border-gray-100 flex items-center justify-center">
                     <Link 
                         to={`/product/${product._id}`} 
-                        className="w-full h-full block focus:outline-none focus:ring-2 focus:ring-primary rounded-2xl" 
+                        className="w-full h-full block focus:outline-none focus:ring-2 focus:ring-primary" 
                         ref={imageRef}
                         aria-label={`View details for ${product.name}`}
                         onMouseEnter={() => import('../pages/ProductPage')}
@@ -55,7 +55,7 @@ const ProductCard = ({ product, onQuickView }) => {
                         <ProductImage
                             src={product.image}
                             alt={product.name}
-                            className="w-full h-full transition-transform duration-700 group-hover:scale-105"
+                            className="w-full h-full transition-transform duration-500 group-hover:scale-105"
                             objectFit="contain"
                         />
                     </Link>
@@ -244,6 +244,11 @@ const ProductCard = ({ product, onQuickView }) => {
                         <span>Buy Now</span>
                     </button>
                 </div>
+
+                {/* Clear COD & Fast Delivery Trust Line */}
+                <p className="mt-2 text-center text-[10px] font-semibold text-gray-500">
+                    COD Available • 3–5 Days Delivery
+                </p>
             </div>
         </div>
     );

@@ -23,7 +23,7 @@ import { useAuth } from '../context/AuthContext';
 import { trackLeadEvent } from '../utils/tracking';
 
 const HomePage = () => {
-    const { addToCart, openCartDrawer } = useCart();
+    const { addToCart, openCartDrawer, shippingConfig } = useCart();
     const { animateAddToCart } = useFlyingElement();
     const { user, openAuthModal } = useAuth();
     const navigate = useNavigate();
@@ -526,11 +526,11 @@ const HomePage = () => {
 
                                 {/* Main Spotlight Card */}
                                 <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl overflow-hidden p-6 md:p-10 lg:p-12">
-                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                                         
-                                        {/* Left: Product Visual Stage */}
-                                        <div className="lg:col-span-5 flex flex-col items-center">
-                                            <div className="relative w-full max-w-sm aspect-square bg-gradient-to-b from-[#f8f9fa] to-white rounded-3xl p-6 border border-gray-100 flex items-center justify-center group overflow-hidden">
+                                        {/* Left: Product Visual Stage (Larger Premium Presentation) */}
+                                        <div className="lg:col-span-6 flex flex-col items-center">
+                                            <div className="relative w-full max-w-md lg:max-w-lg aspect-[4/4.2] bg-gradient-to-b from-[#f8f9fa] to-white rounded-3xl p-3 sm:p-4 border border-gray-100 flex items-center justify-center group overflow-hidden">
                                                 {/* Golden Ambient Halo */}
                                                 <div className="absolute inset-0 bg-radial from-secondary/20 via-transparent to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-700"></div>
 
@@ -546,7 +546,7 @@ const HomePage = () => {
 
                                                 <div className="absolute bottom-4 right-4 z-20 pointer-events-none">
                                                     <span className="bg-emerald-50 text-primary border border-emerald-200 text-[9px] font-bold px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1">
-                                                        <ShieldCheck size={11} className="text-primary" /> 140+ Safety Tested
+                                                        <ShieldCheck size={11} className="text-primary" /> 100% Ayush Certified
                                                     </span>
                                                 </div>
 
@@ -556,20 +556,20 @@ const HomePage = () => {
                                                         ref={heroImageRef}
                                                         src={getImageUrl(heroProduct.image)}
                                                         alt={heroProduct.name}
-                                                        className="max-h-[300px] w-auto object-contain transform group-hover:scale-105 transition-transform duration-500 drop-shadow-xl"
+                                                        className="max-h-[380px] sm:max-h-[420px] w-full object-contain transform group-hover:scale-105 transition-transform duration-500 drop-shadow-xl"
                                                     />
                                                 </Link>
                                             </div>
 
                                             {/* Purity Guarantee Mini-Strip */}
-                                            <div className="grid grid-cols-3 gap-2 w-full max-w-sm mt-4 text-center">
+                                            <div className="grid grid-cols-3 gap-2 w-full max-w-md lg:max-w-lg mt-4 text-center">
                                                 <div className="bg-gray-50 border border-gray-100 rounded-xl p-2">
                                                     <p className="text-[10px] font-bold text-gray-700">24K Gold Bhasma</p>
                                                     <p className="text-[8px] text-gray-400">Lab Tested Purity</p>
                                                 </div>
                                                 <div className="bg-gray-50 border border-gray-100 rounded-xl p-2">
-                                                    <p className="text-[10px] font-bold text-gray-700">Ayush Certified</p>
-                                                    <p className="text-[8px] text-gray-400">GMP Licensed</p>
+                                                    <p className="text-[10px] font-bold text-gray-700">COD Available</p>
+                                                    <p className="text-[8px] text-gray-400">Pay on Delivery</p>
                                                 </div>
                                                 <div className="bg-gray-50 border border-gray-100 rounded-xl p-2">
                                                     <p className="text-[10px] font-bold text-gray-700">0% Chemicals</p>
@@ -579,7 +579,7 @@ const HomePage = () => {
                                         </div>
 
                                         {/* Right: Product Details, Pack Selector & 1-Click Purchase */}
-                                        <div className="lg:col-span-7 flex flex-col">
+                                        <div className="lg:col-span-6 flex flex-col">
                                             {/* Rating & Social Proof */}
                                             <div className="flex items-center gap-3 mb-2 flex-wrap">
                                                 <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
@@ -665,17 +665,33 @@ const HomePage = () => {
                                             {/* Live Pricing Bar */}
                                             <div className="bg-[#fcfaf6] border border-amber-200/60 rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
                                                 <div>
-                                                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Total Price (Taxes Included)</p>
-                                                    <div className="flex items-baseline gap-2.5 mt-0.5">
+                                                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Offer Price (Taxes Included)</p>
+                                                    <div className="flex items-baseline gap-2.5 mt-0.5 flex-wrap">
                                                         <span className="text-3xl font-black text-primary">₹{currentPack.price}</span>
-                                                        <span className="text-sm text-gray-400 line-through">₹{currentPack.mrp}</span>
-
+                                                        {currentPack.mrp > currentPack.price && (
+                                                            <>
+                                                                <span className="text-sm text-gray-400 line-through">MRP ₹{currentPack.mrp}</span>
+                                                                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-md">
+                                                                    Save ₹{currentPack.mrp - currentPack.price}
+                                                                </span>
+                                                            </>
+                                                        )}
                                                     </div>
                                                 </div>
-                                                <div className="text-right">
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
-                                                        <Truck size={13} /> Free Express Delivery
-                                                    </span>
+                                                <div className="text-left sm:text-right space-y-1">
+                                                    {(() => {
+                                                        const isFree = shippingConfig?.isFreeShipping || Number(shippingConfig?.shippingFee) === 0 || (Number(shippingConfig?.freeShippingThreshold) > 0 && currentPack.price >= Number(shippingConfig?.freeShippingThreshold));
+                                                        const fee = Number(shippingConfig?.shippingFee) || 50;
+                                                        const threshold = Number(shippingConfig?.freeShippingThreshold) || 999;
+                                                        return (
+                                                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
+                                                                <Truck size={13} /> {isFree ? 'FREE Delivery (3–5 Days)' : `Delivery ₹${fee} • FREE ₹${threshold}+`}
+                                                            </span>
+                                                        );
+                                                    })()}
+                                                    <p className="text-[10px] font-semibold text-gray-500">
+                                                        ✓ Cash on Delivery (COD) Available
+                                                    </p>
                                                 </div>
                                             </div>
 
@@ -712,17 +728,22 @@ const HomePage = () => {
                                             {/* Trust Assurance Strip */}
                                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6 pt-5 border-t border-gray-100 text-[11px] text-gray-500 font-medium text-center">
                                                 <span className="flex items-center justify-center gap-1">
-                                                    <CheckCircle size={13} className="text-emerald-600" /> Dispatched in 24h
+                                                    <CheckCircle size={13} className="text-emerald-600" /> COD Available
                                                 </span>
                                                 <span className="flex items-center justify-center gap-1">
-                                                    <ShieldCheck size={13} className="text-secondary" /> 7-Day Replacement
+                                                    <Truck size={13} className="text-emerald-600" /> 3–5 Days Delivery
                                                 </span>
                                                 <span className="flex items-center justify-center gap-1">
                                                     <Award size={13} className="text-primary" /> 100% Ayush Certified
                                                 </span>
-                                                <span className="flex items-center justify-center gap-1">
-                                                    <Truck size={13} className="text-emerald-600" /> Free Shipping &gt; ₹999
-                                                </span>
+                                                <a
+                                                    href={`https://wa.me/917990934095?text=${encodeURIComponent(`Namaste! Mujhe ${heroProduct.name} (${currentPack.title}) ke baare mein jankari / order karna hai.`)}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="flex items-center justify-center gap-1 text-[#1da851] font-bold hover:underline"
+                                                >
+                                                    <MessageCircle size={13} /> WhatsApp Help
+                                                </a>
                                             </div>
                                         </div>
                                     </div>
