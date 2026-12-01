@@ -71,7 +71,7 @@ const ShopPage = () => {
     const [minPrice, setMinPrice] = useState(0);
     const [maxPrice, setMaxPrice] = useState(10000);
     const [minRating, setMinRating] = useState(0);
-    const [sortOption, setSortOption] = useState('newest');
+    const [sortOption, setSortOption] = useState('featured');
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
@@ -137,7 +137,7 @@ const ShopPage = () => {
         else setMinRating(0);
 
         if (sort) setSortOption(sort);
-        else setSortOption('newest');
+        else setSortOption('featured');
 
         if (stock === 'true') setInStockOnly(true);
         else setInStockOnly(false);

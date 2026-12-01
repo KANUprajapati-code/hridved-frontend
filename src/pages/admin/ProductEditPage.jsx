@@ -21,6 +21,7 @@ const ProductEditPage = () => {
     const [countInStock, setCountInStock] = useState(0);
     const [description, setDescription] = useState('');
     const [isBestseller, setIsBestseller] = useState(false);
+    const [displayOrder, setDisplayOrder] = useState(999);
     const [images, setImages] = useState([]);
     const [benefits, setBenefits] = useState('');
     const [howToUse, setHowToUse] = useState('');
@@ -59,6 +60,7 @@ const ProductEditPage = () => {
                 setBenefits(data.benefits || '');
                 setHowToUse(data.howToUse || '');
                 setIsBestseller(data.isBestseller || false);
+                setDisplayOrder(data.displayOrder || 999);
                 setImages(data.images || []);
                 setGst(data.gst || 0);
                 setWeight(data.weight || 0.5);
@@ -226,6 +228,7 @@ const ProductEditPage = () => {
                 description,
                 countInStock: Number(countInStock) || 0,
                 isBestseller,
+                displayOrder: Number(displayOrder) || 999,
                 images,
                 benefits,
                 howToUse,
@@ -389,6 +392,17 @@ const ProductEditPage = () => {
                                     className="w-full border border-gray-200 p-3 rounded-xl focus:outline-none focus:border-primary text-sm font-medium"
                                     value={countInStock}
                                     onChange={(e) => setCountInStock(e.target.value)}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Display Order # (1 = First)</label>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    className="w-full border border-gray-200 p-3 rounded-xl focus:outline-none focus:border-primary text-sm font-bold text-primary"
+                                    value={displayOrder}
+                                    onChange={(e) => setDisplayOrder(e.target.value)}
                                 />
                             </div>
                         </div>

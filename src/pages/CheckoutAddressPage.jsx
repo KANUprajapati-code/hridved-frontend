@@ -409,6 +409,7 @@ export default function CheckoutAddressPage() {
                                                             name="fullName"
                                                             value={formData.fullName}
                                                             onChange={handleInputChange}
+                                                            onBlur={() => captureLead()}
                                                             placeholder="e.g. Rahul Sharma"
                                                             className={`w-full px-4 py-3 rounded-xl border bg-white focus:ring-4 focus:ring-primary/10 outline-none transition-all ${formErrors.fullName ? 'border-red-500 bg-red-50/30' : 'border-gray-200 focus:border-primary shadow-sm'}`}
                                                         />
@@ -438,6 +439,7 @@ export default function CheckoutAddressPage() {
                                                             name="email"
                                                             value={formData.email}
                                                             onChange={handleInputChange}
+                                                            onBlur={() => captureLead()}
                                                             placeholder="e.g. rahul@gmail.com"
                                                             className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all shadow-sm"
                                                         />
