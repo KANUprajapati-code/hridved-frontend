@@ -375,7 +375,10 @@ const AudienceMarketingPage = () => {
                                     const actionBadge = {
                                         whatsapp_click: { label: 'WhatsApp Click', bg: 'bg-green-100 text-[#1da851] border-green-200' },
                                         whatsapp_order: { label: 'WhatsApp Order', bg: 'bg-purple-100 text-purple-700 border-purple-200' },
-                                        add_to_cart: { label: 'Cart Drop-off', bg: 'bg-amber-100 text-amber-700 border-amber-200' },
+                                        add_to_cart: { label: 'Add to Cart', bg: 'bg-amber-100 text-amber-800 border-amber-200' },
+                                        buy_now: { label: 'Buy Now Click', bg: 'bg-orange-100 text-orange-800 border-orange-200' },
+                                        begin_checkout: { label: 'Checkout Started', bg: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+                                        checkout_address: { label: 'Address Lead', bg: 'bg-cyan-100 text-cyan-800 border-cyan-200' },
                                         otp_lead: { label: 'OTP Signup', bg: 'bg-blue-100 text-blue-700 border-blue-200' },
                                     }[lead.actionType] || { label: lead.actionType, bg: 'bg-gray-100 text-gray-700 border-gray-200' };
 
@@ -385,7 +388,15 @@ const AudienceMarketingPage = () => {
                                         <tr key={lead._id} className="hover:bg-gray-50/60 transition-colors">
                                             {/* Customer */}
                                             <td className="p-4 pl-6">
-                                                <div className="font-bold text-gray-900">{lead.customerName || 'Guest User'}</div>
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <span className="font-bold text-gray-900">{lead.customerName || 'Guest Visitor'}</span>
+                                                    {lead.utmSource && (
+                                                        <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                                                            {['an', 'ig', 'fb', 'meta'].includes(lead.utmSource.toLowerCase()) ? `Meta (${lead.utmSource})` : lead.utmSource}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                {lead.phone ? (
                                                 <div className="flex items-center gap-1.5 mt-0.5">
                                                     <a
                                                         href={`tel:+91${lead.phone}`}
@@ -405,6 +416,12 @@ const AudienceMarketingPage = () => {
                                                         )}
                                                     </button>
                                                 </div>
+                                                ) : (
+                                                    <span className="text-[11px] text-gray-400 block mt-0.5">Anonymous Ad / Cart Visitor</span>
+                                                )}
+                                                {lead.city && (
+                                                    <span className="text-[11px] text-gray-500 block">{lead.city}{lead.pincode ? ` - ${lead.pincode}` : ''}</span>
+                                                )}
                                                 {lead.email && !lead.email.includes('@hridved.in') && (
                                                     <span className="text-[11px] text-gray-400 block">{lead.email}</span>
                                                 )}
@@ -489,6 +506,8 @@ const AudienceMarketingPage = () => {
                                             {/* Actions */}
                                             <td className="p-4 pr-6 text-right">
                                                 <div className="flex items-center justify-end gap-2">
+                                                    {lead.phone && (
+                                                    <>
                                                     {/* WhatsApp Follow-up */}
                                                     <button
                                                         onClick={() => openWhatsAppFollowUp(lead)}
@@ -507,6 +526,8 @@ const AudienceMarketingPage = () => {
                                                     >
                                                         <PhoneCall size={14} />
                                                     </a>
+                                                    </>
+                                                    )}
 
                                                     {/* Notes */}
                                                     <button

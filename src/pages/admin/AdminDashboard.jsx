@@ -26,7 +26,7 @@ const AdminDashboard = () => {
     if (loading) return <div className="flex justify-center items-center h-64"><p className="text-gray-500 animate-pulse">Loading Dashboard Insights...</p></div>;
     if (error) return <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100">{error}</div>;
 
-    const { stats: mainStats, monthlyData, lowStockProducts, recentOrders } = stats;
+    const { stats: mainStats, funnelStats, monthlyData, lowStockProducts, recentOrders } = stats;
 
     return (
         <div>
@@ -122,6 +122,53 @@ const AdminDashboard = () => {
                     </div>
                 </div>
             </div>
+
+            {/* Live Website & Meta Ads Funnel Snapshot */}
+            {funnelStats && (
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 className="text-lg font-bold text-gray-900">Website & Meta Ads Funnel (Last 30 Days)</h3>
+                            <p className="text-xs text-gray-500 mt-0.5">Live visitor activity, Add to Carts, Checkouts & Guest Leads from Ads & Storefront</p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <Link to="/admin/website-analytics" className="px-3.5 py-2 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 rounded-xl text-xs font-bold transition">
+                                Full Website Funnel →
+                            </Link>
+                            <Link to="/admin/marketing" className="px-3.5 py-2 bg-primary text-white hover:bg-primary/90 rounded-xl text-xs font-bold transition">
+                                View Audience Leads →
+                            </Link>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div className="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                            <p className="text-[11px] font-bold uppercase text-gray-400">Unique Visits</p>
+                            <p className="text-2xl font-black text-gray-900 mt-1">{(funnelStats.uniqueSessions || 0).toLocaleString('en-IN')}</p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                            <p className="text-[11px] font-bold uppercase text-gray-400">Product Views</p>
+                            <p className="text-2xl font-black text-gray-900 mt-1">{(funnelStats.productViews || 0).toLocaleString('en-IN')}</p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200/70">
+                            <p className="text-[11px] font-bold uppercase text-amber-800">Add To Cart</p>
+                            <p className="text-2xl font-black text-amber-900 mt-1">{(funnelStats.addToCart || 0).toLocaleString('en-IN')}</p>
+                            <span className="text-[10px] font-semibold text-amber-700">{funnelStats.metaAddToCart || 0} from Meta Ads</span>
+                        </div>
+                        <div className="p-4 rounded-xl bg-blue-50 border border-blue-200/70">
+                            <p className="text-[11px] font-bold uppercase text-blue-800">Checkout Started</p>
+                            <p className="text-2xl font-black text-blue-900 mt-1">{(funnelStats.checkoutStarted || 0).toLocaleString('en-IN')}</p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-purple-50 border border-purple-200/70">
+                            <p className="text-[11px] font-bold uppercase text-purple-800">Captured Leads</p>
+                            <p className="text-2xl font-black text-purple-900 mt-1">{(funnelStats.totalLeads || 0).toLocaleString('en-IN')}</p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200/70">
+                            <p className="text-[11px] font-bold uppercase text-emerald-800">Orders Placed</p>
+                            <p className="text-2xl font-black text-emerald-900 mt-1">{mainStats.activeOrders}</p>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
                 {/* Sales Performance Chart */}

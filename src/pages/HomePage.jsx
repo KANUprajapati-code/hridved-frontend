@@ -20,6 +20,7 @@ import HeroBanner from '../components/HeroBanner';
 import { useCart } from '../context/CartContext';
 import { useFlyingElement } from '../hooks/useFlyingElement';
 import { useAuth } from '../context/AuthContext';
+import { trackLeadEvent } from '../utils/tracking';
 
 const HomePage = () => {
     const { addToCart, openCartDrawer } = useCart();
@@ -328,12 +329,14 @@ const HomePage = () => {
         setHeroAdded(true);
         setTimeout(() => setHeroAdded(false), 1500);
         addToCart(heroCartPayload, 1);
+        trackLeadEvent({ actionType: 'add_to_cart', product: heroCartPayload, cartTotal: heroCartPayload.price });
         if (openCartDrawer) openCartDrawer();
     };
 
     const handleHeroBuyNow = (e) => {
         e.preventDefault();
         addToCart(heroCartPayload, 1);
+        trackLeadEvent({ actionType: 'buy_now', product: heroCartPayload, cartTotal: heroCartPayload.price });
         navigate('/checkout/address');
     };
 

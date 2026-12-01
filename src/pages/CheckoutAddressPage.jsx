@@ -10,12 +10,13 @@ import AnimatedButton from '../components/AnimatedButton';
 import ScrollReveal from '../components/ScrollReveal';
 import { Plus, Check, MapPin, Phone, User, Home, Building2, Globe, Map } from 'lucide-react';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
+import { trackLeadEvent } from '../utils/tracking';
 
 export default function CheckoutAddressPage() {
     const navigate = useNavigate();
     const { user, openAuthModal } = useAuth();
     const { cart } = useCart();
-    const { updateAddress, updateShippingMethod, updateStep, setErrorMessage, clearError, checkoutData, setOrderId } = useCheckout();
+    const { updateAddress, updateShippingMethod, updateStep, setErrorMessage, clearError, checkoutData, setOrderId, error } = useCheckout();
 
     // Hydrate initial addresses immediately from memory/cache with zero loading delay
     const initialGuestAddr = useMemo(() => {
@@ -143,20 +144,60 @@ export default function CheckoutAddressPage() {
 
     const validateForm = () => {
         const errors = {};
+        const cleanMobile = (formData.mobileNumber || '').replace(/\D/g, '').slice(-10);
         if (!formData.fullName.trim()) errors.fullName = 'Full name is required';
-        if (!formData.mobileNumber.trim()) errors.mobileNumber = 'Mobile number is required';
-        if (!/^\d{10}$/.test(formData.mobileNumber)) errors.mobileNumber = 'Mobile must be 10 digits';
+        if (!cleanMobile) errors.mobileNumber = 'Mobile number is required';
+        else if (!/^\d{10}$/.test(cleanMobile)) errors.mobileNumber = 'Please enter a valid 10-digit mobile number';
         if (!formData.pincode.trim()) errors.pincode = 'Pincode is required';
-        if (!/^\d{6}$/.test(formData.pincode)) errors.pincode = 'Pincode must be 6 digits';
+        else if (!/^\d{6}$/.test(formData.pincode)) errors.pincode = 'Pincode must be 6 digits';
         if (!formData.state.trim()) errors.state = 'State is required';
         if (!formData.city.trim()) errors.city = 'City is required';
         if (!formData.houseNumber.trim()) errors.houseNumber = 'House number/Area is required';
         setFormErrors(errors);
-        return Object.keys(errors).length === 0;
+        if (Object.keys(errors).length > 0) {
+            setErrorMessage('Please fill in all required (*) delivery details highlighted in red.');
+            const firstKey = Object.keys(errors)[0];
+            const el = document.querySelector(`[name="${firstKey}"]`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.focus({ preventScroll: true });
+            }
+            return false;
+        }
+        return true;
+    };
+
+    const captureLead = (overrideData = null) => {
+        const src = overrideData || formData;
+        const cleanPhone = (src.mobileNumber || '').replace(/\D/g, '').slice(-10);
+        if (cleanPhone.length === 10) {
+            trackLeadEvent({
+                actionType: 'checkout_address',
+                phone: cleanPhone,
+                customerName: src.fullName?.trim() || undefined,
+                email: src.email?.trim() || undefined,
+                city: src.city?.trim() || undefined,
+                pincode: src.pincode?.trim() || undefined,
+                cartItems: cart?.cartItems || [],
+                cartTotal: grandTotal || 0,
+            });
+        }
     };
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
+        if (name === 'mobileNumber') {
+            const digits = value.replace(/\D/g, '');
+            const clean = digits.length > 10 ? digits.slice(-10) : digits;
+            setFormData(prev => ({ ...prev, mobileNumber: clean }));
+            if (formErrors.mobileNumber) {
+                setFormErrors(prev => ({ ...prev, mobileNumber: '' }));
+            }
+            if (clean.length === 10) {
+                captureLead({ ...formData, mobileNumber: clean });
+            }
+            return;
+        }
         if (name === 'pincode') {
             const clean = value.replace(/\D/g, '').slice(0, 6);
             setFormData(prev => ({ ...prev, pincode: clean }));
@@ -179,44 +220,30 @@ export default function CheckoutAddressPage() {
 
     const handleSubmitForm = async (e) => {
         e.preventDefault();
-        if (!validateForm()) return;
-
-        try {
-            setSubmitting(true);
-            clearError();
-            if (user) {
-                const { data } = await api.post('/addresses', formData);
-                setAddresses(prev => [...prev, data]);
-                setSelectedAddressId(data._id);
-            } else {
-                const guestAddr = { ...formData, _id: 'guest_' + Date.now() };
-                setAddresses([guestAddr]);
-                setSelectedAddressId(guestAddr._id);
-            }
-            setShowForm(false);
-        } catch (error) {
-            console.error('Error creating address:', error);
-            setErrorMessage(error.response?.data?.message || 'Failed to save address');
-        } finally {
-            setSubmitting(false);
-        }
+        await handleContinue();
     };
 
     const handleContinue = async () => {
-        // If form is visible, auto-validate and save new address, then proceed
+        // If form is visible, auto-validate and save new address, then proceed straight to next step
         if (showForm) {
             if (!validateForm()) return;
             try {
                 setSubmitting(true);
                 clearError();
+                const cleanPayload = {
+                    ...formData,
+                    mobileNumber: (formData.mobileNumber || '').replace(/\D/g, '').slice(-10),
+                };
+                captureLead(cleanPayload);
+
                 let savedAddr = null;
                 if (user) {
-                    const { data } = await api.post('/addresses', formData);
+                    const { data } = await api.post('/addresses', cleanPayload);
                     setAddresses(prev => [...prev, data]);
                     setSelectedAddressId(data._id);
                     savedAddr = data;
                 } else {
-                    const guestAddr = { ...formData, _id: 'guest_' + Date.now() };
+                    const guestAddr = { ...cleanPayload, _id: 'guest_' + Date.now() };
                     setAddresses([guestAddr]);
                     setSelectedAddressId(guestAddr._id);
                     savedAddr = guestAddr;
@@ -294,17 +321,20 @@ export default function CheckoutAddressPage() {
                             )}
                         </div>
 
-                        {/* Existing Addresses */}
+                        {error && (
+                            <div role="alert" className="mb-6 p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-2">
+                                <span>{error}</span>
+                                <button type="button" onClick={clearError} className="text-red-500 hover:text-red-800 font-bold cursor-pointer">✕</button>
+                            </div>
+                        )}
+
+                        {/* Existing Addresses (Only shown when saved/cached addresses exist) */}
+                        {addresses.length > 0 && (
                         <div className="mb-8">
                             <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
                                 <MapPin size={18} className="text-primary" /> {user ? 'Your Saved Addresses' : 'Delivery Destination'}
                             </h2>
 
-                            {addresses.length === 0 ? (
-                                <div className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-8 text-center text-gray-500 mb-6">
-                                    <p>No saved addresses found. Add a new address to continue.</p>
-                                </div>
-                            ) : (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                                     {addresses.map((address, index) => (
                                         <ScrollReveal key={address._id} delay={index * 0.1}>
@@ -342,8 +372,8 @@ export default function CheckoutAddressPage() {
                                         </ScrollReveal>
                                     ))}
                                 </div>
-                            )}
                         </div>
+                        )}
 
                         {/* Add New Address Form */}
                         <div className="mb-8">
@@ -388,10 +418,13 @@ export default function CheckoutAddressPage() {
                                                     <div className="space-y-1">
                                                         <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Mobile Number *</label>
                                                         <input
-                                                            type="text"
+                                                            type="tel"
+                                                            inputMode="numeric"
+                                                            autoComplete="tel"
                                                             name="mobileNumber"
                                                             value={formData.mobileNumber}
                                                             onChange={handleInputChange}
+                                                            onBlur={() => captureLead()}
                                                             placeholder="10-digit number"
                                                             className={`w-full px-4 py-3 rounded-xl border bg-white focus:ring-4 focus:ring-primary/10 outline-none transition-all ${formErrors.mobileNumber ? 'border-red-500 bg-red-50/30' : 'border-gray-200 focus:border-primary shadow-sm'}`}
                                                         />
@@ -518,7 +551,7 @@ export default function CheckoutAddressPage() {
                                                     disabled={submitting}
                                                     className="w-full bg-primary text-white py-4 rounded-xl font-black text-lg hover:bg-opacity-95 transition-all shadow-xl hover:shadow-primary/30 disabled:bg-gray-200 disabled:cursor-not-allowed border-none uppercase tracking-[0.1em]"
                                                 >
-                                                    {submitting ? 'Processing...' : 'Save & Deliver Here'}
+                                                    {submitting ? 'Processing...' : 'Save & Continue →'}
                                                 </AnimatedButton>
                                             </div>
                                         </form>
