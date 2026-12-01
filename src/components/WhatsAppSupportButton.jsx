@@ -6,7 +6,10 @@ const SUPPORT_WHATSAPP_NUMBER = '917990934095';
 
 const WhatsAppSupportButton = () => {
     const location = useLocation();
-    const isHidden = location.pathname.startsWith('/admin');
+    const isHidden =
+        location.pathname.startsWith('/admin') ||
+        location.pathname.startsWith('/cart') ||
+        location.pathname.startsWith('/checkout');
     if (isHidden) return null;
 
     const handleClick = () => {
@@ -24,12 +27,13 @@ const WhatsAppSupportButton = () => {
             rel="noopener noreferrer"
             onClick={handleClick}
             aria-label="WhatsApp Customer Support"
-            className="fixed bottom-24 lg:bottom-8 left-4 sm:left-6 z-40 inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1fb858] text-white pl-3.5 pr-4 py-2.5 sm:py-3 rounded-full shadow-2xl border-2 border-white/80 transition-transform duration-150 hover:scale-105 active:scale-95"
+            title="WhatsApp Customer Support"
+            className="fixed bottom-[84px] lg:bottom-8 left-3.5 sm:left-6 z-40 inline-flex items-center justify-center sm:justify-start gap-2 bg-[#25D366] hover:bg-[#1fb858] text-white w-11 h-11 sm:w-auto sm:h-auto sm:pl-3.5 sm:pr-4 sm:py-3 rounded-full shadow-xl border-2 border-white/90 transition-transform duration-150 hover:scale-105 active:scale-95"
         >
-            <MessageCircle size={20} className="fill-current shrink-0" />
-            <div className="text-left leading-tight">
+            <MessageCircle size={21} className="fill-current shrink-0" />
+            <div className="hidden sm:block text-left leading-tight">
                 <span className="block text-[11px] font-black tracking-wide">WhatsApp Support</span>
-                <span className="hidden sm:block text-[9px] text-white/90 font-semibold">Instant Order &amp; Help</span>
+                <span className="block text-[9px] text-white/90 font-semibold">Instant Order &amp; Help</span>
             </div>
         </a>
     );

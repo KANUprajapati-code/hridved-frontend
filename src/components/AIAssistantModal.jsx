@@ -212,7 +212,7 @@ const AIAssistantModal = () => {
     return (
         <>
             {/* Floating Trigger Button */}
-            <div className="fixed bottom-24 lg:bottom-8 right-4 sm:right-6 z-40">
+            <div className="fixed bottom-[84px] lg:bottom-8 right-3.5 sm:right-6 z-40">
                 <AnimatePresence>
                     {!isOpen && !isCartOrCheckout && (
                         <motion.button
@@ -223,16 +223,19 @@ const AIAssistantModal = () => {
                             whileTap={{ scale: 0.95 }}
                             onClick={() => setIsOpen(true)}
                             aria-label="Open Hridved Ayurvedic Assistant"
-                            className="group flex items-center gap-2.5 bg-primary text-white pl-4 pr-5 py-3 rounded-full shadow-2xl border-2 border-secondary/40 hover:border-secondary transition-all cursor-pointer backdrop-blur-md"
+                            className="group flex items-center gap-1.5 sm:gap-2.5 bg-primary text-white pl-3 pr-3.5 py-2.5 sm:pl-4 sm:pr-5 sm:py-3 rounded-full shadow-xl border-2 border-secondary/50 hover:border-secondary transition-transform duration-150 cursor-pointer"
                         >
-                            <span className="relative flex h-3 w-3">
+                            <span className="relative flex h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-3 w-3 bg-secondary"></span>
+                                <span className="relative inline-flex rounded-full h-2.5 w-2.5 sm:h-3 sm:w-3 bg-secondary"></span>
                             </span>
-                            <Sparkles size={17} className="text-secondary animate-pulse" />
-                            <div className="text-left font-body">
-                                <span className="block text-[11px] font-bold text-white tracking-wide">Ask Vaidya Guide</span>
-                                <span className="block text-[9px] text-accent tracking-wider uppercase font-semibold">Grounded FAQ & Triage</span>
+                            <Sparkles size={15} className="text-secondary shrink-0 sm:w-[17px] sm:h-[17px]" />
+                            <div className="text-left font-body leading-tight">
+                                <span className="block text-[11px] font-bold text-white tracking-wide whitespace-nowrap">
+                                    <span className="sm:hidden">Ask Vaidya</span>
+                                    <span className="hidden sm:inline">Ask Vaidya Guide</span>
+                                </span>
+                                <span className="hidden sm:block text-[9px] text-accent tracking-wider uppercase font-semibold">Grounded FAQ &amp; Triage</span>
                             </div>
                         </motion.button>
                     )}
@@ -246,8 +249,8 @@ const AIAssistantModal = () => {
                         initial={{ opacity: 0, y: 40, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 40, scale: 0.95 }}
-                        transition={{ duration: 0.25, ease: 'easeOut' }}
-                        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-32px)] sm:w-[420px] max-w-[420px] h-[580px] max-h-[85vh] bg-white rounded-3xl shadow-2xl border border-secondary/30 flex flex-col overflow-hidden font-body"
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                        className="fixed bottom-20 lg:bottom-6 right-3 sm:right-6 z-[60] w-[calc(100vw-24px)] sm:w-[420px] max-w-[420px] h-[70vh] sm:h-[580px] max-h-[82vh] bg-white rounded-3xl shadow-2xl border border-secondary/30 flex flex-col overflow-hidden font-body"
                     >
                         {/* Header */}
                         <div className="bg-primary text-white p-4 flex items-center justify-between border-b border-secondary/30 shadow-md">
