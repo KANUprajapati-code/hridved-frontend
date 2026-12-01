@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 
 const Footer = () => {
     return (
-        <footer className="bg-primary text-white pt-16 pb-8 border-t border-white/5">
-            <div className="container mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 px-6">
+        <footer className="bg-primary text-white pt-12 sm:pt-16 pb-10 lg:pb-8 border-t border-white/5 overflow-hidden">
+            <div className="container mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 px-4 sm:px-6">
                 
                 {/* About & Socials */}
                 <div className="space-y-6">
@@ -149,11 +149,11 @@ const Footer = () => {
                             <div className="w-10 h-10 bg-black/25 rounded-xl flex items-center justify-center text-secondary flex-shrink-0" aria-hidden="true">
                                 <Mail size={18} />
                             </div>
-                            <div>
+                            <div className="min-w-0">
                                 <p className="text-[9px] text-gray-400 uppercase font-bold tracking-wider leading-none mb-1">Email</p>
                                 <a 
                                     href="mailto:hridved.customercare@gmail.com"
-                                    className="text-xs font-bold text-gray-200 hover:text-secondary transition-colors"
+                                    className="text-xs font-bold text-gray-200 hover:text-secondary transition-colors break-all sm:break-normal"
                                 >
                                     hridved.customercare@gmail.com
                                 </a>

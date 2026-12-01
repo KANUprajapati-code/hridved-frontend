@@ -61,13 +61,13 @@ const MobileNavigation = () => {
     }
 
     return (
-        <div className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-4 pt-2 bg-gradient-to-t from-black/10 to-transparent pointer-events-none lg:hidden">
+        <div className="fixed bottom-0 left-0 right-0 z-50 px-3 sm:px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 bg-gradient-to-t from-black/10 to-transparent pointer-events-none lg:hidden">
             <motion.nav 
                 initial={{ y: 80, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ type: 'spring', damping: 25, stiffness: 200 }}
                 aria-label="Mobile Navigation"
-                className="max-w-md mx-auto h-16 pointer-events-auto flex items-center justify-around bg-white/80 backdrop-blur-xl border border-white/20 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.15)] luxury-shadow px-2"
+                className="max-w-md mx-auto h-15 sm:h-16 pointer-events-auto flex items-center justify-around bg-white/90 backdrop-blur-xl border border-white/40 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.15)] luxury-shadow px-1.5 sm:px-2"
             >
                 {navItems.map((item) => {
                     const active = isActive(item.path);

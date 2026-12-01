@@ -91,8 +91,8 @@ const Header = () => {
             className={`sticky top-0 z-50 transition-all duration-300 bg-primary text-white p-0`}
         >
             {/* Row 1: Brand Announcement Bar */}
-            <div className="bg-[#032304] text-[#E5D3B3] py-2 text-center text-[11px] sm:text-xs font-bold tracking-wider uppercase border-b border-white/10 px-4 flex items-center justify-center gap-2">
-                <span>🌿 100% Authentic Classical Ayurvedic Formulations • Free Shipping on Orders Above ₹999</span>
+            <div className="bg-[#032304] text-[#E5D3B3] py-1.5 sm:py-2 text-center text-[10px] sm:text-xs font-bold tracking-wide sm:tracking-wider uppercase border-b border-white/10 px-3 sm:px-4 flex items-center justify-center leading-snug">
+                <span>🌿 100% Authentic Classical Ayurveda • Free Shipping ₹999+</span>
             </div>
 
             {/* Row 2: Location and Socials - Desktop only */}
@@ -109,13 +109,13 @@ const Header = () => {
                 </div>
             </div>
 
-            <div className={`container mx-auto flex justify-between items-center relative px-4 transition-all duration-300 ${scrolled ? 'py-2' : 'py-3.5'}`}>
+            <div className={`container mx-auto flex justify-between items-center relative px-3 sm:px-4 transition-all duration-300 ${scrolled ? 'py-2' : 'py-2.5 sm:py-3.5'}`}>
                 {/* Logo */}
                 <Link to="/" className="flex-shrink-0">
                     <img
                         src="/logo-asset4.png"
                         alt="HRIDVED AYURVEDA"
-                        className="h-9 sm:h-10 w-auto object-contain transition-transform hover:scale-105"
+                        className="h-8 sm:h-10 w-auto object-contain transition-transform hover:scale-105"
                     />
                 </Link>
 
@@ -211,7 +211,7 @@ const Header = () => {
                 </nav>
 
                 {/* Search, Cart, User Actions */}
-                <div className="flex items-center space-x-3 sm:space-x-4 md:space-x-6">
+                <div className="flex items-center space-x-1 sm:space-x-3 md:space-x-5">
                     {/* Search Component */}
                     <div className="relative">
                         <motion.button
@@ -227,13 +227,13 @@ const Header = () => {
 
                         <AnimatePresence>
                             {isSearchOpen && (
-                                <div className="fixed inset-0 z-[100] flex items-start justify-center pt-24 px-4 bg-black/60 backdrop-blur-xs">
+                                <div className="fixed inset-0 z-[100] flex items-start justify-center pt-12 sm:pt-24 px-3 sm:px-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
                                     <motion.div
                                         initial={{ opacity: 0, y: -20, scale: 0.97 }}
                                         animate={{ opacity: 1, y: 0, scale: 1 }}
                                         exit={{ opacity: 0, y: -20, scale: 0.97 }}
                                         transition={{ duration: 0.2 }}
-                                        className="bg-white rounded-3xl shadow-2xl border border-gray-100 w-full max-w-2xl p-5 sm:p-6 relative text-gray-900"
+                                        className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-100 w-full max-w-2xl p-4 sm:p-6 relative text-gray-900"
                                         onClick={(e) => e.stopPropagation()}
                                     >
                                         <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">

@@ -96,14 +96,14 @@ const HeroBanner = ({ content }) => {
 
     return (
         <section 
-            className="container mx-auto px-4 pt-4 sm:pt-6 pb-10 sm:pb-14 relative"
+            className="container mx-auto px-3 sm:px-4 pt-3 sm:pt-6 pb-8 sm:pb-14 relative"
             aria-label="HRIDVED Featured Ayurvedic Formulations Banner"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
         >
-            <div className="relative w-full min-h-[580px] md:min-h-[560px] lg:h-[620px] rounded-3xl sm:rounded-[2.5rem] overflow-hidden shadow-2xl bg-gradient-to-br from-[#053807] via-[#09410c] to-[#032005] border border-white/10 flex items-center">
+            <div className="relative w-full min-h-[450px] sm:min-h-[520px] md:min-h-[560px] lg:h-[600px] rounded-3xl sm:rounded-[2.5rem] overflow-hidden shadow-2xl bg-gradient-to-br from-[#053807] via-[#09410c] to-[#032005] border border-white/10 flex items-center">
                 
                 {/* Ambient Botanical Glow Layers */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
@@ -124,7 +124,7 @@ const HeroBanner = ({ content }) => {
                 {/* Slide Content Frame */}
                 <div 
                     key={currentSlide.id || activeSlide}
-                    className="relative z-10 w-full h-full flex flex-col md:flex-row items-center justify-between px-6 sm:px-10 md:px-12 lg:px-16 py-8 sm:py-10 md:py-10 gap-6 md:gap-8 transition-opacity duration-500 ease-out"
+                    className="relative z-10 w-full h-full flex flex-col md:flex-row items-center justify-between px-4 sm:px-10 md:px-12 lg:px-16 py-6 sm:py-10 md:py-10 gap-5 md:gap-8 transition-opacity duration-500 ease-out"
                 >
                     {/* Left Column: Authentic Copy & Dual CTAs */}
                     <div className="w-full md:w-1/2 lg:w-7/12 flex flex-col justify-center text-white z-20 order-2 md:order-1 text-center md:text-left items-center md:items-start">
@@ -148,11 +148,11 @@ const HeroBanner = ({ content }) => {
                         </p>
 
                         {/* Dual CTAs: Primary & Secondary */}
-                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 sm:gap-4 mb-6 sm:mb-8">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-2.5 sm:gap-4 mb-5 sm:mb-8 w-full sm:w-auto">
                             {/* Primary Conversion CTA */}
                             <Link 
                                 to={currentSlide.ctaLink} 
-                                className="inline-flex items-center gap-2.5 bg-secondary text-primary hover:bg-white hover:text-primary px-7 sm:px-9 py-3.5 sm:py-4 rounded-xl font-bold text-xs uppercase tracking-[0.16em] transition-all duration-300 shadow-xl hover:scale-105 active:scale-95 group focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 focus:ring-offset-primary"
+                                className="inline-flex items-center justify-center gap-2.5 bg-secondary text-primary hover:bg-white hover:text-primary px-6 sm:px-9 py-3.5 sm:py-4 rounded-xl font-bold text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] transition-all duration-300 shadow-xl hover:scale-105 active:scale-95 group focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 focus:ring-offset-primary"
                             >
                                 <span>{currentSlide.ctaText || 'Shop Collection'}</span>
                                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
@@ -161,7 +161,7 @@ const HeroBanner = ({ content }) => {
                             {/* Secondary Informational / Consultation CTA */}
                             <Link 
                                 to={currentSlide.secondaryCtaLink} 
-                                className="inline-flex items-center gap-2 bg-transparent text-white hover:bg-white/10 border-2 border-accent/40 hover:border-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl font-bold text-xs uppercase tracking-[0.16em] transition-all duration-300 shadow-sm hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-accent"
+                                className="inline-flex items-center justify-center gap-2 bg-transparent text-white hover:bg-white/10 border-2 border-accent/40 hover:border-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em] transition-all duration-300 shadow-sm hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-accent"
                             >
                                 <span>{currentSlide.secondaryCtaText || 'Explore More'}</span>
                             </Link>
@@ -187,15 +187,15 @@ const HeroBanner = ({ content }) => {
                     </div>
 
                     {/* Right Column: Preserved Aspect Ratio Showcase Visual */}
-                    <div className="w-full md:w-1/2 lg:w-5/12 h-[260px] sm:h-[320px] md:h-[440px] lg:h-[480px] flex items-center justify-center md:justify-end relative z-10 order-1 md:order-2">
-                        <div className="relative h-full w-full flex items-center justify-center md:justify-end p-2 sm:p-4">
+                    <div className="w-full md:w-1/2 lg:w-5/12 h-[210px] sm:h-[300px] md:h-[440px] lg:h-[480px] flex items-center justify-center md:justify-end relative z-10 order-1 md:order-2">
+                        <div className="relative h-full w-full flex items-center justify-center md:justify-end p-1 sm:p-4">
                             <img
                                 src={currentSlide.image}
                                 alt={currentSlide.alt || currentSlide.title}
                                 loading="eager"
                                 fetchPriority="high"
                                 decoding="async"
-                                className="max-h-[240px] sm:max-h-[300px] md:max-h-[440px] lg:max-h-[470px] w-auto max-w-full object-contain rounded-2xl shadow-2xl drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)] border border-white/10 hover:scale-[1.02] transition-transform duration-500"
+                                className="max-h-[200px] sm:max-h-[290px] md:max-h-[440px] lg:max-h-[470px] w-auto max-w-full object-contain rounded-2xl shadow-2xl drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)] border border-white/10 hover:scale-[1.02] transition-transform duration-500"
                             />
                         </div>
                     </div>

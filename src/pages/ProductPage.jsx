@@ -441,7 +441,7 @@ const ProductPage = () => {
                             
                             {/* Left Column: Image Zoom Gallery (Larger Stage) */}
                             <div className="lg:col-span-6 p-3 sm:p-6 lg:p-8 flex flex-col justify-start border-b lg:border-b-0 lg:border-r border-accent/30 bg-[#FDFBF7]/40 relative" ref={imageRef}>
-                                <div className="sticky top-24">
+                                <div className="lg:sticky lg:top-24">
                                     <div className="relative">
                                         <ImageZoom
                                             images={
@@ -493,7 +493,7 @@ const ProductPage = () => {
                             </div>
 
                             {/* Right Column: Formulation Details & Purchase Stack */}
-                            <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+                            <div className="lg:col-span-6 p-4 sm:p-8 lg:p-10 flex flex-col justify-between">
                                 <div>
                                     {/* Category, Pack Size & SKU Header */}
                                     <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -846,18 +846,18 @@ const ProductPage = () => {
 
                                     {/* Shipping & Delivery Summary Block */}
                                     <div className="bg-white border border-accent/40 rounded-2xl p-3.5 sm:p-4 mb-4 space-y-2 text-xs text-gray-600 shadow-2xs">
-                                        <div className="flex items-center justify-between">
+                                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                                             <span className="font-bold text-gray-800 flex items-center gap-1.5">
-                                                <Truck size={14} className="text-primary" />
+                                                <Truck size={14} className="text-primary shrink-0" />
                                                 Courier Delivery Timeline:
                                             </span>
                                             <span className="text-emerald-700 font-semibold">3 - 5 Business Days Pan-India</span>
                                         </div>
-                                        <div className="flex items-center justify-between border-t border-gray-100 pt-2">
+                                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-gray-100 pt-2">
                                             <span>Shipping Policy:</span>
                                             <span className="font-medium text-gray-700">Free courier shipping on orders ₹999+</span>
                                         </div>
-                                        <div className="flex items-center justify-between border-t border-gray-100 pt-2">
+                                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-gray-100 pt-2">
                                             <span>Packaging Standard:</span>
                                             <span className="font-medium text-gray-700">Tamper-evident glass bottle with safety seal</span>
                                         </div>
@@ -888,7 +888,7 @@ const ProductPage = () => {
                     </div>
 
                     {/* Reusable Product Information Tabs (Prompt 07 Spec) */}
-                    <div id="product-information-tabs" className="mt-12 bg-white rounded-3xl shadow-sm border border-accent/40 p-6 sm:p-8 lg:p-10">
+                    <div id="product-information-tabs" className="mt-8 sm:mt-12 bg-white rounded-3xl shadow-sm border border-accent/40 p-4 sm:p-8 lg:p-10">
                         {/* Tab Headers */}
                         <div className="flex border-b border-accent/30 mb-8 overflow-x-auto no-scrollbar gap-2 sm:gap-6">
                             {tabs.map((tab) => (

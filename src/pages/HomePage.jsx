@@ -537,9 +537,9 @@ const HomePage = () => {
                     )}
 
                     {/* Brand Trust Bar */}
-                    <div className="bg-white border-y border-gray-100 overflow-hidden py-6 md:py-8 shadow-sm">
+                    <div className="bg-white border-y border-gray-100 overflow-hidden py-5 md:py-8 shadow-sm">
                         <div className="container mx-auto px-4">
-                            <div className="flex flex-row overflow-x-auto no-scrollbar scroll-smooth justify-start md:justify-center items-center gap-8 md:gap-24 opacity-80 whitespace-nowrap">
+                            <div className="flex flex-row overflow-x-auto no-scrollbar scroll-smooth justify-start md:justify-center items-center gap-6 sm:gap-10 md:gap-20 opacity-85 whitespace-nowrap">
                                 {(content?.trustBar?.items?.length > 0 ? content.trustBar.items : [
                                     { title: '100% Organically Sourced', icon: 'Leaf' },
                                     { title: 'GMP & Ayush Certified', icon: 'Award' },
@@ -580,7 +580,7 @@ const HomePage = () => {
                                 </div>
 
                                 {/* Main Spotlight Card */}
-                                <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl overflow-hidden p-6 md:p-10 lg:p-12">
+                                <div className="bg-white rounded-3xl sm:rounded-[2.5rem] border border-gray-100 shadow-xl overflow-hidden p-4 sm:p-8 md:p-10 lg:p-12">
                                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                                         
                                         {/* Left: Product Visual Stage (Larger Premium Presentation) */}
