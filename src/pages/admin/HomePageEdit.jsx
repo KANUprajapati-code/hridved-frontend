@@ -16,6 +16,13 @@ const HomePageEdit = () => {
     const [promise, setPromise] = useState({ title: '', subtitle: '', items: [] });
     const [purity, setPurity] = useState({ title: '', subtitle: '', image1: '', image2: '', items: [] });
     const [trustBar, setTrustBar] = useState({ items: [] });
+    const [communityStats, setCommunityStats] = useState({
+        items: [
+            { title: '50+', badge: 'Doctors Connected', description: 'Certified Ayurvedic Doctors & Vaidyas', icon: 'Stethoscope' },
+            { title: '15,000+', badge: 'Products Sold', description: 'Classical Formulations Delivered', icon: 'ShoppingBag' },
+            { title: '10,000+', badge: 'Happy Families', description: 'Families Connected Across India', icon: 'Users' },
+        ],
+    });
     const [uploading, setUploading] = useState(false);
     const [previewReelIndex, setPreviewReelIndex] = useState(null);
     const [sectionVisibility, setSectionVisibility] = useState({
@@ -96,6 +103,7 @@ const HomePageEdit = () => {
                 if (data.promise) setPromise(data.promise);
                 if (data.purity) setPurity(data.purity);
                 if (data.trustBar) setTrustBar(data.trustBar);
+                if (data.communityStats?.items?.length > 0) setCommunityStats(data.communityStats);
                 setSectionVisibility({
                     hero: data.hero?.isVisible !== false,
                     slogan: data.slogan?.isVisible !== false,
@@ -422,6 +430,24 @@ const HomePageEdit = () => {
             alert('Trust bar updated!');
         } catch (error) {
             alert('Error updating trust bar');
+        }
+    };
+
+    const handleCommunityStatChange = (index, field, value) => {
+        const nextItems = [...(communityStats.items || [])];
+        if (!nextItems[index]) nextItems[index] = {};
+        nextItems[index][field] = value;
+        setCommunityStats({ ...communityStats, items: nextItems });
+    };
+
+    const saveCommunityStats = async (e) => {
+        e.preventDefault();
+        try {
+            await api.put('/content/communityStats', communityStats);
+            try { localStorage.removeItem('hridved_cached_content'); } catch {}
+            alert('Community Trust Stats Bar updated!');
+        } catch (error) {
+            alert('Error updating Community Stats Bar');
         }
     };
 
@@ -989,6 +1015,60 @@ const HomePageEdit = () => {
                         </div>
                         <button type="submit" className="bg-primary text-white px-4 py-2 rounded flex items-center gap-2 hover:bg-opacity-90 transition-all">
                             <Save size={16} /> Save Tradition Section
+                        </button>
+                    </form>
+                </div>
+
+                {/* Community Trust Stats Bar Editor */}
+                <div className="bg-white p-6 rounded-lg shadow border md:col-span-2">
+                    <h2 className="text-xl font-bold mb-1 text-primary">
+                        Home Impact &amp; Trust Stats Bar (Doctors, Products Sold &amp; Happy Families)
+                    </h2>
+                    <p className="text-xs text-gray-500 mb-4 border-b pb-3">
+                        Displayed under &ldquo;At Hridved Wellness&rdquo; certification badges on the homepage.
+                    </p>
+                    <form onSubmit={saveCommunityStats} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            {(communityStats.items || []).map((item, index) => (
+                                <div key={index} className="bg-gray-50 p-4 rounded-xl border space-y-3">
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1">
+                                            Big Number / Metric (e.g. 50+, 15,000+)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={item.title || ''}
+                                            onChange={(e) => handleCommunityStatChange(index, 'title', e.target.value)}
+                                            className="w-full border p-2 rounded text-sm font-black text-primary"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1">
+                                            Heading (e.g. Doctors Connected)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={item.badge || ''}
+                                            onChange={(e) => handleCommunityStatChange(index, 'badge', e.target.value)}
+                                            className="w-full border p-2 rounded text-sm font-bold"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1">
+                                            Sub-caption
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={item.description || ''}
+                                            onChange={(e) => handleCommunityStatChange(index, 'description', e.target.value)}
+                                            className="w-full border p-2 rounded text-xs"
+                                        />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <button type="submit" className="bg-primary text-white px-5 py-2.5 rounded-lg flex items-center gap-2 hover:bg-opacity-90 transition-all text-xs font-bold uppercase tracking-wider cursor-pointer">
+                            <Save size={15} /> Save Impact Stats Bar
                         </button>
                     </form>
                 </div>

@@ -115,6 +115,7 @@ const AdminRoute = lazyWithRetry(() => import('./components/AdminRoute'));
 const AdminDashboard = lazyWithRetry(() => import('./pages/admin/AdminDashboard'));
 const ProductListPage = lazyWithRetry(() => import('./pages/admin/ProductListPage'));
 const ProductEditPage = lazyWithRetry(() => import('./pages/admin/ProductEditPage'));
+const ProductReviewsAdminPage = lazyWithRetry(() => import('./pages/admin/ProductReviewsAdminPage'));
 const OrderListPage = lazyWithRetry(() => import('./pages/admin/OrderListPage'));
 const UserListPage = lazyWithRetry(() => import('./pages/admin/UserListPage'));
 const ContactListPage = lazyWithRetry(() => import('./pages/admin/ContactListPage'));
@@ -234,6 +235,7 @@ function App() {
                                                         <Route index element={<AdminDashboard />} />
                                                         <Route path="productlist" element={<ProductListPage />} />
                                                         <Route path="product/:id/edit" element={<ProductEditPage />} />
+                                                        <Route path="reviews" element={<ProductReviewsAdminPage />} />
                                                         <Route path="orderlist" element={<OrderListPage />} />
                                                         <Route path="userlist" element={<UserListPage />} />
                                                         <Route path="bloglist" element={<BlogListPage />} />

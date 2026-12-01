@@ -22,6 +22,7 @@ const ProductEditPage = () => {
     const [description, setDescription] = useState('');
     const [isBestseller, setIsBestseller] = useState(false);
     const [displayOrder, setDisplayOrder] = useState(999);
+    const [monthlySoldCount, setMonthlySoldCount] = useState(0);
     const [images, setImages] = useState([]);
     const [benefits, setBenefits] = useState('');
     const [howToUse, setHowToUse] = useState('');
@@ -61,6 +62,7 @@ const ProductEditPage = () => {
                 setHowToUse(data.howToUse || '');
                 setIsBestseller(data.isBestseller || false);
                 setDisplayOrder(data.displayOrder || 999);
+                setMonthlySoldCount(data.monthlySoldCount || 0);
                 setImages(data.images || []);
                 setGst(data.gst || 0);
                 setWeight(data.weight || 0.5);
@@ -229,6 +231,7 @@ const ProductEditPage = () => {
                 countInStock: Number(countInStock) || 0,
                 isBestseller,
                 displayOrder: Number(displayOrder) || 999,
+                monthlySoldCount: Math.max(0, Number(monthlySoldCount) || 0),
                 images,
                 benefits,
                 howToUse,
@@ -404,6 +407,27 @@ const ProductEditPage = () => {
                                     value={displayOrder}
                                     onChange={(e) => setDisplayOrder(e.target.value)}
                                 />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Sold This Month (Count)</label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    className="w-full border border-gray-200 p-3 rounded-xl focus:outline-none focus:border-primary text-sm font-bold text-emerald-700"
+                                    value={monthlySoldCount}
+                                    onChange={(e) => setMonthlySoldCount(e.target.value)}
+                                    placeholder="e.g. 250"
+                                />
+                            </div>
+
+                            <div className="flex items-end">
+                                <Link
+                                    to={`/admin/reviews?productId=${id}`}
+                                    className="w-full text-center px-4 py-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                                >
+                                    Manage Product Reviews →
+                                </Link>
                             </div>
                         </div>
 

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ShoppingBag, ShoppingCart, Users, FileText, LogOut, MessageSquare, Layout, ListOrdered, Tag, ArrowLeft, X, Truck, Calendar, Megaphone, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, ShoppingCart, Users, FileText, LogOut, MessageSquare, Layout, ListOrdered, Tag, ArrowLeft, X, Truck, Calendar, Megaphone, ShieldCheck, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const PRELOAD_MAP = {
@@ -9,6 +9,7 @@ const PRELOAD_MAP = {
     '/admin/marketing': () => import('../pages/admin/AudienceMarketingPage'),
     '/admin/website-analytics': () => import('../pages/admin/WebsiteAnalyticsPage'),
     '/admin/productlist': () => import('../pages/admin/ProductListPage'),
+    '/admin/reviews': () => import('../pages/admin/ProductReviewsAdminPage'),
     '/admin/orderlist': () => import('../pages/admin/OrderListPage'),
     '/admin/userlist': () => import('../pages/admin/UserListPage'),
     '/admin/doctorlist': () => import('../pages/admin/DoctorListPage'),
@@ -45,6 +46,7 @@ const AdminSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
         { name: 'Audience & Leads', path: '/admin/marketing', icon: <Megaphone size={20} /> },
         { name: 'Website funnel', path: '/admin/website-analytics', icon: <ShoppingCart size={20} /> },
         { name: 'Products', path: '/admin/productlist', icon: <ShoppingBag size={20} /> },
+        { name: 'Product Reviews', path: '/admin/reviews', icon: <Star size={20} /> },
         { name: 'Orders', path: '/admin/orderlist', icon: <ShoppingCart size={20} /> },
         { name: 'Users', path: '/admin/userlist', icon: <Users size={20} /> },
         { name: 'Doctors', path: '/admin/doctorlist', icon: <Users size={20} /> },

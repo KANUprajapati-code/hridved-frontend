@@ -6,7 +6,7 @@ import {
     CheckCircle, Droplets, Sun, Sparkles, Play, VolumeX, ChevronLeft, ChevronRight, 
     X, Instagram, ExternalLink, MessageCircle, ChevronDown, ChevronUp, Mail, 
     Compass, HelpCircle, Send, Check, ShoppingCart, Zap, Flame, Shield, CheckCheck,
-    ShoppingBag
+    ShoppingBag, Stethoscope
 } from 'lucide-react';
 import api, { getImageUrl } from '../utils/api';
 import AnimatedPage from '../components/AnimatedPage';
@@ -54,8 +54,11 @@ const HomePage = () => {
         } catch { return []; }
     });
     const [isLoadingCategories, setIsLoadingCategories] = useState(false);
-        const [activeVideoUrl, setActiveVideoUrl] = useState(null);
+    const [activeVideoUrl, setActiveVideoUrl] = useState(null);
     const [activeReelIndex, setActiveReelIndex] = useState(0);
+    const mobileReelsTrackRef = useRef(null);
+    const [mobileReelIndex, setMobileReelIndex] = useState(0);
+    const [isReelsSliderPaused, setIsReelsSliderPaused] = useState(false);
     const [openFaqIndex, setOpenFaqIndex] = useState(null);
     const [newsletterEmail, setNewsletterEmail] = useState('');
     const [newsletterStatus, setNewsletterStatus] = useState('idle');
@@ -202,6 +205,58 @@ const HomePage = () => {
         const prevIdx = (activeReelIndex - 1 + reelReviews.length) % reelReviews.length;
         setActiveReelIndex(prevIdx);
         setActiveVideoUrl(reelReviews[prevIdx].link);
+    };
+
+    const scrollToMobileReel = (targetIndex) => {
+        const track = mobileReelsTrackRef.current;
+        if (!track || !reelReviews.length) return;
+        const safeIdx = ((targetIndex % reelReviews.length) + reelReviews.length) % reelReviews.length;
+        const card = track.children[safeIdx];
+        if (card) {
+            track.scrollTo({
+                left: Math.max(0, card.offsetLeft - (track.clientWidth - card.clientWidth) / 2),
+                behavior: 'smooth',
+            });
+        }
+        setMobileReelIndex(safeIdx);
+    };
+
+    // Automatic moving slider for Mobile Reels section
+    useEffect(() => {
+        if (isReelsSliderPaused || activeVideoUrl || reelReviews.length <= 1) return;
+        const intervalId = setInterval(() => {
+            if (typeof window !== 'undefined' && window.innerWidth >= 768) return;
+            setMobileReelIndex((prev) => {
+                const next = (prev + 1) % reelReviews.length;
+                const track = mobileReelsTrackRef.current;
+                const card = track?.children?.[next];
+                if (track && card) {
+                    track.scrollTo({
+                        left: Math.max(0, card.offsetLeft - (track.clientWidth - card.clientWidth) / 2),
+                        behavior: 'smooth',
+                    });
+                }
+                return next;
+            });
+        }, 3200);
+        return () => clearInterval(intervalId);
+    }, [isReelsSliderPaused, activeVideoUrl, reelReviews.length]);
+
+    const handleMobileReelsScroll = () => {
+        const track = mobileReelsTrackRef.current;
+        if (!track) return;
+        const centerX = track.scrollLeft + track.clientWidth / 2;
+        let closestIdx = 0;
+        let minDistance = Infinity;
+        Array.from(track.children).forEach((child, idx) => {
+            const childCenter = child.offsetLeft + child.clientWidth / 2;
+            const dist = Math.abs(childCenter - centerX);
+            if (dist < minDistance) {
+                minDistance = dist;
+                closestIdx = idx;
+            }
+        });
+        setMobileReelIndex(closestIdx);
     };
 
     // Flagship Hero Product: Explicitly HRIDVED SUVRNAPRASAN DROP 15ML (ID: 69999d3f601a51e1407f45cc)
@@ -909,8 +964,108 @@ const HomePage = () => {
                                     <div className="w-16 h-1 bg-secondary mx-auto rounded-full mt-5"></div>
                                 </div>
 
-                                {/* Reels slider/grid container */}
-                                <div className="flex flex-col md:flex-row gap-6 max-w-5xl mx-auto justify-center">
+                                {/* Mobile Auto-Moving Reels Slider */}
+                                <div className="md:hidden">
+                                    <div
+                                        ref={mobileReelsTrackRef}
+                                        onScroll={handleMobileReelsScroll}
+                                        onTouchStart={() => setIsReelsSliderPaused(true)}
+                                        onTouchEnd={() => setTimeout(() => setIsReelsSliderPaused(false), 3500)}
+                                        onMouseEnter={() => setIsReelsSliderPaused(true)}
+                                        onMouseLeave={() => setIsReelsSliderPaused(false)}
+                                        className="flex overflow-x-auto snap-x snap-mandatory gap-4 px-4 pb-3 no-scrollbar scroll-smooth"
+                                    >
+                                        {reelReviews.map((reel, idx) => {
+                                            const isInsta = isInstagramUrl(reel.link);
+                                            return (
+                                                <div
+                                                    key={idx}
+                                                    onClick={() => handleOpenReel(reel.link, idx)}
+                                                    className="w-[78vw] max-w-[300px] shrink-0 snap-center group relative rounded-[2rem] overflow-hidden shadow-md border border-gray-100 flex flex-col active:scale-[0.98] transition-all duration-300 cursor-pointer bg-white"
+                                                >
+                                                    <div className="h-88 relative overflow-hidden bg-gray-900">
+                                                        <img
+                                                            src={getImageUrl(reel.image)}
+                                                            alt={reel.title}
+                                                            className="w-full h-full object-cover"
+                                                        />
+                                                        <div className="absolute inset-0 bg-black/25 pointer-events-none"></div>
+
+                                                        <div className="absolute inset-0 flex items-center justify-center">
+                                                            <div className="w-13 h-13 bg-white/95 rounded-full flex items-center justify-center text-primary shadow-2xl">
+                                                                <Play size={18} className="fill-current ml-0.5" />
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="absolute top-3.5 left-3.5 right-3.5 flex justify-between items-center pointer-events-none">
+                                                            {isInsta ? (
+                                                                <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-lg tracking-wider uppercase">
+                                                                    <Instagram size={11} /> REEL
+                                                                </span>
+                                                            ) : (
+                                                                <span></span>
+                                                            )}
+
+                                                            {(reel.isNew || reel.description?.toLowerCase() === 'new') && (
+                                                                <span className="bg-primary text-white text-[9px] font-black px-2.5 py-0.5 rounded-full tracking-wider uppercase shadow-sm">
+                                                                    NEW
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="bg-gray-50 border-t border-gray-100 py-3.5 px-4 text-center">
+                                                        <h4 className="text-xs font-black text-gray-800 tracking-wider uppercase truncate">
+                                                            {reel.title}
+                                                        </h4>
+                                                        <p className="text-[10px] text-gray-400 mt-0.5 font-medium">
+                                                            {isInsta ? 'Tap to play Instagram Reel' : 'Tap to play video'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {reelReviews.length > 1 && (
+                                        <div className="flex items-center justify-center gap-3 mt-4">
+                                            <button
+                                                type="button"
+                                                aria-label="Previous reel"
+                                                onClick={() => scrollToMobileReel(mobileReelIndex - 1)}
+                                                className="w-8 h-8 rounded-full bg-white border border-gray-200 text-primary flex items-center justify-center shadow-xs active:scale-95"
+                                            >
+                                                <ChevronLeft size={15} />
+                                            </button>
+                                            <div className="flex items-center gap-1.5">
+                                                {reelReviews.map((_, dotIdx) => (
+                                                    <button
+                                                        key={dotIdx}
+                                                        type="button"
+                                                        aria-label={`Go to reel ${dotIdx + 1}`}
+                                                        onClick={() => scrollToMobileReel(dotIdx)}
+                                                        className={`h-2 rounded-full transition-all duration-300 ${
+                                                            mobileReelIndex === dotIdx
+                                                                ? 'w-6 bg-primary'
+                                                                : 'w-2 bg-gray-300'
+                                                        }`}
+                                                    />
+                                                ))}
+                                            </div>
+                                            <button
+                                                type="button"
+                                                aria-label="Next reel"
+                                                onClick={() => scrollToMobileReel(mobileReelIndex + 1)}
+                                                className="w-8 h-8 rounded-full bg-white border border-gray-200 text-primary flex items-center justify-center shadow-xs active:scale-95"
+                                            >
+                                                <ChevronRight size={15} />
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Desktop Reels grid container */}
+                                <div className="hidden md:flex md:flex-row flex-wrap gap-6 max-w-5xl mx-auto justify-center">
                                     {reelReviews.map((reel, idx) => {
                                         const isInsta = isInstagramUrl(reel.link);
                                         return (
@@ -1030,14 +1185,45 @@ const HomePage = () => {
                                     </div>
                                 </div>
 
-                                {/* Callout Brand logo block at the bottom of At Hridved section */}
-                                <div className="text-center max-w-xl mx-auto pt-6">
-                                    <div className="w-28 h-28 rounded-full border-4 border-white shadow-xl bg-white flex items-center justify-center mx-auto mb-6 transform hover:scale-105 transition-transform duration-500 overflow-hidden">
-                                        <img src="/logo-asset4.png" alt="Hridved Logo" className="w-20 h-auto object-contain" />
+                                {/* Hridved Impact & Trust Stats Bar (Doctors, Products Sold, Families) */}
+                                <div className="max-w-4xl mx-auto pt-2">
+                                    <div className="bg-gradient-to-r from-[#053807] via-[#072d09] to-[#041d06] border border-secondary/35 rounded-3xl p-6 sm:p-8 shadow-xl text-white">
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/15 gap-6 sm:gap-0">
+                                            {(content?.communityStats?.items?.length > 0
+                                                ? content.communityStats.items
+                                                : [
+                                                    { title: '50+', badge: 'Doctors Connected', description: 'Certified Ayurvedic Doctors & Vaidyas', icon: 'Stethoscope' },
+                                                    { title: '15,000+', badge: 'Products Sold', description: 'Classical Formulations Delivered', icon: 'ShoppingBag' },
+                                                    { title: '10,000+', badge: 'Happy Families', description: 'Families Connected Across India', icon: 'Users' },
+                                                ]
+                                            ).map((stat, idx) => {
+                                                const StatIcon =
+                                                    stat.icon === 'Stethoscope'
+                                                        ? Stethoscope
+                                                        : stat.icon === 'ShoppingBag'
+                                                        ? ShoppingBag
+                                                        : Users;
+                                                return (
+                                                    <div key={idx} className="flex flex-col items-center text-center px-4 pt-4 sm:pt-0 first:pt-0">
+                                                        <div className="w-11 h-11 rounded-2xl bg-secondary/15 border border-secondary/35 text-secondary flex items-center justify-center mb-3 shadow-inner">
+                                                            <StatIcon size={21} />
+                                                        </div>
+                                                        <div className="text-3xl sm:text-4xl font-sans font-black text-secondary tracking-tight">
+                                                            {stat.title}
+                                                        </div>
+                                                        <div className="text-xs sm:text-sm font-black uppercase tracking-wider text-white mt-1">
+                                                            {stat.badge}
+                                                        </div>
+                                                        {stat.description && (
+                                                            <p className="text-[11px] text-gray-300 mt-1 font-medium">
+                                                                {stat.description}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
                                     </div>
-                                    <p className="text-gray-600 text-sm md:text-base font-light italic leading-relaxed">
-                                        "Ayurvedic wellness made simple. Hridved offers honest, natural supplements and formulations for daily vitality and balance—no shortcuts, just nature."
-                                    </p>
                                 </div>
                             </ScrollReveal>
                         </div>

@@ -6,7 +6,7 @@ import {
     ChevronRight, CheckCircle2, AlertCircle, Share2, 
     Sparkles, Leaf, Award, Stethoscope, Building2,
     FileText, HelpCircle, FileCheck, ChevronDown, ChevronUp, Lock,
-    Check, MessageCircle, Banknote
+    Check, MessageCircle, Banknote, Flame, MapPin
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -483,19 +483,30 @@ const ProductPage = () => {
                                         {product.name}
                                     </h1>
 
-                                    {/* Real Verified Rating Badge (Only shown when real reviews exist) */}
-                                    {hasGenuineReviews && (
-                                        <a href="#verified-customer-reviews" className="inline-flex items-center gap-2 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 mb-3 hover:bg-amber-100/70 transition">
-                                            <div className="flex items-center text-amber-500">
-                                                {[...Array(5)].map((_, i) => (
-                                                    <Star key={i} size={13} fill={i < Math.round(product.rating) ? 'currentColor' : 'none'} />
-                                                ))}
-                                            </div>
-                                            <span className="text-xs font-black text-amber-900">{Number(product.rating).toFixed(1)}</span>
-                                            <span className="text-[11px] font-semibold text-amber-800">
-                                                ({product.numReviews} Verified {product.numReviews === 1 ? 'Review' : 'Reviews'})
-                                            </span>
-                                        </a>
+                                    {/* Real Verified Rating Badge + Monthly Sold Social Proof */}
+                                    {(hasGenuineReviews || Number(product.monthlySoldCount) > 0) && (
+                                        <div className="flex flex-wrap items-center gap-2 mb-3">
+                                            {hasGenuineReviews && (
+                                                <a href="#verified-customer-reviews" className="inline-flex items-center gap-2 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 hover:bg-amber-100/70 transition">
+                                                    <div className="flex items-center text-amber-500">
+                                                        {[...Array(5)].map((_, i) => (
+                                                            <Star key={i} size={13} fill={i < Math.round(product.rating) ? 'currentColor' : 'none'} />
+                                                        ))}
+                                                    </div>
+                                                    <span className="text-xs font-black text-amber-900">{Number(product.rating).toFixed(1)}</span>
+                                                    <span className="text-[11px] font-semibold text-amber-800">
+                                                        ({product.numReviews} Verified {product.numReviews === 1 ? 'Review' : 'Reviews'})
+                                                    </span>
+                                                </a>
+                                            )}
+
+                                            {Number(product.monthlySoldCount) > 0 && (
+                                                <span className="inline-flex items-center gap-1.5 bg-orange-50 text-orange-800 px-3 py-1 rounded-full border border-orange-200 text-xs font-bold">
+                                                    <Flame size={13} className="text-orange-500 fill-current shrink-0" />
+                                                    <span>{Number(product.monthlySoldCount).toLocaleString('en-IN')}+ sold this month</span>
+                                                </span>
+                                            )}
+                                        </div>
                                     )}
 
                                     {/* Classical Ayurveda Trust Badge */}
@@ -1150,29 +1161,44 @@ const ProductPage = () => {
 
                         {product.reviews && product.reviews.length > 0 ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                                {product.reviews.map((rev) => (
-                                    <div key={rev._id} className="p-4 sm:p-5 rounded-2xl bg-[#FDFBF7] border border-accent/30">
-                                        <div className="flex items-center justify-between gap-2 mb-2">
-                                            <div>
-                                                <p className="font-bold text-sm text-gray-900">{rev.name || 'Hridved Customer'}</p>
-                                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 inline-block mt-0.5">
-                                                    ✓ Verified Customer
-                                                </span>
+                                {[...product.reviews]
+                                    .sort((a, b) => new Date(b.reviewDate || b.createdAt || 0) - new Date(a.reviewDate || a.createdAt || 0))
+                                    .map((rev) => {
+                                        const reviewDisplayDate = rev.reviewDate || rev.createdAt;
+                                        return (
+                                            <div key={rev._id} className="p-4 sm:p-5 rounded-2xl bg-[#FDFBF7] border border-accent/30">
+                                                <div className="flex items-start justify-between gap-2 mb-2">
+                                                    <div>
+                                                        <p className="font-bold text-sm text-gray-900">{rev.name || 'Hridved Customer'}</p>
+                                                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                                                            {rev.isVerified !== false && (
+                                                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 inline-block">
+                                                                    ✓ Verified Customer
+                                                                </span>
+                                                            )}
+                                                            {rev.location && (
+                                                                <span className="text-[10px] font-medium text-gray-500 inline-flex items-center gap-0.5">
+                                                                    <MapPin size={10} className="text-secondary" />
+                                                                    {rev.location}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-0.5 text-amber-500 shrink-0">
+                                                        {[...Array(5)].map((_, i) => (
+                                                            <Star key={i} size={13} fill={i < (rev.rating || 5) ? 'currentColor' : 'none'} />
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                                <p className="text-xs sm:text-sm text-gray-700 leading-relaxed mt-2">{rev.comment}</p>
+                                                {reviewDisplayDate && (
+                                                    <p className="text-[10px] text-gray-400 mt-2">
+                                                        {new Date(reviewDisplayDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                                    </p>
+                                                )}
                                             </div>
-                                            <div className="flex items-center gap-0.5 text-amber-500">
-                                                {[...Array(5)].map((_, i) => (
-                                                    <Star key={i} size={13} fill={i < (rev.rating || 5) ? 'currentColor' : 'none'} />
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <p className="text-xs sm:text-sm text-gray-700 leading-relaxed mt-2">{rev.comment}</p>
-                                        {rev.createdAt && (
-                                            <p className="text-[10px] text-gray-400 mt-2">
-                                                {new Date(rev.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                                            </p>
-                                        )}
-                                    </div>
-                                ))}
+                                        );
+                                    })}
                             </div>
                         ) : (
                             <div className="p-5 rounded-2xl bg-[#FDFBF7] border border-accent/30 text-xs sm:text-sm text-gray-600 mb-6">
