@@ -16,7 +16,7 @@ export const CartProvider = ({ children }) => {
     const [isInitialized, setIsInitialized] = useState(false);
     const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
     const [activeCoupons, setActiveCoupons] = useState([]);
-    
+
     // Persistent applied coupon from localStorage
     const [appliedCoupon, setAppliedCoupon] = useState(() => {
         try {
@@ -54,6 +54,7 @@ export const CartProvider = ({ children }) => {
     });
 
     const recalculateTimer = useRef(null);
+    const cartMutationSeqRef = useRef(0);
 
     // Fetch active coupons for shopper visibility
     const fetchActiveCoupons = async () => {
@@ -112,6 +113,7 @@ export const CartProvider = ({ children }) => {
     const recalculateServerTotals = useCallback(async (itemsToCalc, couponCodeToUse) => {
         const items = itemsToCalc || cart?.cartItems || [];
         const code = couponCodeToUse !== undefined ? couponCodeToUse : (appliedCoupon?.code || null);
+        const seq = cartMutationSeqRef.current;
 
         if (!items || items.length === 0) {
             setServerTotals({
@@ -139,6 +141,7 @@ export const CartProvider = ({ children }) => {
             });
 
             if (data.success) {
+                if (seq !== cartMutationSeqRef.current) return;
                 // Ensure itemsPrice from server never inexplicably diverges from legitimate client cart item totals
                 const localSubtotal = items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 1), 0);
                 const localMrpTotal = items.reduce((sum, it) => sum + (Number(it.mrp || it.price) || 0) * (Number(it.qty) || 1), 0);
@@ -169,11 +172,11 @@ export const CartProvider = ({ children }) => {
                 // Update active applied coupon if verified
                 if (data.coupon) {
                     setAppliedCoupon(data.coupon);
-                    try { localStorage.setItem(COUPON_STORAGE_KEY, JSON.stringify(data.coupon)); } catch {}
+                    try { localStorage.setItem(COUPON_STORAGE_KEY, JSON.stringify(data.coupon)); } catch { }
                 } else if (code && data.couponError) {
                     // Invalid/expired coupon
                     setAppliedCoupon(null);
-                    try { localStorage.removeItem(COUPON_STORAGE_KEY); } catch {}
+                    try { localStorage.removeItem(COUPON_STORAGE_KEY); } catch { }
                 }
 
                 // If stock was clamped or adjusted on server, sync back to local cart
@@ -301,15 +304,16 @@ export const CartProvider = ({ children }) => {
             };
 
             // 1. Instant optimistic update to local state & storage (0ms UI lag!)
+            const seq = ++cartMutationSeqRef.current;
             const optimisticCart = updateLocalCart(cart, cartItemData);
             setCart(optimisticCart);
             saveToLocalStorage(optimisticCart);
 
-            // 2. Background non-blocking sync with server (debounced effect recalculates totals once)
+            // 2. Background non-blocking sync with server (ignore stale responses if user tapped again)
             if (user) {
                 api.post('/cart', cartItemData)
                     .then(({ data }) => {
-                        if (data && data.cartItems) {
+                        if (seq === cartMutationSeqRef.current && data && data.cartItems) {
                             setCart(data);
                             saveToLocalStorage(data);
                         }
@@ -327,7 +331,7 @@ export const CartProvider = ({ children }) => {
         const existingItems = Array.isArray(currentCart?.cartItems) ? currentCart.cartItems : [];
         const newPid = String(newItem.product || newItem._id);
         const incomingVar = String(newItem.selectedVariant || '').trim().toLowerCase();
-        
+
         // Find if this product exists; if incoming has a variant, replace older empty/default pack of same medicine
         const itemIndex = existingItems.findIndex(item => {
             const sameProduct = String(item.product) === newPid || String(item._id) === newPid;
@@ -342,8 +346,8 @@ export const CartProvider = ({ children }) => {
         let updatedItems;
         if (itemIndex > -1) {
             updatedItems = [...existingItems];
-            updatedItems[itemIndex] = { 
-                ...updatedItems[itemIndex], 
+            updatedItems[itemIndex] = {
+                ...updatedItems[itemIndex],
                 ...newItem,
                 qty: newItem.qty,
             };
@@ -354,11 +358,13 @@ export const CartProvider = ({ children }) => {
         return { cartItems: updatedItems };
     };
 
-    const removeFromCart = async (id) => {
+    const removeFromCart = (id) => {
         if (!id) return;
-        
+
         try {
-            const removingItem = (cart?.cartItems || []).find(it => (it.product || it._id) === id);
+            const removingItem = (cart?.cartItems || []).find(
+                (it) => String(it.product || it._id) === String(id)
+            );
             if (removingItem) {
                 trackWebsiteEvent('remove_from_cart', {
                     productId: id,
@@ -368,22 +374,25 @@ export const CartProvider = ({ children }) => {
                 });
             }
 
-            let updatedCart;
-            if (user) {
-                try {
-                    const { data } = await api.delete(`/cart/${id}`);
-                    updatedCart = data;
-                } catch (error) {
-                    console.error('Error removing from cart on server', error);
-                    updatedCart = removeLocalItem(cart, id);
-                }
-            } else {
-                updatedCart = removeLocalItem(cart, id);
-            }
+            // 1. Instant 0ms optimistic removal from UI & localStorage
+            const seq = ++cartMutationSeqRef.current;
+            const optimisticCart = removeLocalItem(cart, id);
+            setCart(optimisticCart);
+            saveToLocalStorage(optimisticCart);
 
-            setCart(updatedCart);
-            saveToLocalStorage(updatedCart);
-            recalculateServerTotals(updatedCart.cartItems, appliedCoupon?.code);
+            // 2. Background non-blocking delete on server (ignore stale responses)
+            if (user) {
+                api.delete(`/cart/${id}`)
+                    .then(({ data }) => {
+                        if (seq === cartMutationSeqRef.current && data && Array.isArray(data.cartItems)) {
+                            setCart(data);
+                            saveToLocalStorage(data);
+                        }
+                    })
+                    .catch((error) => {
+                        console.error('Background remove from cart sync failed:', error?.message);
+                    });
+            }
         } catch (error) {
             console.error('Error removing from cart', error);
         }
@@ -398,26 +407,40 @@ export const CartProvider = ({ children }) => {
         return { cartItems: updatedItems };
     };
 
-    const clearCart = async () => {
+    const clearCart = () => {
         try {
-            if (user) {
-                try {
-                    await api.delete('/cart');
-                } catch (error) {
-                    console.warn('Cart cleared on client');
-                }
-            }
+            ++cartMutationSeqRef.current;
             setCart({ cartItems: [] });
             saveToLocalStorage({ cartItems: [] });
             setAppliedCoupon(null);
-            try { localStorage.removeItem(COUPON_STORAGE_KEY); } catch {}
-            recalculateServerTotals([], null);
+            try { localStorage.removeItem(COUPON_STORAGE_KEY); } catch { }
+            setServerTotals({
+                itemsPrice: 0,
+                mrpTotal: 0,
+                mrpSavings: 0,
+                discount: 0,
+                shippingPrice: 0,
+                freeShippingThreshold: Number(shippingConfig?.freeShippingThreshold) || 999,
+                amountNeededForFreeShipping: Number(shippingConfig?.freeShippingThreshold) || 999,
+                taxPrice: 0,
+                totalPrice: 0,
+                coupon: null,
+                couponError: null,
+                stockWarnings: [],
+                loading: false,
+            });
+
+            if (user) {
+                api.delete('/cart').catch((error) => {
+                    console.warn('Background clearCart sync skipped:', error?.message);
+                });
+            }
         } catch (error) {
             console.error('Error clearing cart', error);
         }
     };
 
-    const updateCartItemQuantity = async (productId, newQty) => {
+    const updateCartItemQuantity = (productId, newQty) => {
         try {
             const sid = String(productId);
             const currentItems = Array.isArray(cart?.cartItems) ? cart.cartItems : [];
@@ -428,28 +451,39 @@ export const CartProvider = ({ children }) => {
             if (itemIndex > -1) {
                 if (newQty <= 0) {
                     removeFromCart(productId);
-                } else {
-                    const updatedItems = [...currentItems];
-                    updatedItems[itemIndex] = {
-                        ...updatedItems[itemIndex],
-                        qty: Math.max(1, parseInt(newQty)),
-                    };
-                    const updatedCart = { ...cart, cartItems: updatedItems };
-                    setCart(updatedCart);
-                    saveToLocalStorage(updatedCart);
+                    return;
+                }
 
-                    if (user) {
-                        try {
-                            await api.post('/cart', {
-                                product: productId,
-                                qty: newQty,
-                            });
-                        } catch (error) {
-                            console.error('Error updating cart on server', error);
-                        }
-                    }
+                const cleanQty = Math.max(1, parseInt(newQty, 10) || 1);
+                const seq = ++cartMutationSeqRef.current;
+                const targetItem = currentItems[itemIndex];
+                const updatedItems = [...currentItems];
+                updatedItems[itemIndex] = {
+                    ...targetItem,
+                    qty: cleanQty,
+                };
+                const updatedCart = { ...cart, cartItems: updatedItems };
 
-                    recalculateServerTotals(updatedItems, appliedCoupon?.code);
+                // Instant 0ms UI & storage update
+                setCart(updatedCart);
+                saveToLocalStorage(updatedCart);
+
+                // Background non-blocking server sync
+                if (user) {
+                    api.post('/cart', {
+                        product: targetItem.product || productId,
+                        qty: cleanQty,
+                        selectedVariant: targetItem.selectedVariant || '',
+                    })
+                        .then(({ data }) => {
+                            if (seq === cartMutationSeqRef.current && data && Array.isArray(data.cartItems)) {
+                                setCart(data);
+                                saveToLocalStorage(data);
+                            }
+                        })
+                        .catch((error) => {
+                            console.error('Background cart quantity sync failed:', error?.message);
+                        });
                 }
             }
         } catch (error) {
@@ -470,7 +504,7 @@ export const CartProvider = ({ children }) => {
 
             if (data.coupon) {
                 setAppliedCoupon(data.coupon);
-                try { localStorage.setItem(COUPON_STORAGE_KEY, JSON.stringify(data.coupon)); } catch {}
+                try { localStorage.setItem(COUPON_STORAGE_KEY, JSON.stringify(data.coupon)); } catch { }
                 setServerTotals({
                     itemsPrice: data.itemsPrice || 0,
                     mrpTotal: data.mrpTotal || 0,
@@ -500,7 +534,7 @@ export const CartProvider = ({ children }) => {
     // Remove coupon handler
     const removeCouponCode = () => {
         setAppliedCoupon(null);
-        try { localStorage.removeItem(COUPON_STORAGE_KEY); } catch {}
+        try { localStorage.removeItem(COUPON_STORAGE_KEY); } catch { }
         recalculateServerTotals(cart.cartItems, null);
     };
 
