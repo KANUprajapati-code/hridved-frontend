@@ -332,6 +332,7 @@ const ShopPage = () => {
 
     const clearAllFilters = () => {
         setSelectedCategories([]);
+        setSelectedConcerns([]);
         setMinPrice(0);
         setMaxPrice(10000);
         setMinRating(0);

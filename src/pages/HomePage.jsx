@@ -124,28 +124,28 @@ const HomePage = () => {
 
         const fetchData = async () => {
             try {
-                const [contentRes, productsRes, tipsRes, categoriesRes] = await Promise.all([
+                const [contentRes, productsRes, tipsRes, categoriesRes] = await Promise.allSettled([
                     api.get('/content'),
                     api.get('/products?isBestseller=true'),
                     api.get('/tips'),
                     api.get('/categories')
                 ]);
 
-                if (contentRes.data) {
-                    setContent(contentRes.data);
-                    try { localStorage.setItem('hridved_cached_content', JSON.stringify(contentRes.data)); } catch (e) {}
+                if (contentRes.status === 'fulfilled' && contentRes.value?.data) {
+                    setContent(contentRes.value.data);
+                    try { localStorage.setItem('hridved_cached_content', JSON.stringify(contentRes.value.data)); } catch (e) {}
                 }
-                if (productsRes.data?.products) {
-                    setBestsellers(productsRes.data.products);
-                    try { localStorage.setItem('hridved_cached_bestsellers', JSON.stringify(productsRes.data.products)); } catch (e) {}
+                if (productsRes.status === 'fulfilled' && productsRes.value?.data?.products) {
+                    setBestsellers(productsRes.value.data.products);
+                    try { localStorage.setItem('hridved_cached_bestsellers', JSON.stringify(productsRes.value.data.products)); } catch (e) {}
                 }
-                if (tipsRes.data) {
-                    setTips(tipsRes.data);
-                    try { localStorage.setItem('hridved_cached_tips', JSON.stringify(tipsRes.data)); } catch (e) {}
+                if (tipsRes.status === 'fulfilled' && tipsRes.value?.data) {
+                    setTips(tipsRes.value.data);
+                    try { localStorage.setItem('hridved_cached_tips', JSON.stringify(tipsRes.value.data)); } catch (e) {}
                 }
-                if (categoriesRes.data) {
-                    setCategories(categoriesRes.data);
-                    try { localStorage.setItem('hridved_cached_categories', JSON.stringify(categoriesRes.data)); } catch (e) {}
+                if (categoriesRes.status === 'fulfilled' && categoriesRes.value?.data) {
+                    setCategories(categoriesRes.value.data);
+                    try { localStorage.setItem('hridved_cached_categories', JSON.stringify(categoriesRes.value.data)); } catch (e) {}
                 }
                 setIsLoadingCategories(false);
             } catch (error) {
@@ -169,22 +169,22 @@ const HomePage = () => {
 
         const reelReviews = content?.videos?.items?.length > 0 ? content.videos.items : [
         {
-            title: "GUT & DIGESTION WELLNESS",
-            image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=600&auto=format",
-            description: "new",
-            link: "https://www.instagram.com/reel/C32s0dJrnQy/"
-        },
-        {
-            title: "HAIR & SCALP NOURISHMENT",
-            image: "https://images.unsplash.com/photo-1626444341257-58a13e41ae2a?q=80&w=600&auto=format",
-            description: "new",
-            link: "https://www.instagram.com/reel/C8qJ0c8qG3y/"
-        },
-        {
-            title: "DAILY AYURVEDIC RITUAL",
-            image: "https://images.unsplash.com/photo-1611080626919-7cf5a9caab53?q=80&w=600&auto=format",
+            title: "HRIDVED SUVRNAPRASAN DROP",
+            image: "https://res.cloudinary.com/dzyyckpal/image/upload/v1793810396/hridved_uploads/A_timeless_Ayurvedic_tradition__a_little_care__and_a_whole_lot_of_love__________This_1st_November_2-1793810396080.jpg",
             description: "popular",
-            link: "https://www.instagram.com/reel/C1Zl1f2LhXq/"
+            link: "https://res.cloudinary.com/dzyyckpal/video/upload/v1793331663/hridved_uploads/HRIDVED_Suvarnaprashan_video_prompt_1080p_20261023225502__1_-1793331662968.mp4"
+        },
+        {
+            title: "HRIDVED SUVRNAPRASAN DROP",
+            image: "https://res.cloudinary.com/dzyyckpal/image/upload/v1793810435/hridved_uploads/WhatsApp_Image_2026-09-17_at_6_57_04_PM-1793810435611.jpg",
+            description: "popular",
+            link: "https://www.instagram.com/reel/DdOaaICpQW2/"
+        },
+        {
+            title: "HAIR GROWTH TIPS",
+            image: "https://res.cloudinary.com/dzyyckpal/image/upload/v1793810728/hridved_uploads/709035476_17888168904546574_7198420126257996221_n-1793810728243.jpg",
+            description: "new",
+            link: "https://www.instagram.com/reel/DcLvPA4BBe0/"
         }
     ];
 
@@ -830,11 +830,10 @@ const HomePage = () => {
                                             </div>
                                         ))
                                     ) : (categories.length > 0 ? categories : [
-                                        { name: 'Skin care', image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&auto=format&fit=crop&q=80' },
-                                        { name: 'Hair care', image: 'https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=800&auto=format&fit=crop&q=80' },
-                                        { name: 'Personal care', image: 'https://images.unsplash.com/photo-1556229010-6c3f2c9ca418?w=800&auto=format&fit=crop&q=80' },
-                                        { name: 'Immunity', image: 'https://images.unsplash.com/photo-1546868214-e95b36449173?w=800&auto=format&fit=crop&q=80' },
-                                        { name: 'Ayurved medicine', image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=800&auto=format&fit=crop&q=80' },
+                                        { name: 'Child care', image: 'https://res.cloudinary.com/dzyyckpal/image/upload/v1795403666/hridved_uploads/HRIDVED_Suvarnaprashan_Drops_8K_fidelity_upscale-1795403666515.jpg' },
+                                        { name: 'Hair care', image: 'https://res.cloudinary.com/dzyyckpal/image/upload/v1795404157/hridved_uploads/HRIDVED_Rosemary_Hairoil_8K_fidelity_upscale-1795404157838.jpg' },
+                                        { name: 'Skin care', image: 'https://res.cloudinary.com/dzyyckpal/image/upload/v1774253281/hridved_uploads/WhatsApp_Image_2026-03-23_at_1.11.54_PM_with_bgc%20%281%29-1774253281146.jpg' },
+                                        { name: 'Immunity', image: 'https://res.cloudinary.com/dzyyckpal/image/upload/v1795403687/hridved_uploads/HRIDVED_Tibet_Shilajit_8K_fidelity_upscale-1795403687018.jpg' },
                                     ]).filter(cat => cat.name.toLowerCase() !== 'consultation').map((cat, idx) => {
                                         const link = `/shop?category=${encodeURIComponent(cat.name)}`;
                                         return (
@@ -1192,7 +1191,7 @@ const HomePage = () => {
                                             {(content?.communityStats?.items?.length > 0
                                                 ? content.communityStats.items
                                                 : [
-                                                    { title: '50+', badge: 'Doctors Connected', description: 'Certified Ayurvedic Doctors & Vaidyas', icon: 'Stethoscope' },
+                                                    { title: '5000+', badge: 'Doctors Connected', description: 'Certified Ayurvedic Doctors & Vaidyas', icon: 'Stethoscope' },
                                                     { title: '15,000+', badge: 'Products Sold', description: 'Classical Formulations Delivered', icon: 'ShoppingBag' },
                                                     { title: '10,000+', badge: 'Happy Families', description: 'Families Connected Across India', icon: 'Users' },
                                                 ]

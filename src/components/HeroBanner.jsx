@@ -19,16 +19,21 @@ const HeroBanner = ({ content }) => {
     const [isPaused, setIsPaused] = useState(false);
     const touchStartX = useRef(null);
 
+    const normalizeInternalLink = (url, fallback) => {
+        if (!url) return fallback;
+        return url.replace(/^https?:\/\/(www\.)?hridved\.in/i, '') || '/';
+    };
+
     // Build curated truthful slides with CMS overrides where available
     const defaultSlides = [
         {
             id: 'flagship',
             badge: 'FLAGSHIP BAL RASAYANA',
-            title: content?.hero?.title || 'Hridved Suvarnaprashan Drops 15ml',
-            subtitle: content?.hero?.subtitle || 'Classical 24K Swarna Bhasma, Medhya Brahmi & Desi Cow Ghee. Handcrafted daily immunity and cognitive support for children (0-16 yrs).',
-            image: getImageUrl(content?.hero?.image) || 'https://res.cloudinary.com/dzyyckpal/image/upload/v1786369409/hridved_uploads/766194416_17900478183546574_2292074687249109710_n-1786369409386.jpg',
-            ctaText: content?.hero?.ctaText || 'Shop Suvarnaprashan Drop',
-            ctaLink: content?.hero?.ctaLink || '/product/69999d3f601a51e1407f45cc',
+            title: content?.hero?.title || 'HRIDVED SUVRNAPRASAN DROP 15ML',
+            subtitle: content?.hero?.subtitle || 'Classical 24K Swarna Bhasma & Medhya herbs in pure Cow Ghee & Honey. Premier Ayurvedic immunity and memory drops for growing children (0-16 years).',
+            image: getImageUrl(content?.hero?.image) || 'https://res.cloudinary.com/dzyyckpal/image/upload/v1795712413/hridved_uploads/A_Mother___s_Love__Ayurveda___s_Wisdom-1795712413563.jpg',
+            ctaText: content?.hero?.ctaText || 'ORDER SUVRNAPRASAN NOW',
+            ctaLink: normalizeInternalLink(content?.hero?.ctaLink, '/product/69999d3f601a51e1407f45cc'),
             secondaryCtaText: 'Free Vaidya Guide',
             secondaryCtaLink: '/contact',
             alt: 'Hridved Suvarnaprashan 24K Gold Ayurvedic Drops for Children'
@@ -36,11 +41,11 @@ const HeroBanner = ({ content }) => {
         ...(content?.hero2?.image ? [{
             id: 'hair-care',
             badge: 'CLASSICAL HAIR RITUAL',
-            title: content?.hero2?.title || 'Rosemary & Saffron Ayurvedic Hair Oil',
-            subtitle: content?.hero2?.subtitle || 'A luxurious Ayurvedic hair oil cold-infused with botanical herbs and essential nutrients for strong, nourished hair roots.',
+            title: content?.hero2?.title || 'Unlock the Secret to Healthier, Lustrous Hair',
+            subtitle: content?.hero2?.subtitle || 'A luxurious Ayurvedic hair oil cold-infused with Rosemary & Saffron for strong, nourished hair roots.',
             image: getImageUrl(content?.hero2?.image) || '',
             ctaText: content?.hero2?.ctaText || 'Explore Hair Care',
-            ctaLink: content?.hero2?.ctaLink || '/shop',
+            ctaLink: normalizeInternalLink(content?.hero2?.ctaLink, '/product/6a6f398909573e7d35166f11'),
             secondaryCtaText: 'View All Formulations',
             secondaryCtaLink: '/shop',
             alt: 'Hridved Ayurvedic Botanical Hair Care Oil'
@@ -48,11 +53,11 @@ const HeroBanner = ({ content }) => {
         {
             id: 'purity',
             badge: '100% PURE & CLASSICAL',
-            title: content?.hero3?.title || 'Handcrafted in Small Batches',
-            subtitle: content?.hero3?.subtitle || 'Slow-cooked for 72 hours in traditional copper vessels following ancient Charaka Samhita guidelines. Tested against 140+ purity parameters.',
-            image: getImageUrl(content?.hero3?.image) || 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=1200&auto=format',
-            ctaText: content?.hero3?.ctaText || 'Our Purity Story',
-            ctaLink: content?.hero3?.ctaLink || '/about',
+            title: content?.hero3?.title || 'A Golden Ayurvedic Ritual for Growing Children',
+            subtitle: content?.hero3?.subtitle || 'HRIDVED Suvarnaprashan Avaleha — 30 GM pack, enriched with 30 MG Suvarnabhasma.',
+            image: getImageUrl(content?.hero3?.image) || 'https://res.cloudinary.com/dzyyckpal/image/upload/v1793810276/hridved_uploads/A_child___s_strength_is_more_than_just_immunity_________In_Ayurveda__it___s_called_Bala_____the_foundatio-1793810276425.jpg',
+            ctaText: content?.hero3?.ctaText || 'GET YOURS TODAY',
+            ctaLink: normalizeInternalLink(content?.hero3?.ctaLink, '/product/69fd692130cab6ef7b6aa937'),
             secondaryCtaText: 'Shop All Formulations',
             secondaryCtaLink: '/shop',
             alt: 'Hridved Ayurvedic Handcrafted Herbal Formulation Craft'

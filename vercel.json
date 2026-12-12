@@ -1,6 +1,24 @@
 {
     "headers": [
         {
+            "source": "/index.html",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=0, must-revalidate"
+                }
+            ]
+        },
+        {
+            "source": "/",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=0, must-revalidate"
+                }
+            ]
+        },
+        {
             "source": "/(.*)",
             "headers": [
                 {
@@ -14,6 +32,10 @@
         {
             "source": "/api/:match*",
             "destination": "https://hridved-opal.vercel.app/api/:match*"
+        },
+        {
+            "source": "/uploads/:match*",
+            "destination": "https://hridved-opal.vercel.app/uploads/:match*"
         },
         {
             "source": "/(.*)",
