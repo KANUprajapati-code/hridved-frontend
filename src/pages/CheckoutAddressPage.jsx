@@ -369,17 +369,17 @@ export default function CheckoutAddressPage() {
 
     return (
         <AnimatedPage>
-            <div className="bg-[#FAF8F5] min-h-screen py-5 sm:py-8 pb-28 lg:pb-12 font-body">
+            <div className="bg-[#FDFBF7] min-h-screen py-5 sm:py-8 pb-28 lg:pb-12 font-body">
                 <div className="container mx-auto px-4 max-w-6xl">
                     <CheckoutStepIndicator activeStep={1} />
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         {/* Left Column: Address Selection & Fast Form */}
-                        <div className="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-stone-200/80 p-5 sm:p-8">
+                        <div data-vue-reveal className="lg:col-span-7 bg-white rounded-[1.25rem] shadow-sm border border-[#E6E1D5] p-5 sm:p-8">
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-stone-100">
                                 <div>
-                                    <h1 className="text-xl sm:text-2xl font-serif font-bold text-stone-900">
-                                        1. Delivery Address
+                                    <h1 className="text-2xl sm:text-4xl font-display text-[#111827]">
+                                        Delivery Details
                                     </h1>
                                     <p className="text-xs text-stone-500 mt-0.5">
                                         Fast doorstep dispatch across India • Pay via UPI, Card or Cash on Delivery

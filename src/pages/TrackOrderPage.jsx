@@ -171,7 +171,7 @@ const TrackOrderPage = () => {
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/20 text-primary text-xs font-bold uppercase tracking-widest mb-2">
                         <Sparkles size={14} className="text-secondary" /> Wayuvega Live Network
                     </div>
-                    <h1 className="text-3xl sm:text-4xl font-serif font-bold text-primary">
+                    <h1 className="text-3xl sm:text-4xl font-display text-[#111827]">
                         Live Shipment Tracking
                     </h1>
                     <p className="text-xs sm:text-sm text-gray-600 mt-2 max-w-lg mx-auto">
@@ -180,7 +180,7 @@ const TrackOrderPage = () => {
                 </div>
 
                 {/* Search Bar Card */}
-                <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-gray-100 mb-8">
+                <div data-vue-reveal className="bg-white rounded-[1.25rem] p-4 sm:p-6 shadow-sm border border-[#E6E1D5] mb-8">
                     <form
                         onSubmit={(e) => {
                             e.preventDefault();

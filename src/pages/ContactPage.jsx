@@ -89,7 +89,7 @@ const ContactPage = () => {
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/20 text-primary text-xs font-bold uppercase tracking-widest mb-2">
                         <Sparkles size={14} className="text-secondary" /> Dedicated Assistance
                     </div>
-                    <h1 className="text-3xl sm:text-4xl font-serif font-bold text-primary">
+                    <h1 className="text-3xl sm:text-4xl font-display text-[#111827]">
                         Customer Support & Wellness Desk
                     </h1>
                     <p className="text-xs sm:text-sm text-gray-600 mt-2 max-w-xl mx-auto">

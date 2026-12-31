@@ -29,6 +29,8 @@ export default defineConfig({
                     'vendor-auth': ['@react-oauth/google'],
                     'vendor-payments': ['@stripe/react-stripe-js', '@stripe/stripe-js'],
                     'vendor-utils': ['axios'],
+                    'vendor-vue': ['vue'],
+                    'vendor-three': ['three'],
                 }
             }
         },

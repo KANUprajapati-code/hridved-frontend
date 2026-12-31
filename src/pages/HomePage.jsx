@@ -231,7 +231,7 @@ const getProductHighlights = (product) => {
 const isDirectVideoFile = (url) => Boolean(url && /\.(mp4|mov|webm)(?:\?|$)/i.test(url));
 
 const HomePage = () => {
-    const { addToCart, openCartDrawer, shippingConfig } = useCart();
+    const { addToCart, openCartDrawer, isCartDrawerOpen, shippingConfig } = useCart();
     const { animateAddToCart } = useFlyingElement();
     const lenisRef = useRef(null);
 
@@ -733,9 +733,9 @@ const HomePage = () => {
 
     useEffect(() => {
         if (!lenisRef.current) return;
-        if (activeVideoUrl) lenisRef.current.stop();
+        if (activeVideoUrl || isCartDrawerOpen) lenisRef.current.stop();
         else lenisRef.current.start();
-    }, [activeVideoUrl]);
+    }, [activeVideoUrl, isCartDrawerOpen]);
 
     const handleStoryPhotoChange = (e) => {
         const file = e.target.files?.[0];

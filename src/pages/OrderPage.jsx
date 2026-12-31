@@ -226,7 +226,7 @@ const OrderPage = () => {
     const activeAwb = order.waybill || order.trackingId;
 
     return (
-        <div className="bg-[#FAF8F5] min-h-screen py-10">
+        <div className="bg-[#FDFBF7] min-h-screen py-10">
             <div className="container mx-auto px-4 max-w-6xl">
                 {/* Header Bar */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 mb-8 border-b border-stone-200/80 gap-4">

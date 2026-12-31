@@ -56,7 +56,7 @@ const MobileNavigation = () => {
     };
 
     // Hide mobile navigation in admin and checkout routes for distraction-free checkout
-    if (currentPath.startsWith('/admin') || currentPath.startsWith('/checkout')) {
+    if (currentPath.startsWith('/admin') || currentPath.startsWith('/checkout') || currentPath.startsWith('/product/')) {
         return null;
     }
 

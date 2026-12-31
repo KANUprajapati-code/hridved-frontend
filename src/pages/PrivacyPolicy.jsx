@@ -5,15 +5,22 @@ const PrivacyPolicy = () => {
     return (
         <div className="min-h-screen bg-background pb-12">
             {/* Header */}
-            <div className="bg-primary text-white py-16">
-                <div className="container mx-auto px-4 text-center">
-                    <h1 className="text-4xl md:text-5xl font-serif font-bold mb-4">Privacy Policy</h1>
-                    <p className="text-xl opacity-90">Effective Date: {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            <div className="container mx-auto px-4 pt-10 pb-4 max-w-4xl">
+                <div className="flex flex-wrap gap-2 mb-4">
+                    <span className="rounded-full bg-[#F5F2EB] px-3 py-1 text-xs font-semibold text-primary">Your Trust & Data Privacy</span>
+                    <span className="rounded-full bg-[#F4E3B2] px-3 py-1 text-xs font-semibold text-[#3B2A03]">Prantij Clinic • AYUSH GMP</span>
+                </div>
+                <h1 className="text-4xl md:text-5xl font-display text-[#111827] mb-3">Privacy Policy</h1>
+                <p className="text-gray-600">Last updated: {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+                    <div className="rounded-2xl border border-[#E6E1D5] bg-white p-5"><Lock className="text-primary mb-3" size={20} /><h2 className="text-lg mb-2">Encrypted Payments</h2><p className="text-sm text-gray-600">UPI, card, and netbanking stay on 256-bit SSL checkout.</p></div>
+                    <div className="rounded-2xl border border-[#E6E1D5] bg-white p-5"><Shield className="text-primary mb-3" size={20} /><h2 className="text-lg mb-2">Confidential Vaidya Notes</h2><p className="text-sm text-gray-600">Health concerns shared with Vaidya consultations stay confidential.</p></div>
+                    <div className="rounded-2xl border border-[#E6E1D5] bg-white p-5"><Eye className="text-primary mb-3" size={20} /><h2 className="text-lg mb-2">Zero Data Selling</h2><p className="text-sm text-gray-600">We never sell, rent, or trade family wellness preferences.</p></div>
                 </div>
             </div>
 
-            <div className="container mx-auto px-4 py-12">
-                <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12">
+            <div className="container mx-auto px-4 py-8">
+                <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-[#E6E1D5] p-8 md:p-12">
 
                     <div className="prose prose-lg text-gray-600 max-w-none">
                         <p className="lead text-xl text-gray-700 font-medium mb-8">

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Lato:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -451,4 +451,84 @@ a:focus-visible {
   display: flex;
   width: max-content;
   animation: trustMarquee 26s linear infinite;
+}
+
+.storefront-redesign {
+  font-family: Lato, Inter, sans-serif;
+  background: #FDFBF7;
+}
+
+.storefront-redesign h1,
+.storefront-redesign h2,
+.storefront-redesign h3,
+.storefront-redesign .font-display,
+.storefront-redesign .font-serif {
+  font-family: Baskervville, Lora, serif;
+  font-weight: 400;
+}
+
+.storefront-redesign main {
+  position: relative;
+  z-index: 10;
+}
+
+.storefront-redesign footer,
+.storefront-redesign footer h3 {
+  font-family: Inter, Lato, sans-serif;
+}
+
+.storefront-redesign footer h3 {
+  font-weight: 900;
+}
+
+.storefront-redesign .stitch-card {
+  background: #fff;
+  border: 1px solid #E6E1D5;
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.04);
+}
+
+.pdp-stitch,
+.pdp-stitch h1,
+.pdp-stitch h2,
+.pdp-stitch h3,
+.pdp-stitch .font-headline,
+.pdp-stitch .font-display {
+  font-family: Lora, serif;
+}
+
+.pdp-stitch h1,
+.pdp-stitch h2,
+.pdp-stitch h3 {
+  font-weight: 600;
+}
+
+.pdp-stitch {
+  font-family: Inter, sans-serif;
+}
+
+.vue-scroll-progress {
+  height: 3px;
+  background: linear-gradient(90deg, #053807 0%, #D4AF37 100%);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
+  transition: width 80ms linear;
+}
+
+[data-vue-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-vue-reveal].vue-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-vue-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

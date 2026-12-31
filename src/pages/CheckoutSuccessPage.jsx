@@ -150,7 +150,7 @@ export default function CheckoutSuccessPage() {
     if (loading) {
         return (
             <AnimatedPage>
-                <div className="bg-[#FAF8F5] min-h-screen flex items-center justify-center p-6">
+                <div className="bg-[#FDFBF7] min-h-screen flex items-center justify-center p-6">
                     <div className="text-center">
                         <div className="w-14 h-14 border-3 border-emerald-700/20 border-t-emerald-700 rounded-full animate-spin mx-auto mb-4" />
                         <h2 className="text-xl font-serif font-bold text-stone-800">Confirming Your Order...</h2>
@@ -164,7 +164,7 @@ export default function CheckoutSuccessPage() {
     if (!orderDetails) {
         return (
             <AnimatedPage>
-                <div className="bg-[#FAF8F5] min-h-screen flex items-center justify-center p-6">
+                <div className="bg-[#FDFBF7] min-h-screen flex items-center justify-center p-6">
                     <div className="bg-white rounded-3xl shadow-sm border border-stone-200 p-8 sm:p-12 text-center max-w-md w-full">
                         <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mx-auto mb-4">
                             <Package size={28} />
@@ -189,7 +189,7 @@ export default function CheckoutSuccessPage() {
 
     return (
         <AnimatedPage>
-            <div className="bg-[#FAF8F5] min-h-screen py-8 sm:py-14 text-stone-800">
+            <div className="bg-[#FDFBF7] min-h-screen py-8 sm:py-14 text-stone-800">
                 <div className="container mx-auto px-4 max-w-4xl">
 
                     {/* Smooth Animated Hero Header */}

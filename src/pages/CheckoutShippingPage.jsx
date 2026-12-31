@@ -116,12 +116,12 @@ export default function CheckoutShippingPage() {
 
     return (
         <AnimatedPage>
-            <div className="bg-background min-h-screen py-8">
+            <div className="bg-[#FDFBF7] min-h-screen py-8">
                 <div className="container mx-auto px-4 max-w-4xl">
                     <CheckoutStepIndicator />
 
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8">
-                        <h1 className="text-2xl font-serif font-bold text-gray-900 mb-6">Shipping Method</h1>
+                    <div data-vue-reveal className="bg-white rounded-[1.25rem] shadow-sm border border-[#E6E1D5] p-6 md:p-8">
+                        <h1 className="text-3xl font-display text-[#111827] mb-6">Shipping Method</h1>
 
                         {/* Delivery Address Summary */}
                         <div className="bg-gray-50 rounded-xl p-4 md:p-6 mb-8 border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">

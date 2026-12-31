@@ -106,13 +106,13 @@ const BlogPage = () => {
     }
 
     return (
-        <div className="bg-background min-h-screen">
+        <div className="bg-[#FDFBF7] min-h-screen">
             {/* Header Section */}
-            <div className="bg-white border-b border-gray-100 sticky top-0 z-20">
+            <div className="bg-[#FDFBF7] border-b border-[#E6E1D5] sticky top-0 z-20">
                 <div className="container mx-auto px-4 py-4 max-w-6xl">
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                         <div>
-                            <h1 className="text-2xl font-serif font-bold text-primary">AyurVeda Wellness Hub</h1>
+                            <h1 className="text-3xl font-display text-[#111827]">AyurVeda Wellness Hub</h1>
                             <p className="text-sm text-gray-500 mt-1">Expert insights on traditional healing for modern living.</p>
                         </div>
                         <div className="relative w-full md:w-64">

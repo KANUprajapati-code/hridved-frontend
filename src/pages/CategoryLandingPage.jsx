@@ -165,7 +165,7 @@ const CategoryLandingPage = () => {
 
             <div className="min-h-screen bg-background pb-16">
                 {/* Header Container */}
-                <div className="bg-gradient-to-b from-[#053807]/10 via-transparent to-transparent border-b border-gray-100">
+                <div className="bg-[#FDFBF7] border-b border-[#E6E1D5]">
                     <div className="container mx-auto px-4 pt-4 pb-10 max-w-7xl">
                         {/* Breadcrumbs */}
                         <Breadcrumbs items={breadcrumbs} />
@@ -176,7 +176,7 @@ const CategoryLandingPage = () => {
                                 <Sparkles size={12} className="text-primary" />
                                 {currentMeta.badge}
                             </span>
-                            <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black text-primary mb-4 leading-tight">
+                            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display text-[#111827] mb-4 leading-tight">
                                 {currentMeta.name}
                             </h1>
                             <p className="text-sm sm:text-base text-gray-600 font-light leading-relaxed">

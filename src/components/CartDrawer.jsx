@@ -54,7 +54,7 @@ const CartDrawer = () => {
       onClose={closeCartDrawer}
       position="right"
       width="md"
-      title="Herbal Basket"
+      title="Your Bag"
       subtitle={itemsCount > 0 ? `${itemsCount} formulation${itemsCount > 1 ? 's' : ''} selected` : 'Your basket is empty'}
       footer={
         itemsCount > 0 ? (
@@ -118,7 +118,7 @@ const CartDrawer = () => {
         ) : null
       }
     >
-      <div className="flex flex-col h-full font-body">
+      <div className="flex flex-col h-full min-h-0 font-body" data-lenis-prevent>
         {/* Dynamic Free Shipping Bar */}
         <div className="p-4 bg-primary text-white text-xs">
           <div className="flex items-center justify-between mb-1.5 font-medium">
@@ -139,7 +139,7 @@ const CartDrawer = () => {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4" data-lenis-prevent>
           {itemsCount === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-16 px-4">
               <div className="w-16 h-16 rounded-full bg-primary/5 flex items-center justify-center text-primary mb-4 border border-primary/10">

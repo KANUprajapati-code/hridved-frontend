@@ -162,17 +162,17 @@ const LoginPage = () => {
 
     return (
         <motion.div
-            className="min-h-[75vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-white"
+            className="min-h-[75vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[#FDFBF7]"
             variants={containerVariants}
             initial="hidden"
             animate="visible"
         >
-            <div className="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl border border-gray-100 space-y-6">
+            <div data-vue-reveal className="max-w-md w-full bg-white p-8 rounded-[1.25rem] shadow-sm border border-[#E6E1D5] space-y-6">
                 <motion.div variants={itemVariants} className="text-center">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-2">
                         <Sparkles size={14} /> Quick & Secure Access
                     </div>
-                    <h2 className="text-3xl font-extrabold text-primary font-serif">
+                    <h2 className="text-3xl font-display text-[#111827]">
                         Sign in to Hridved
                     </h2>
                     <p className="text-xs text-gray-500 mt-1">

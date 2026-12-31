@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, User, Search, Menu, X, Home, ShoppingBag, FileText, Compass, Info, Phone, Shield, LogOut, MapPin, Facebook, Instagram, Twitter, Mail, Heart, ChevronDown, ArrowRight, Sparkles } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ShoppingCart, User, Search, Menu, X, Home, ShoppingBag, FileText, Compass, Info, Phone, Shield, LogOut, MapPin, Facebook, Instagram, Twitter, Mail, Heart, ChevronDown, ArrowRight, Sparkles, ArrowLeft, Leaf } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -21,6 +21,10 @@ const Header = () => {
     const { cart, openCartDrawer } = useCart();
     const { wishlistCount } = useWishlist();
     const navigate = useNavigate();
+    const location = useLocation();
+    const isHome = location.pathname === '/';
+    const isProductPage = location.pathname.startsWith('/product/');
+    const cartCount = cart?.cartItems?.reduce((acc, item) => acc + item.qty, 0) || 0;
     const [keyword, setKeyword] = useState('');
 
     useEffect(() => {
@@ -84,6 +88,44 @@ const Header = () => {
         }
     };
 
+    if (isProductPage) {
+        return (
+            <header className="sticky top-0 z-50">
+                <div className="bg-[#0A4D0D] text-white py-1.5 px-4 text-center border-b border-white/15">
+                    <p className="text-[12px] leading-[18px] font-normal">Free Shipping ₹999+ • COD Available • Ayush GMP</p>
+                </div>
+                <div className="bg-[#053807] text-white border-b border-white/15">
+                    <div className="px-4 h-16 flex items-center justify-between gap-2 max-w-[720px] mx-auto">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <button
+                                type="button"
+                                onClick={() => navigate('/shop')}
+                                aria-label="Back to shop"
+                                className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/20 bg-[#0A4D0D] text-white shrink-0"
+                            >
+                                <ArrowLeft size={18} />
+                            </button>
+                            <Link to="/" className="flex items-center gap-2 min-w-0">
+                                <Leaf size={20} className="text-secondary shrink-0" />
+                                <span className="font-headline text-[16px] leading-none font-semibold truncate">HRIDVED</span>
+                            </Link>
+                        </div>
+                        <button
+                            type="button"
+                            id="cart-icon-container"
+                            onClick={() => (openCartDrawer ? openCartDrawer() : navigate('/cart'))}
+                            aria-label="Open Herbal Cart"
+                            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-secondary text-primary font-semibold text-[12px] shrink-0"
+                        >
+                            <ShoppingBag size={16} />
+                            <span className="tabular-nums">Bag ({cartCount})</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+        );
+    }
+
     return (
         <motion.header
             variants={headerVariants}
@@ -92,11 +134,11 @@ const Header = () => {
         >
             {/* Row 1: Brand Announcement Bar */}
             <div className="bg-[#032304] text-[#E5D3B3] py-1.5 sm:py-2 text-center text-[10px] sm:text-xs font-bold tracking-wide sm:tracking-wider uppercase border-b border-white/10 px-3 sm:px-4 flex items-center justify-center leading-snug">
-                <span>🌿 100% Authentic Classical Ayurveda • Free Shipping ₹999+</span>
+                <span>{isHome ? '🌿 100% Authentic Classical Ayurveda • Free Shipping ₹999+' : 'Free Shipping above ₹999 • Cash on Delivery Available • Ayush GMP Certified • Vaidya Helpline: +91 89804 11390'}</span>
             </div>
 
             {/* Row 2: Location and Socials - Desktop only */}
-            <div className="hidden md:flex bg-black/20 border-b border-white/5 py-1.5 px-6 text-[10px] justify-between items-center text-gray-300 tracking-wider uppercase font-bold">
+            <div className={`${isHome ? 'hidden md:flex' : 'hidden'} bg-black/20 border-b border-white/5 py-1.5 px-6 text-[10px] justify-between items-center text-gray-300 tracking-wider uppercase font-bold`}>
                 <div className="flex items-center gap-1.5">
                     <MapPin size={12} className="text-secondary" />
                     <span>Delivering to India | Free Shipping above ₹999</span>
@@ -205,9 +247,20 @@ const Header = () => {
                             </div>
                         </div>
                     </div>
-                    <Link to="/blogs" className="hover:text-secondary transition text-gray-100">Blog</Link>
-                    <Link to="/about" className="hover:text-secondary transition text-gray-100">About us</Link>
-                    <Link to="/contact" className="hover:text-secondary transition text-gray-100">Contact</Link>
+                    {isHome ? (
+                        <>
+                            <Link to="/blogs" className="hover:text-secondary transition text-gray-100">Blog</Link>
+                            <Link to="/about" className="hover:text-secondary transition text-gray-100">About us</Link>
+                            <Link to="/contact" className="hover:text-secondary transition text-gray-100">Contact</Link>
+                        </>
+                    ) : (
+                        <>
+                            <Link to="/#age-stages" className="hover:text-secondary transition text-gray-100">Shop by Age</Link>
+                            <Link to="/#family-box" className="hover:text-secondary transition text-gray-100">Build Bundle</Link>
+                            <Link to="/contact" className="hover:text-secondary transition text-gray-100">Consultation</Link>
+                            <Link to="/track-order" className={`hover:text-secondary transition ${location.pathname === '/track-order' ? 'text-secondary underline underline-offset-8' : 'text-gray-100'}`}>Track Order</Link>
+                        </>
+                    )}
                 </nav>
 
                 {/* Search, Cart, User Actions */}
@@ -291,10 +344,13 @@ const Header = () => {
                             onClick={() => (openCartDrawer ? openCartDrawer() : navigate('/cart'))}
                             id="cart-icon-container" 
                             aria-label="Open Herbal Cart"
-                            className="relative p-2 block hover:text-secondary transition text-white cursor-pointer"
+                            className={isHome
+                                ? 'relative p-2 block hover:text-secondary transition text-white cursor-pointer'
+                                : 'relative inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-primary font-bold text-xs cursor-pointer'}
                         >
-                            <ShoppingCart size={22} />
-                            {cart?.cartItems?.length > 0 && (
+                            <ShoppingCart size={isHome ? 22 : 16} />
+                            {!isHome && <span>Bag ({cartCount})</span>}
+                            {isHome && cart?.cartItems?.length > 0 && (
                                 <motion.span
                                     className="absolute top-0 right-0 bg-secondary text-primary text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center border-2 border-white"
                                     animate={{ scale: [1, 1.2, 1] }}

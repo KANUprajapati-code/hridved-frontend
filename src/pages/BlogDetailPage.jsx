@@ -88,7 +88,7 @@ const BlogDetailPage = () => {
     }
 
     return (
-        <div className="bg-background min-h-screen">
+        <div className="bg-[#FDFBF7] min-h-screen">
             {/* Hero Section */}
             <div className="bg-white border-b border-gray-100">
                 <div className="container mx-auto px-4 py-6 max-w-4xl">

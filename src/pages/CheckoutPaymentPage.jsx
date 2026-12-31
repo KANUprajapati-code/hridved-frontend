@@ -266,15 +266,15 @@ export default function CheckoutPaymentPage() {
 
     return (
         <AnimatedPage>
-            <div className="bg-[#FAF8F5] min-h-screen py-5 sm:py-8 pb-24 lg:pb-12 font-body">
+            <div className="bg-[#FDFBF7] min-h-screen py-5 sm:py-8 pb-24 lg:pb-12 font-body">
                 <div className="container mx-auto px-4 max-w-6xl">
                     <CheckoutStepIndicator activeStep={2} />
 
-                    <div className="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-5 sm:p-8">
+                    <div data-vue-reveal className="bg-white rounded-[1.25rem] shadow-sm border border-[#E6E1D5] p-5 sm:p-8">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-stone-100">
                             <div>
-                                <h1 className="text-xl sm:text-3xl font-serif font-bold text-stone-900">
-                                    2. Review Order &amp; Pay Securely
+                                <h1 className="text-2xl sm:text-4xl font-display text-[#111827]">
+                                    Payment Method
                                 </h1>
                                 <p className="text-xs text-stone-500 mt-0.5">
                                     Protected by 256-bit encryption • 100% Genuine AYUSH Certified Formulations

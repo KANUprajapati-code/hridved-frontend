@@ -1,7 +1,6 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { Star, Eye, Heart, ShoppingCart, Zap, Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Star, Eye, Heart, ShoppingCart, Check } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useRef, useState } from 'react';
 import ProductImage from './ProductImage';
@@ -23,9 +22,7 @@ import { prefetchProductDetail, seedProductPreview } from '../utils/productCache
  * - WCAG 2.2 AA keyboard accessible (focus rings, aria-labels)
  */
 const ProductCard = ({ product, onQuickView }) => {
-    const navigate = useNavigate();
     const { addToCart, openCartDrawer } = useCart();
-    const { user, openAuthModal } = useAuth();
     const { isInWishlist, toggleWishlist } = useWishlist();
     const isWishlisted = isInWishlist(product._id);
     const [cardAdded, setCardAdded] = useState(false);
@@ -40,7 +37,8 @@ const ProductCard = ({ product, onQuickView }) => {
 
     return (
         <div
-            className="group bg-white flex flex-col h-full relative border border-gray-100 rounded-[2rem] shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ease-out overflow-hidden"
+            data-vue-reveal
+            className="group bg-white flex flex-col h-full relative border border-[#E6E1D5] rounded-[1.25rem] shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ease-out overflow-hidden"
         >
             {/* Image Container (Larger, edge-to-edge presentation) */}
             <div className="p-0 bg-white">
@@ -124,8 +122,9 @@ const ProductCard = ({ product, onQuickView }) => {
                     onMouseEnter={() => import('../pages/ProductPage')}
                     onTouchStart={() => import('../pages/ProductPage')}
                 >
-                    <div className="bg-accent/10 group-hover:bg-primary/5 transition-all text-primary font-bold text-center py-2 px-2.5 sm:px-4 rounded-full text-[11px] sm:text-xs uppercase tracking-wider line-clamp-2 min-h-[38px] sm:min-h-[44px] flex items-center justify-center leading-tight">
-                        {product.name}
+                    <div className="text-left">
+                        <p className="text-[11px] text-[#8C6812] font-semibold mb-1">{product.category || 'Classical Ayurveda'}{packSize ? ` • ${packSize}` : ''}</p>
+                        <h3 className="font-display text-lg sm:text-xl text-[#111827] leading-snug line-clamp-2">{product.name}</h3>
                     </div>
                 </Link>
 
@@ -177,7 +176,8 @@ const ProductCard = ({ product, onQuickView }) => {
                 </div>
 
                 {/* Pricing Display */}
-                <div className="flex items-baseline justify-center gap-2 mb-3 min-h-[26px] text-center px-1">
+                <div className="flex items-baseline justify-between gap-2 mb-3 min-h-[26px] px-1">
+                    <div className="flex items-baseline gap-2">
                     <span className="text-sm sm:text-base font-black text-primary font-sans">
                         ₹{product.price}
                     </span>
@@ -186,15 +186,14 @@ const ProductCard = ({ product, onQuickView }) => {
                             ₹{product.mrp}
                         </span>
                     )}
-                    {hasDiscount && (
-                        <span className="bg-emerald-50 text-emerald-800 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md border border-emerald-100">
-                            Save ₹{product.mrp - product.price}
-                        </span>
+                    </div>
+                    {hasGenuineReviews && (
+                        <span className="text-[11px] font-semibold text-amber-700">★ {product.rating?.toFixed(1)}</span>
                     )}
                 </div>
 
                 {/* Action Buttons: Add to Cart & Buy Now */}
-                <div className="grid grid-cols-2 gap-2 mt-auto pt-1 w-full">
+                <div className="grid grid-cols-1 gap-2 mt-auto pt-1 w-full">
                     <button
                         onClick={(e) => {
                             e.preventDefault();
@@ -209,7 +208,7 @@ const ProductCard = ({ product, onQuickView }) => {
                             if (openCartDrawer) openCartDrawer();
                         }}
                         aria-label={`Add ${product.name} to cart`}
-                        className={`w-full h-9 sm:h-9.5 rounded-xl transition-colors duration-100 flex items-center justify-center gap-1.5 font-bold text-[10.5px] sm:text-[11px] uppercase tracking-wider active:scale-[0.98] disabled:opacity-50 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${
+                        className={`w-full h-10 rounded-full transition-colors duration-100 flex items-center justify-center gap-1.5 font-bold text-[11px] sm:text-xs tracking-wider active:scale-[0.98] disabled:opacity-50 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${
                             cardAdded
                                 ? 'bg-emerald-700 text-white shadow-sm'
                                 : 'bg-primary text-white hover:bg-opacity-95 hover:shadow-md'
@@ -224,27 +223,11 @@ const ProductCard = ({ product, onQuickView }) => {
                         ) : (
                             <>
                                 <ShoppingCart size={13} className="shrink-0" />
-                                <span>Add to Cart</span>
+                                <span>Add to Bag</span>
                             </>
                         )}
                     </button>
 
-                    <button
-                        onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            addToCart(product, 1);
-                            trackLeadEvent({ actionType: 'buy_now', product });
-                            navigate('/checkout/address');
-                        }}
-                        aria-label={`Buy ${product.name} now`}
-                        disabled={product.countInStock === 0}
-                        className="w-full h-9 sm:h-9.5 bg-gradient-to-r from-secondary to-[#c59e2b] text-primary rounded-xl hover:brightness-105 hover:shadow-md transition-transform duration-100 flex items-center justify-center gap-1.5 font-bold text-[10.5px] sm:text-[11px] uppercase tracking-wider active:scale-[0.98] disabled:opacity-50 text-center cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-secondary"
-                        title={`Buy ${product.name} Now`}
-                    >
-                        <Zap size={13} className="shrink-0 fill-current" />
-                        <span>Buy Now</span>
-                    </button>
                 </div>
 
                 {/* Clear COD & Fast Delivery Trust Line */}

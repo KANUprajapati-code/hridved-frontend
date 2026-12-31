@@ -341,7 +341,7 @@ const ShopPage = () => {
             />
             <div className="bg-background min-h-screen font-sans">
                 {/* Minimal Header with Breadcrumbs, Search, and Category Quick Chips */}
-                <div className="bg-white border-b border-gray-100 py-4 shadow-xs">
+                <div className="bg-[#FDFBF7] border-b border-[#E6E1D5] py-6">
                     <div className="container mx-auto px-4">
                         <Breadcrumbs items={[
                             { label: 'Shop', path: '/shop' },
@@ -350,9 +350,9 @@ const ShopPage = () => {
                         ]} />
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                             <div>
-                                <h1 className="text-3xl md:text-5xl font-display font-bold text-primary">Ayurvedic Apothecary</h1>
+                                <h1 className="text-3xl md:text-5xl font-display font-bold text-[#111827]">Authentic Formulations</h1>
                                 <p className="text-gray-500 mt-2 text-sm max-w-2xl font-body">
-                                    Explore our curated range of herbal formulations, oils, and wellness essentials rooted in 100+ years of healing traditions.
+                                    Filter by wellness concern to find pure, small-batch Ayurvedic remedies.
                                 </p>
                             </div>
 
@@ -360,10 +360,18 @@ const ShopPage = () => {
                             <div className="w-full md:w-80">
                                 <SearchBar
                                     initialQuery={searchTerm}
-                                    placeholder="Search remedies, SKU, herbs..."
+                                    placeholder="Search Suvarnaprashan, Oil..."
                                     onSearch={(term) => updateFilters({ keyword: term })}
                                 />
                             </div>
+                        </div>
+
+                        <div className="mt-5 rounded-2xl border border-[#E6E1D5] bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <p className="text-sm font-semibold text-primary">Build Your Family Wellness Box — Save 15%</p>
+                                <p className="text-xs text-gray-500">Pick any 3 classical formulations for your family&apos;s daily routine.</p>
+                            </div>
+                            <Link to="/" className="inline-flex items-center justify-center rounded-full bg-primary px-4 py-2 text-xs font-bold text-white">Build Box →</Link>
                         </div>
 
                         {/* Horizontal Quick Category Chips */}
@@ -377,7 +385,7 @@ const ShopPage = () => {
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-primary'
                                 }`}
                             >
-                                All Remedies
+                                    All Formulations
                             </button>
                             {categories.map((cat) => {
                                 const isSelected = selectedCategories.includes(cat.name);
@@ -426,28 +434,28 @@ const ShopPage = () => {
                 </div>
 
                 <div className="container mx-auto px-4 py-6 sm:py-8">
-                    <div className="flex flex-col md:flex-row gap-8">
+                    <div className="flex flex-col gap-4">
                         {/* Mobile Filter Toggle */}
-                        <div className="md:hidden mb-4">
+                        <div className="mb-4">
                             <button
                                 onClick={() => setShowMobileFilters(true)}
-                                className="w-full flex items-center justify-center gap-2 bg-white border border-gray-200 py-3 rounded-lg font-bold text-primary shadow-sm hover:bg-gray-50 transition-colors"
+                                className="inline-flex items-center justify-center gap-2 bg-white border border-[#E6E1D5] px-4 py-2.5 rounded-full font-bold text-primary shadow-sm hover:bg-gray-50 transition-colors"
                             >
-                                <Filter size={20} />
+                                <Filter size={16} />
                                 Filter Products
                             </button>
                         </div>
 
                         {/* Sidebar Filters */}
                         <div 
-                            className={`fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm md:relative md:inset-auto md:z-0 md:bg-transparent md:w-64 lg:w-72 flex-shrink-0 transition-all duration-300 ${showMobileFilters ? 'opacity-100 visible' : 'opacity-0 invisible md:visible md:opacity-100'}`}
+                            className={`fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex-shrink-0 transition-all duration-300 ${showMobileFilters ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'}`}
                             onClick={() => setShowMobileFilters(false)}
                         >
                             <div 
-                                className={`absolute left-0 top-0 h-full w-4/5 max-w-xs bg-white p-6 overflow-y-auto md:p-0 md:bg-transparent md:h-auto md:w-full md:max-w-none md:static transform transition-transform duration-300 ${showMobileFilters ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+                                className={`absolute left-0 top-0 h-full w-4/5 max-w-xs bg-white p-6 overflow-y-auto transform transition-transform duration-300 ${showMobileFilters ? 'translate-x-0' : '-translate-x-full'}`}
                                 onClick={(e) => e.stopPropagation()}
                             >
-                                <div className="flex items-center justify-between mb-8 md:hidden">
+                                <div className="flex items-center justify-between mb-8">
                                     <h3 className="text-xl font-sans font-bold text-primary">Filters</h3>
                                     <button onClick={() => setShowMobileFilters(false)} className="text-gray-400 hover:text-primary">
                                         <X size={24} />
@@ -455,7 +463,7 @@ const ShopPage = () => {
                                 </div>
 
                                 <div className="sticky top-24 space-y-4">
-                                    <div className="hidden md:flex items-center gap-2 font-bold text-gray-800 pb-2 border-b border-gray-100">
+                                    <div className="hidden items-center gap-2 font-bold text-gray-800 pb-2 border-b border-gray-100">
                                         <Filter size={18} /> Filters
                                     </div>
 
@@ -631,7 +639,7 @@ const ShopPage = () => {
                         </div>
 
                         {/* Product Grid */}
-                        <div className="md:w-3/4">
+                        <div className="w-full">
                             <div className="flex flex-wrap justify-between items-center mb-6 bg-white p-3 md:p-4 rounded-xl border border-gray-100 shadow-sm gap-4">
                                 <p className="text-gray-500 text-[10px] sm:text-xs">Showing <span className="font-bold text-gray-800">{products.length > 0 ? `${(page - 1) * 12 + 1}-${Math.min(page * 12, totalCount)}` : '0'}</span> of <span className="font-bold text-gray-800">{totalCount}</span> results</p>
 
@@ -734,14 +742,22 @@ const ShopPage = () => {
                                     </button>
                                 </div>
                             ) : (
-                                <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-sm sm:max-w-none mx-auto w-full transition-opacity duration-150 ${isRefetching ? 'opacity-60' : 'opacity-100'}`}>
-                                    {products.map((product) => (
-                                        <div key={product._id} className="h-full">
+                                <div className={`grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 w-full transition-opacity duration-150 ${isRefetching ? 'opacity-60' : 'opacity-100'}`}>
+                                    {products.map((product, index) => (
+                                        <ScrollReveal key={product._id} delay={Math.min(index * 0.04, 0.24)} className="h-full">
                                             <ProductCard product={product} onQuickView={handleQuickView} />
-                                        </div>
+                                        </ScrollReveal>
                                     ))}
                                 </div>
                             )}
+
+                            <div data-vue-reveal className="mt-10 rounded-2xl border border-[#E6E1D5] bg-white px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <p className="text-sm font-semibold text-primary">Prantij Clinic Batch Purity • HRV-2026-041</p>
+                                    <p className="text-xs text-gray-500">Ayush GMP Certified • Zero Heavy Metals • Free 15-min Vaidya Guidance on Every Order</p>
+                                </div>
+                                <Link to="/contact" className="inline-flex items-center justify-center rounded-full border border-primary px-4 py-2 text-xs font-bold text-primary">Talk to Vaidya</Link>
+                            </div>
 
                             {/* B2B / Wholesale Clinical Supply Banner */}
                             <div className="mt-12 bg-white rounded-2xl p-5 sm:p-6 border border-accent/30 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">

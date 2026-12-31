@@ -384,8 +384,8 @@ const CartPage = () => {
                     {/* Header Strip */}
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
                         <div>
-                            <h1 className="text-2xl sm:text-4xl font-serif font-bold text-primary">Shopping Basket</h1>
-                            <p className="text-xs text-gray-500 mt-1">Review your selected formulations before checkout</p>
+                            <h1 className="text-2xl sm:text-4xl font-display text-[#111827]">Your Bag & Delivery</h1>
+                            <p className="text-xs text-gray-500 mt-1">Review selected formulations before secure checkout</p>
                         </div>
                         <div className="flex items-center gap-3">
                             <span className="text-xs font-bold text-gray-700 bg-white px-3 py-1.5 rounded-full border border-accent/40 shadow-2xs">
@@ -419,6 +419,11 @@ const CartPage = () => {
                         
                         {/* Left Column: Cart Items List */}
                         <div className="lg:col-span-7 space-y-3.5 sm:space-y-4">
+                            <div className="rounded-[1.25rem] border border-[#E6E1D5] bg-white p-4 sm:p-5">
+                            <div className="mb-4 flex items-center justify-between">
+                                <h2 className="text-2xl font-display text-[#111827]">Selected Formulations</h2>
+                                <span className="text-xs text-gray-500">{cartItems.reduce((acc, item) => acc + item.qty, 0)} items</span>
+                            </div>
                             {cartItems.map((item, index) => {
                                 const itemId = item.product || item._id;
                                 const variantName = item.selectedVariant || (item.name.includes('(') ? item.name.split('(')[1]?.replace(')', '') : 'Standard Pack');
@@ -517,6 +522,7 @@ const CartPage = () => {
                                     </ScrollReveal>
                                 );
                             })}
+                            </div>
 
                             {/* Serviceability Check Strip */}
                             <div className="mt-6">
@@ -526,10 +532,9 @@ const CartPage = () => {
 
                         {/* Right Column: Order Summary & Checkout Selection */}
                         <div className="lg:col-span-5">
-                            <div className="bg-white rounded-3xl shadow-sm border border-accent/40 p-4 sm:p-7 sticky top-24 w-full max-w-full min-w-0">
+                            <div data-vue-reveal className="bg-[#F5F2EB] rounded-[1.25rem] shadow-sm border border-[#E6E1D5] p-4 sm:p-7 sticky top-24 w-full max-w-full min-w-0">
                                 
-                                <h2 className="text-xl font-serif font-bold text-primary mb-6 flex items-center gap-2">
-                                    <ShoppingBag size={20} className="text-secondary" /> 
+                                <h2 className="text-2xl font-display text-[#111827] mb-6">
                                     Order Summary
                                 </h2>
 
@@ -670,7 +675,7 @@ const CartPage = () => {
                                         className="w-full h-12 bg-primary text-white rounded-2xl font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
                                     >
                                         <Lock size={16} className="text-secondary" />
-                                        <span>Proceed to Secure Checkout</span>
+                                        <span>Complete Order • ₹{grandTotal.toLocaleString()}</span>
                                         <ArrowRight size={16} />
                                     </button>
 

@@ -294,18 +294,31 @@ const ProfilePage = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 
                 {/* Header Section */}
-                <div className="mb-8 animate-fade-in flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-1">My Account</h1>
-                        <p className="text-gray-500 text-sm">
-                            Welcome back, <span className="font-bold text-gray-800">{name || 'Customer'}</span>
-                            {phone && <span className="ml-2 font-mono text-xs bg-primary/10 text-primary px-2.5 py-0.5 rounded-full font-bold">+91 {phone}</span>}
-                        </p>
+                <div data-vue-reveal className="mb-8 animate-fade-in rounded-[1.5rem] bg-primary text-white p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 rounded-full bg-secondary text-primary flex items-center justify-center text-2xl font-display">
+                            {(name || 'H').charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <h1 className="text-3xl md:text-4xl font-display mb-1">{name || 'My Account'}</h1>
+                            <p className="text-white/80 text-sm">
+                                Verified Member
+                                {phone && <span className="ml-2 font-mono text-xs bg-white/10 px-2.5 py-0.5 rounded-full font-bold">+91 {phone}</span>}
+                                {email && <span className="ml-2">{email}</span>}
+                            </p>
+                        </div>
                     </div>
                     <div className="flex items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('settings')}
+                            className="inline-flex items-center gap-2 border border-white/30 text-white px-5 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider"
+                        >
+                            Edit Profile
+                        </button>
                         <Link 
                             to="/shop" 
-                            className="inline-flex items-center gap-2 bg-primary hover:bg-[#07470a] text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-sm transition-all"
+                            className="inline-flex items-center gap-2 bg-secondary hover:bg-[#c59e2b] text-primary px-5 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider shadow-sm transition-all"
                         >
                             <ShoppingBag size={14} />
                             <span>Continue Shopping</span>
@@ -317,7 +330,7 @@ const ProfilePage = () => {
                     
                     {/* Sidebar Navigation */}
                     <aside className="w-full lg:w-72 shrink-0">
-                        <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100/50 overflow-hidden sticky top-24">
+                        <div className="bg-[#F5F2EB] rounded-[1.25rem] shadow-sm border border-[#E6E1D5] overflow-hidden sticky top-24">
                             {/* User Intro */}
                             <div className="p-8 pb-5 text-center border-b border-gray-50">
                                 <div className="relative inline-block mb-4">

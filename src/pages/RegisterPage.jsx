@@ -57,12 +57,12 @@ const RegisterPage = () => {
 
     return (
         <motion.div
-            className="min-h-[70vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8"
+            className="min-h-[70vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[#FDFBF7]"
             variants={containerVariants}
             initial="hidden"
             animate="visible"
         >
-            <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-lg shadow-lg">
+            <div data-vue-reveal className="max-w-md w-full space-y-8 bg-white p-8 rounded-[1.25rem] shadow-sm border border-[#E6E1D5]">
                 <motion.div variants={itemVariants} className="text-center">
                     <h2 className="text-3xl font-extrabold text-primary font-serif">
                         Create Account

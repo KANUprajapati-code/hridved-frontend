@@ -48,7 +48,7 @@ const WishlistPage = () => {
                         <div className="flex items-center gap-2 text-secondary text-xs uppercase font-bold tracking-widest mb-1.5">
                             <Sparkles size={14} /> Curated Remedies
                         </div>
-                        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-primary flex items-center gap-3">
+                        <h1 className="text-3xl sm:text-4xl font-display text-[#111827] flex items-center gap-3">
                             My Saved Wishlist
                             {wishlist.length > 0 && (
                                 <span className="text-sm font-sans font-bold bg-primary text-secondary px-3 py-1 rounded-full">

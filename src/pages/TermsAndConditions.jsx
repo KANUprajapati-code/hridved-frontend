@@ -8,11 +8,13 @@ const TermsAndConditions = () => {
         <AnimatedPage>
             <div className="min-h-screen bg-background pb-12">
                 {/* Header */}
-                <div className="bg-primary text-white py-16">
-                    <div className="container mx-auto px-4 text-center">
-                        <h1 className="text-4xl md:text-5xl font-serif font-bold mb-4">Terms and Conditions</h1>
-                        <p className="text-xl opacity-90">Effective Date: {new Date().toLocaleDateString()}</p>
+                <div className="container mx-auto px-4 pt-10 pb-2 max-w-4xl">
+                    <div className="flex flex-wrap gap-2 mb-4">
+                        <span className="rounded-full bg-[#F5F2EB] px-3 py-1 text-xs font-semibold text-primary">Your Trust & Data Privacy</span>
+                        <span className="rounded-full bg-[#F4E3B2] px-3 py-1 text-xs font-semibold text-[#3B2A03]">Prantij Clinic • AYUSH GMP</span>
                     </div>
+                    <h1 className="text-4xl md:text-5xl font-display text-[#111827] mb-3">Terms and Conditions</h1>
+                    <p className="text-gray-600">Effective Date: {new Date().toLocaleDateString()}</p>
                 </div>
 
                 <div className="container mx-auto px-4 py-12">

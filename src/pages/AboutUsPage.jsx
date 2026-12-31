@@ -61,7 +61,7 @@ const AboutUsPage = () => {
 
     return (
         <AnimatedPage>
-            <div className="min-h-screen bg-background">
+            <div className="min-h-screen bg-[#FDFBF7]">
                 {/* Hero Section */}
                 <section className="relative h-[500px] flex items-center overflow-hidden">
                     <div className="absolute inset-0">
@@ -75,7 +75,7 @@ const AboutUsPage = () => {
                     </div>
                     <div className="container mx-auto relative z-10 text-center">
                         <ScrollReveal>
-                            <h1 className="text-5xl md:text-7xl font-serif font-bold text-white mb-6 uppercase tracking-wider">{aboutData.heroTitle}</h1>
+                            <h1 className="text-5xl md:text-7xl font-display text-white mb-6 tracking-wide">{aboutData.heroTitle}</h1>
                             <p className="text-xl text-gray-100 max-w-2xl mx-auto font-light leading-relaxed">
                                 {aboutData.heroDescription}
                             </p>

@@ -8,9 +8,9 @@ const ReturnPolicy = () => {
             <div className="min-h-screen bg-background py-12">
                 <div className="container mx-auto px-4 max-w-4xl">
                     <ScrollReveal>
-                        <h1 className="text-4xl font-serif font-bold text-primary mb-8 text-center">Return & Refund Policy</h1>
+                        <h1 className="text-4xl font-display text-[#111827] mb-8 text-center">Return & Refund Policy</h1>
 
-                        <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 space-y-6 text-gray-700 leading-relaxed">
+                        <div data-vue-reveal className="bg-white p-8 rounded-[1.25rem] shadow-sm border border-[#E6E1D5] space-y-6 text-gray-700 leading-relaxed">
                             <p className="italic text-sm text-gray-500 mb-6">Last Updated: {new Date().toLocaleDateString()}</p>
 
                             <section>

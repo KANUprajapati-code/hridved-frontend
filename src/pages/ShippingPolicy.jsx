@@ -8,11 +8,13 @@ const ShippingPolicy = () => {
         <AnimatedPage>
             <div className="min-h-screen bg-background pb-12">
                 {/* Header */}
-                <div className="bg-primary text-white py-16">
-                    <div className="container mx-auto px-4 text-center">
-                        <h1 className="text-4xl md:text-5xl font-serif font-bold mb-4">Shipping Policy</h1>
-                        <p className="text-xl opacity-90">Reliable & Transparent Delivery</p>
+                <div className="container mx-auto px-4 pt-10 pb-2 max-w-4xl">
+                    <div className="flex flex-wrap gap-2 mb-4">
+                        <span className="rounded-full bg-[#F5F2EB] px-3 py-1 text-xs font-semibold text-primary">Prantij Dispatch</span>
+                        <span className="rounded-full bg-[#F4E3B2] px-3 py-1 text-xs font-semibold text-[#3B2A03]">Free shipping above ₹999</span>
                     </div>
+                    <h1 className="text-4xl md:text-5xl font-display text-[#111827] mb-3">Shipping Policy</h1>
+                    <p className="text-gray-600">Reliable & Transparent Delivery</p>
                 </div>
 
                 <div className="container mx-auto px-4 py-12">
