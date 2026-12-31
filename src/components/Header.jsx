@@ -90,39 +90,110 @@ const Header = () => {
 
     if (isProductPage) {
         return (
-            <header className="sticky top-0 z-50">
-                <div className="bg-[#0A4D0D] text-white py-1.5 px-4 text-center border-b border-white/15">
-                    <p className="text-[12px] leading-[18px] font-normal">Free Shipping ₹999+ • COD Available • Ayush GMP</p>
-                </div>
-                <div className="bg-[#053807] text-white border-b border-white/15">
-                    <div className="px-4 h-16 flex items-center justify-between gap-2 max-w-[720px] mx-auto">
-                        <div className="flex items-center gap-2.5 min-w-0">
+            <>
+                <header className="sticky top-0 z-50 lg:hidden">
+                    <div className="bg-[#0A4D0D] text-white py-1.5 px-4 text-center border-b border-white/15">
+                        <p className="text-[12px] leading-[18px] font-normal">Free Shipping ₹999+ • COD Available • Ayush GMP</p>
+                    </div>
+                    <div className="bg-[#053807] text-white border-b border-white/15">
+                        <div className="px-4 h-16 flex items-center justify-between gap-2 max-w-[720px] mx-auto">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <button
+                                    type="button"
+                                    onClick={() => navigate('/shop')}
+                                    aria-label="Back to shop"
+                                    className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/20 bg-[#0A4D0D] text-white shrink-0"
+                                >
+                                    <ArrowLeft size={18} />
+                                </button>
+                                <Link to="/" className="flex items-center gap-2 min-w-0">
+                                    <Leaf size={20} className="text-secondary shrink-0" />
+                                    <span className="font-headline text-[16px] leading-none font-semibold truncate">HRIDVED</span>
+                                </Link>
+                            </div>
                             <button
                                 type="button"
-                                onClick={() => navigate('/shop')}
-                                aria-label="Back to shop"
-                                className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/20 bg-[#0A4D0D] text-white shrink-0"
+                                id="cart-icon-container"
+                                onClick={() => (openCartDrawer ? openCartDrawer() : navigate('/cart'))}
+                                aria-label="Open Herbal Cart"
+                                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-secondary text-primary font-semibold text-[12px] shrink-0"
                             >
-                                <ArrowLeft size={18} />
+                                <ShoppingBag size={16} />
+                                <span className="tabular-nums">Bag ({cartCount})</span>
                             </button>
-                            <Link to="/" className="flex items-center gap-2 min-w-0">
-                                <Leaf size={20} className="text-secondary shrink-0" />
-                                <span className="font-headline text-[16px] leading-none font-semibold truncate">HRIDVED</span>
-                            </Link>
                         </div>
-                        <button
-                            type="button"
-                            id="cart-icon-container"
-                            onClick={() => (openCartDrawer ? openCartDrawer() : navigate('/cart'))}
-                            aria-label="Open Herbal Cart"
-                            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-secondary text-primary font-semibold text-[12px] shrink-0"
-                        >
-                            <ShoppingBag size={16} />
-                            <span className="tabular-nums">Bag ({cartCount})</span>
-                        </button>
                     </div>
-                </div>
-            </header>
+                </header>
+
+                <header className="sticky top-0 z-50 hidden lg:block">
+                    <div className="bg-[#0A4D0D] text-white py-2 px-8 text-center border-b border-white/15">
+                        <p className="text-[12px] leading-[18px]">Free Shipping above ₹999 • Cash on Delivery Available • Ayush GMP Certified • Vaidya Helpline: +91 89804 11390</p>
+                    </div>
+                    <div className="bg-[#053807] text-white border-b border-white/15">
+                        <div className="max-w-7xl mx-auto px-8 h-20 flex items-center justify-between gap-8">
+                            <Link to="/" className="flex items-center gap-3">
+                                <Leaf size={26} className="text-secondary" />
+                                <div className="flex flex-col">
+                                    <span className="font-headline text-[26px] leading-none font-semibold">HRIDVED</span>
+                                    <span className="text-[12px] leading-[14px] font-semibold tracking-widest text-secondary">AYURVEDA</span>
+                                </div>
+                            </Link>
+                            <nav aria-label="Primary" className="flex items-center gap-6">
+                                <Link to="/" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Home</Link>
+                                <Link to="/shop" className="text-[14px] leading-5 font-semibold text-secondary border-b-2 border-secondary py-1">Shop</Link>
+                                <Link to="/#age-stages" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Shop by Age</Link>
+                                <Link to="/#family-box" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Build Bundle</Link>
+                                <Link to="/contact" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Consultation</Link>
+                                <Link to="/track-order" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Track Order</Link>
+                            </nav>
+                            <div className="flex items-center gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsSearchOpen(true)}
+                                    aria-label="Search formulations"
+                                    className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/25 bg-[#0A4D0D] text-white"
+                                >
+                                    <Search size={20} />
+                                </button>
+                                <button
+                                    type="button"
+                                    id="cart-icon-container-desktop"
+                                    onClick={() => (openCartDrawer ? openCartDrawer() : navigate('/cart'))}
+                                    aria-label="Open Herbal Cart"
+                                    className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-secondary text-primary font-semibold text-[12px]"
+                                >
+                                    <ShoppingBag size={16} />
+                                    <span className="tabular-nums">Bag ({cartCount})</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                {isSearchOpen && (
+                    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-24 px-4 bg-black/60 overflow-y-auto">
+                        <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-full max-w-2xl p-6 relative text-gray-900">
+                            <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
+                                <span className="text-xs font-black uppercase tracking-wider text-primary">HRIDVED Search</span>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsSearchOpen(false)}
+                                    className="p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100"
+                                    aria-label="Close search"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+                            <SearchBar
+                                autoFocus
+                                placeholder="Search formulations, SKU, herbs..."
+                                onSearchComplete={() => setIsSearchOpen(false)}
+                            />
+                        </div>
+                        <div className="fixed inset-0 -z-10" onClick={() => setIsSearchOpen(false)} />
+                    </div>
+                )}
+            </>
         );
     }
 

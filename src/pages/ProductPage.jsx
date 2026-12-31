@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import api, { getImageUrl } from '../utils/api';
 import { compressImage } from '../utils/imageCompression';
 import {
-    Star, AlertCircle, Heart, Share2, Camera, X
+    Star, AlertCircle, Heart, Share2, Camera, X, FlaskConical, RotateCcw, Truck, BadgeCheck, Banknote, MapPin, Lock, Tag
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -78,6 +78,7 @@ const ProductPage = () => {
     const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
     const [isAddedState, setIsAddedState] = useState(false);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+    const [fbtSelectedIds, setFbtSelectedIds] = useState([]);
 
     const { addToCart, openCartDrawer, shippingConfig } = useCart();
     const { user, openAuthModal } = useAuth();
@@ -149,6 +150,11 @@ const ProductPage = () => {
             });
         }
     }, [product?._id]);
+
+    useEffect(() => {
+        if (!product?._id) return;
+        setFbtSelectedIds([product._id, ...relatedProducts.slice(0, 2).map((item) => item._id)]);
+    }, [product?._id, relatedProducts]);
 
     const variants = useMemo(() => {
         if (!product) return [];
@@ -354,9 +360,10 @@ const ProductPage = () => {
 
     const handleAddToCart = () => {
         const item = getCartPayload();
-        const cartIcon = document.getElementById('cart-icon-container');
-        if (imageRef.current) {
-            animateAddToCart(imageRef.current, cartIcon, product.image);
+        const cartIcon = document.getElementById(window.innerWidth >= 1024 ? 'cart-icon-container-desktop' : 'cart-icon-container');
+        const imageNode = document.querySelector(window.innerWidth >= 1024 ? '[data-pdp="desktop"]' : '[data-pdp="mobile"]');
+        if (imageNode) {
+            animateAddToCart(imageNode, cartIcon, product.image);
         }
 
         setIsAddedState(true);
@@ -376,10 +383,27 @@ const ProductPage = () => {
         navigate('/checkout/address');
     };
 
+    const fbtItems = product ? [product, ...relatedProducts.slice(0, 2)] : [];
+    const fbtTotal = fbtItems
+        .filter((item) => fbtSelectedIds.includes(item._id))
+        .reduce((sum, item) => sum + (item._id === product?._id ? Number(activeVariant.price) || Number(item.price) || 0 : Number(item.price) || 0), 0);
+
+    const handleAddFbtToCart = () => {
+        fbtItems.forEach((item) => {
+            if (!fbtSelectedIds.includes(item._id)) return;
+            if (item._id === product._id) {
+                addToCart(getCartPayload(), 1);
+            } else {
+                addToCart(item, 1);
+            }
+        });
+        if (openCartDrawer) openCartDrawer();
+    };
+
     if (loading) {
         return (
             <div className="bg-[#FDFBF7] min-h-screen px-4 py-4 animate-pulse pdp-stitch">
-                <div className="max-w-[720px] mx-auto flex flex-col gap-4">
+                <div className="max-w-[720px] lg:max-w-7xl mx-auto flex flex-col gap-4">
                     <div className="h-4 bg-[#E6E1D5] rounded w-32"></div>
                     <div className="h-12 bg-[#E6E1D5] rounded w-full"></div>
                     <div className="aspect-square bg-[#E6E1D5] rounded-xl w-full"></div>
@@ -424,6 +448,22 @@ const ProductPage = () => {
     const descriptionSub = product.description
         ? product.description.slice(0, 140)
         : 'Prepared with classical Ayurvedic botanicals and authentic carriers.';
+    const packMlMatch = String(product.packSize || activeVariant.shortName || '').match(/(\d+)\s*ml/i);
+    const packMl = packMlMatch ? Number(packMlMatch[1]) * (activeVariant.multiplier || 1) : 0;
+    const unitPriceLabel = packMl > 0 ? `(${formatInr((activeVariant.price / packMl).toFixed(2))} / ml)` : '';
+    const aboutBullets = [
+        product.description,
+        product.ingredients,
+        product.howToUse,
+        ...(Array.isArray(product.keyIngredients) ? product.keyIngredients.map((herb) => `Contains ${herb}`) : []),
+    ].filter(Boolean).slice(0, 4);
+    const reviewList = Array.isArray(product.reviews) ? product.reviews : [];
+    const starBuckets = [5, 4, 3, 2, 1].map((star) => {
+        const count = reviewList.filter((rev) => Math.round(Number(rev.rating) || 0) === star).length;
+        const pct = reviewList.length ? Math.round((count / reviewList.length) * 100) : 0;
+        return { star, pct };
+    });
+    const desktopDeliveryLabel = deliveryDate.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
 
     const productBreadcrumbs = [
         { name: 'Home', path: '/' },
@@ -444,7 +484,7 @@ const ProductPage = () => {
             />
 
             <div className="bg-[#FDFBF7] min-h-screen pdp-stitch text-[#111827]">
-                <main className="max-w-[720px] mx-auto px-4 py-4 flex flex-col gap-6">
+                <main className="lg:hidden max-w-[720px] mx-auto px-4 py-4 flex flex-col gap-6">
                     <section className="flex flex-col gap-1.5">
                         <div className="flex items-center justify-between gap-2">
                             <Link to="/shop" className="text-[12px] leading-[14px] font-semibold tracking-[0.3px] text-primary">
@@ -480,7 +520,7 @@ const ProductPage = () => {
                         </div>
                     </section>
 
-                    <section className="flex flex-col gap-3" ref={imageRef}>
+                    <section className="flex flex-col gap-3" ref={imageRef} data-pdp="mobile">
                         <div className="relative rounded-xl bg-white border border-[#C9CECA] p-3">
                             {product.isBestseller && (
                                 <span className="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-md bg-[#F4E3B2] text-[#3B2A03] text-[12px] leading-[14px] font-semibold">
@@ -822,6 +862,534 @@ const ProductPage = () => {
                                 </button>
                             </div>
                         )}
+                    </section>
+                </main>
+
+                <main className="hidden lg:block max-w-7xl w-full mx-auto px-8 py-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[#414844]">
+                            <Link to="/" className="text-[12px] leading-[18px] hover:text-primary hover:underline">Home</Link>
+                            <span className="text-[12px]">›</span>
+                            <Link to="/shop" className="text-[12px] leading-[18px] hover:text-primary hover:underline">Shop</Link>
+                            <span className="text-[12px]">›</span>
+                            <Link to={`/shop?category=${encodeURIComponent(product.category || '')}`} className="text-[12px] leading-[18px] hover:text-primary hover:underline">{product.category || 'Formulations'}</Link>
+                            <span className="text-[12px]">›</span>
+                            <span className="text-[12px] leading-[14px] font-semibold text-[#111827]">{product.name}</span>
+                        </nav>
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary font-mono text-[12px] leading-4">
+                            <FlaskConical size={14} />
+                            Batch {batchLabel} • Prantij Clinic Lab Tested
+                        </span>
+                    </div>
+
+                    <section className="grid grid-cols-12 gap-8 items-start">
+                        <div className="col-span-5 flex gap-3 sticky top-24" ref={imageRef} data-pdp="desktop">
+                            <div className="flex flex-col gap-2.5 w-16 shrink-0" role="group" aria-label="Product image gallery">
+                                {(galleryImages.length ? galleryImages : [selectedImage]).map((src, index) => (
+                                    <button
+                                        key={`desk-${src}-${index}`}
+                                        type="button"
+                                        onClick={() => setSelectedImageIndex(index)}
+                                        className={`w-16 h-16 rounded-lg bg-white p-1 overflow-hidden ${selectedImageIndex === index ? 'border-2 border-primary' : 'border border-[#C9CECA] hover:border-primary'}`}
+                                    >
+                                        <img src={src} alt={`${product.name} ${index + 1}`} className="w-full h-full object-cover rounded-sm" />
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="flex-1 flex flex-col gap-2">
+                                <div className="relative rounded-xl bg-white border border-[#C9CECA] p-4 overflow-hidden">
+                                    {product.isBestseller && (
+                                        <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md bg-[#F4E3B2] text-[#3B2A03] text-[12px] leading-[14px] font-semibold">#1 Best Seller</span>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleWishlist(product)}
+                                        aria-label="Save to wishlist"
+                                        className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 border border-[#C9CECA] flex items-center justify-center ${isWishlisted ? 'text-rose-600' : 'text-[#414844]'}`}
+                                    >
+                                        <Heart size={16} fill={isWishlisted ? 'currentColor' : 'none'} />
+                                    </button>
+                                    <img src={selectedImage} alt={product.name} className="w-full aspect-square object-contain rounded-lg" />
+                                </div>
+                                <p className="text-center text-[12px] leading-[18px] text-[#414844]">Click thumbnails on the left to inspect packaging & usage</p>
+                            </div>
+                        </div>
+
+                        <div className="col-span-4 flex flex-col gap-4">
+                            <div className="flex flex-col gap-1.5 pb-3 border-b border-[#C9CECA]">
+                                <Link to="/shop" className="text-[12px] leading-[14px] font-semibold text-primary hover:underline w-fit">Visit the HRIDVED AYURVEDA Store</Link>
+                                <h1 className="font-headline text-[26px] leading-8 font-semibold text-[#111827]">{product.name}</h1>
+                                <div className="flex flex-wrap items-center gap-2 pt-1">
+                                    {(hasGenuineReviews || ratingValue > 0) && (
+                                        <>
+                                            <span className="text-[12px] leading-4 font-semibold tabular-nums">{ratingValue.toFixed(1)}</span>
+                                            <div className="flex items-center text-secondary">
+                                                {[...Array(5)].map((_, i) => (
+                                                    <Star key={i} size={16} fill={i < Math.round(ratingValue) ? 'currentColor' : 'none'} />
+                                                ))}
+                                            </div>
+                                            <a href="#customer-reviews" className="text-[12px] leading-[18px] text-primary hover:underline tabular-nums">{reviewCount.toLocaleString('en-IN')} ratings</a>
+                                        </>
+                                    )}
+                                    {monthlySold > 0 && (
+                                        <>
+                                            <span className="text-[#717973]">|</span>
+                                            <span className="text-[12px] leading-[18px] text-[#414844]">{monthlySold.toLocaleString('en-IN')}+ bought in past month</span>
+                                        </>
+                                    )}
+                                </div>
+                                {product.isBestseller && (
+                                    <div className="flex items-center gap-2 pt-1">
+                                        <span className="px-2.5 py-0.5 rounded-[6px] bg-[#0A4D0D] text-white text-[12px] leading-[14px] font-semibold">Hridved&apos;s Choice</span>
+                                        <span className="text-[12px] leading-[18px] text-[#414844]">for {product.category || 'Ayurvedic formulations'}</span>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex flex-col gap-1 pb-3 border-b border-[#C9CECA]">
+                                <div className="flex items-baseline gap-2.5">
+                                    {activeVariant.discountPct > 0 && (
+                                        <span className="font-headline text-[26px] leading-8 font-semibold text-[#8C6812] tabular-nums">-{activeVariant.discountPct}%</span>
+                                    )}
+                                    <span className="font-headline text-[34px] leading-10 font-semibold tabular-nums">{formatInr(activeVariant.price)}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    {activeVariant.mrp > activeVariant.price && (
+                                        <>
+                                            <span className="text-[12px] leading-[18px] text-[#414844]">M.R.P.:</span>
+                                            <span className="text-[12px] leading-[18px] text-[#414844] line-through tabular-nums">{formatInr(activeVariant.mrp)}</span>
+                                        </>
+                                    )}
+                                    {unitPriceLabel && <span className="font-mono text-[12px] text-[#414844]">{unitPriceLabel}</span>}
+                                </div>
+                                <p className="text-[12px] leading-[18px]">Inclusive of all taxes • {isFreeDelivery ? 'Eligible for Free Delivery' : `Free Delivery on ₹${threshold}+`}</p>
+                            </div>
+
+                            <div className="flex flex-col gap-2 pb-3 border-b border-[#C9CECA]">
+                                <div className="flex items-center gap-1.5">
+                                    <Tag size={16} className="text-[#8C6812]" />
+                                    <span className="text-[12px] leading-4 font-semibold">Offers</span>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    <div className="rounded-lg border border-[#C9CECA] bg-[#F5F2EB] p-3 flex flex-col gap-1">
+                                        <span className="text-[12px] leading-[14px] font-semibold">Bank Offer</span>
+                                        <p className="text-[12px] leading-[18px] text-[#414844]">UPI, RuPay and cards accepted at checkout</p>
+                                    </div>
+                                    <div className="rounded-lg border border-[#C9CECA] bg-[#F5F2EB] p-3 flex flex-col gap-1">
+                                        <span className="text-[12px] leading-[14px] font-semibold">Bundle Save</span>
+                                        <p className="text-[12px] leading-[18px] text-[#414844]">Save 15% on the 3-Pack treatment course</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-4 gap-2 py-2 border-b border-[#C9CECA] text-center">
+                                {[
+                                    { icon: RotateCcw, label: '7 Days Replacement' },
+                                    { icon: Truck, label: 'Free Delivery' },
+                                    { icon: BadgeCheck, label: 'Ayush GMP' },
+                                    { icon: Banknote, label: 'Pay on Delivery' },
+                                ].map((item) => (
+                                    <div key={item.label} className="flex flex-col items-center gap-1">
+                                        <span className="w-9 h-9 rounded-full bg-[#F5F2EB] flex items-center justify-center text-primary">
+                                            <item.icon size={16} />
+                                        </span>
+                                        <span className="text-[12px] leading-[18px] text-primary">{item.label}</span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="flex flex-col gap-2 pb-3 border-b border-[#C9CECA]">
+                                <div className="flex items-center gap-1.5">
+                                    <span className="text-[12px] leading-[18px] text-[#414844]">Pack Size:</span>
+                                    <span className="text-[12px] leading-4 font-semibold">{activeVariant.shortName || activeVariant.name}</span>
+                                </div>
+                                <div className={`grid gap-2 ${variants.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                                    {variants.map((variant) => {
+                                        const isSelected = variant.id === selectedVariantId;
+                                        return (
+                                            <button
+                                                key={`desk-${variant.id}`}
+                                                type="button"
+                                                onClick={() => handleVariantChange(variant.id)}
+                                                className={`rounded-lg p-2.5 text-left flex flex-col gap-0.5 ${isSelected ? 'border-2 border-primary bg-[#F5F2EB]' : 'border border-[#C9CECA] bg-white hover:border-primary'}`}
+                                            >
+                                                <span className="text-[12px] leading-[14px] font-semibold">{variant.shortName}</span>
+                                                <span className={`text-[12px] leading-4 font-semibold tabular-nums ${isSelected ? 'text-primary' : 'text-[#111827]'}`}>{formatInr(variant.price)}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-y-1.5 gap-x-4 pb-3 border-b border-[#C9CECA]">
+                                <span className="text-[12px] leading-[14px] font-semibold">Brand</span>
+                                <span className="text-[12px] leading-[18px] text-[#414844]">HRIDVED AYURVEDA</span>
+                                <span className="text-[12px] leading-[14px] font-semibold">Item Form</span>
+                                <span className="text-[12px] leading-[18px] text-[#414844]">{product.category || 'Ayurvedic formulation'}</span>
+                                <span className="text-[12px] leading-[14px] font-semibold">Age Range</span>
+                                <span className="text-[12px] leading-[18px] text-[#414844]">{product.childAgeGuidance || 'As directed on pack'}</span>
+                                <span className="text-[12px] leading-[14px] font-semibold">Net Quantity</span>
+                                <span className="text-[12px] leading-[18px] text-[#414844]">{product.packSize || activeVariant.shortName}</span>
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <h2 className="text-[14px] leading-5 font-semibold">About this item</h2>
+                                <ul className="list-disc pl-5 flex flex-col gap-1.5 text-[12px] leading-[18px] text-[#414844]">
+                                    {(aboutBullets.length ? aboutBullets : [descriptionSub]).map((bullet) => (
+                                        <li key={bullet}>{bullet}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <aside className="col-span-3 sticky top-24 rounded-xl border border-[#C9CECA] bg-white p-5 shadow-sm flex flex-col gap-3.5">
+                            <div className="flex items-baseline gap-2">
+                                <span className="font-headline text-[34px] leading-10 font-semibold tabular-nums">{formatInr(activeVariant.price)}</span>
+                                <span className="text-[12px] leading-[18px] text-[#414844]">{isFreeDelivery ? 'FREE delivery' : `Delivery ₹${fee}`}</span>
+                            </div>
+                            <p className="text-[12px] leading-[18px]">
+                                <span className="font-semibold text-primary">{isFreeDelivery ? `FREE delivery ${desktopDeliveryLabel}.` : `Delivery in 3–5 days.`}</span>
+                            </p>
+                            <div className="py-2 border-y border-[#C9CECA]">
+                                <div className="flex items-center gap-1.5 text-primary mb-2">
+                                    <MapPin size={16} />
+                                    <span className="text-[12px] leading-[18px]">Check delivery PIN</span>
+                                </div>
+                                <PincodeShippingCheck productPrice={activeVariant.price} />
+                            </div>
+                            <span className="text-[14px] leading-5 font-semibold text-primary">{isOutOfStock ? 'Out of stock' : 'In stock'}</span>
+                            <div className="grid grid-cols-2 gap-y-1 text-[#414844]">
+                                <span className="text-[12px] leading-[18px]">Ships from</span>
+                                <span className="text-[12px] leading-[18px] text-[#111827]">Hridved Prantij</span>
+                                <span className="text-[12px] leading-[18px]">Sold by</span>
+                                <span className="text-[12px] leading-[18px] text-primary">Hridved Ayurveda</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <label htmlFor="pdp-qty-desktop" className="text-[12px] leading-[14px] font-semibold">Quantity:</label>
+                                <select
+                                    id="pdp-qty-desktop"
+                                    value={qty}
+                                    disabled={isOutOfStock}
+                                    onChange={(e) => setQty(Number(e.target.value) || 1)}
+                                    className="flex-1 rounded-lg border border-[#C9CECA] bg-[#F5F2EB] px-3 py-1.5 text-[12px] leading-[14px] font-semibold"
+                                >
+                                    {Array.from({ length: qtyMax }, (_, i) => i + 1).map((value) => (
+                                        <option key={value} value={value}>{value}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="flex flex-col gap-2.5 pt-1">
+                                <button
+                                    type="button"
+                                    onClick={handleAddToCart}
+                                    disabled={isOutOfStock}
+                                    className="w-full py-3 px-4 rounded-full bg-secondary text-primary text-[14px] leading-5 font-semibold disabled:opacity-50"
+                                >
+                                    {isAddedState ? 'Added to Cart!' : 'Add to Cart'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleBuyNow}
+                                    disabled={isOutOfStock}
+                                    className="w-full py-3 px-4 rounded-full bg-primary text-white text-[14px] leading-5 font-semibold disabled:opacity-50"
+                                >
+                                    Buy Now
+                                </button>
+                            </div>
+                            {isAddedState && <p className="text-[12px] leading-[14px] font-semibold text-primary text-center">Added to your Cart!</p>}
+                            <div className="flex items-center gap-2 text-[#414844] pt-1">
+                                <Lock size={16} />
+                                <span className="text-[12px] leading-[18px]">Secure transaction • COD available</span>
+                            </div>
+                            <div className="pt-2 border-t border-[#C9CECA]">
+                                <button
+                                    type="button"
+                                    onClick={() => toggleWishlist(product)}
+                                    className="w-full py-2 px-3 rounded-lg border border-[#C9CECA] bg-[#F5F2EB] text-[12px] leading-[14px] font-semibold"
+                                >
+                                    {isWishlisted ? 'Saved in Wish List' : 'Add to Wish List'}
+                                </button>
+                            </div>
+                        </aside>
+                    </section>
+
+                    {fbtItems.length > 1 && (
+                        <section className="mt-12 pt-8 border-t border-[#C9CECA]">
+                            <h2 className="font-headline text-[26px] leading-8 font-semibold mb-5">Frequently bought together</h2>
+                            <div className="rounded-xl border border-[#C9CECA] bg-white p-6 flex flex-col lg:flex-row items-center justify-between gap-6">
+                                <div className="flex flex-wrap items-center justify-center gap-4">
+                                    {fbtItems.map((item, index) => (
+                                        <div key={item._id} className="flex items-center gap-4">
+                                            {index > 0 && <span className="font-headline text-[26px] text-[#414844]">+</span>}
+                                            <div className="flex flex-col items-center gap-2 w-36 text-center">
+                                                <img src={getImageUrl(item.image)} alt={item.name} className="w-24 h-24 object-cover rounded-lg border border-[#C9CECA]" />
+                                                <label className="flex items-start gap-1.5 cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={fbtSelectedIds.includes(item._id)}
+                                                        onChange={() => setFbtSelectedIds((prev) => prev.includes(item._id) ? prev.filter((idValue) => idValue !== item._id) : [...prev, item._id])}
+                                                        className="mt-0.5 rounded border-[#C9CECA] text-primary"
+                                                    />
+                                                    <span className={`text-[12px] leading-[18px] text-left ${index === 0 ? 'text-[#111827]' : 'text-primary'}`}>
+                                                        {index === 0 ? 'This item: ' : ''}{item.name} ({formatInr(index === 0 ? activeVariant.price : item.price)})
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="flex flex-col items-center lg:items-start gap-3 shrink-0 lg:border-l lg:border-[#C9CECA] lg:pl-8">
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-[14px] leading-[22px] text-[#414844]">Total price:</span>
+                                        <span className="font-headline text-[26px] leading-8 font-semibold tabular-nums">{formatInr(fbtTotal)}</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleAddFbtToCart}
+                                        className="px-6 py-2.5 rounded-full bg-secondary text-primary text-[12px] leading-4 font-semibold"
+                                    >
+                                        Add selected to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
+                    <section className="mt-12 pt-8 border-t border-[#C9CECA]">
+                        <h2 className="font-headline text-[26px] leading-8 font-semibold mb-4">From the brand</h2>
+                        <div className="rounded-xl bg-[#EDE9DF] border border-[#C9CECA] p-5">
+                            <div className="grid grid-cols-4 gap-4">
+                                <div className="rounded-lg bg-[#F5F2EB] border border-[#C9CECA] overflow-hidden flex flex-col justify-between min-h-[280px]">
+                                    <div className="p-4 flex flex-col gap-2">
+                                        <span className="w-fit px-2.5 py-0.5 rounded-[6px] bg-[#111827] text-[#FDFBF7] text-[12px] leading-[14px] font-semibold tracking-widest">HRIDVED</span>
+                                        <h3 className="font-headline text-[26px] leading-8 font-semibold">Healthier families with Ayurveda</h3>
+                                        <p className="text-[12px] leading-[18px] text-[#414844]">Holistic Formulations For Every Need</p>
+                                    </div>
+                                    <div className="relative h-32">
+                                        <img src="/images/redesign/product/image_2.png" alt="Hridved Ayurveda natural formulations" className="w-full h-full object-cover" />
+                                        <div className="absolute inset-x-0 bottom-0 bg-[#111827]/75 px-3 py-1.5">
+                                            <span className="text-[12px] leading-[14px] font-semibold text-white block truncate">Hridved — Embrace Ayurveda</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="rounded-lg bg-white border border-[#C9CECA] p-3 flex flex-col gap-3 min-h-[280px]">
+                                    <div className="relative h-28 rounded-md overflow-hidden">
+                                        <img src="/images/redesign/product/image_6.png" alt="Everyday Ayurveda" className="w-full h-full object-cover" />
+                                        <div className="absolute inset-0 bg-[#111827]/55 flex items-center justify-center p-3 text-center">
+                                            <span className="font-headline text-[16px] leading-6 font-semibold text-white">Your simple guide to everyday Ayurveda</span>
+                                        </div>
+                                    </div>
+                                    <p className="text-[12px] leading-[18px] text-[#414844]">Hridved understands the worries in your mind. We strip away complexity and bring pure, unadulterated Ayurveda crafted fresh in Prantij, Gujarat.</p>
+                                </div>
+                                <div className="rounded-lg bg-white border border-[#C9CECA] p-3 flex flex-col justify-between gap-2 min-h-[280px]">
+                                    <span className="text-[12px] leading-[14px] font-semibold text-primary text-center">Pure Ayurvedic Range</span>
+                                    <div className="grid grid-cols-2 gap-2 flex-1">
+                                        {[
+                                            { src: '/images/redesign/product/image_1.png', label: 'Immunity' },
+                                            { src: '/images/redesign/product/image_3.png', label: 'Avleh' },
+                                            { src: '/images/redesign/product/image_5.png', label: 'Hair Care' },
+                                            { src: '/images/redesign/product/image_7.png', label: 'Vitality' },
+                                        ].map((item) => (
+                                            <div key={item.label} className="rounded-md bg-[#F5F2EB] p-1.5 flex flex-col items-center justify-center gap-1">
+                                                <img src={item.src} alt={item.label} className="w-16 h-16 object-cover rounded-sm" />
+                                                <span className="text-[12px] leading-[18px] truncate w-full text-center">{item.label}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="rounded-lg bg-white border border-[#C9CECA] p-4 flex flex-col items-center justify-center text-center gap-3 min-h-[280px]">
+                                    <span className="text-[12px] leading-[18px] text-[#414844]">Formulated by the Experts</span>
+                                    <img src="/images/redesign/product/image_8.png" alt="Hridved Vaidya" className="w-20 h-20 rounded-full object-cover border-2 border-secondary" />
+                                    <span className="text-[12px] leading-4 font-semibold text-primary tracking-wide">HRIDVED VAIDYA PANEL</span>
+                                    <p className="text-[12px] leading-[18px] text-[#414844]">Run by experienced Ayurvedic Vaidyas who test and approve every batch.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="mt-12 pt-8 border-t border-[#C9CECA]">
+                        <h2 className="font-headline text-[26px] leading-8 font-semibold mb-4">Product Description</h2>
+                        <div className="rounded-xl overflow-hidden border border-[#C9CECA]">
+                            <div className="bg-gradient-to-br from-[#F5F2EB] via-white to-[#EDE9DF] p-10 grid grid-cols-12 gap-8 items-center">
+                                <div className="col-span-6 flex flex-col gap-5">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-headline text-[26px] leading-8 font-semibold">#1</span>
+                                        <span className="text-[12px] leading-4 font-semibold text-[#414844]">{product.category || 'Child Immunity Drops'}</span>
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <h3 className="font-headline text-[40px] leading-[46px] font-semibold">India&apos;s 1st</h3>
+                                        <p className="font-headline text-[34px] leading-10 font-semibold text-primary">{/suv[ae]?rna|swarna/i.test(product.name || '') ? '24K Swarna Bhasma Drops' : product.name}</p>
+                                    </div>
+                                    <div className="pt-3 border-t border-[#C9CECA] flex flex-col gap-2">
+                                        <span className="text-[14px] leading-[22px] text-[#414844]">2,000 year old process now</span>
+                                        <span className="font-headline text-[34px] leading-10 font-semibold">Lab Purified</span>
+                                        <p className="text-[12px] leading-[18px] text-[#414844] max-w-prose">{product.description || descriptionSub}</p>
+                                    </div>
+                                </div>
+                                <div className="col-span-6 relative flex items-center justify-center">
+                                    <div className="relative w-full max-w-md">
+                                        <img src={selectedImage} alt={product.name} className="w-full aspect-square object-cover rounded-xl border border-[#C9CECA] shadow-md" />
+                                        <div className="absolute -top-3 -right-3 w-20 h-20 rounded-full bg-secondary text-primary border-2 border-white shadow-md flex flex-col items-center justify-center text-center p-1">
+                                            <BadgeCheck size={16} />
+                                            <span className="text-[12px] leading-[14px] font-semibold">AYUSH GMP</span>
+                                        </div>
+                                        <div className="absolute -bottom-4 -left-4 w-28 h-28 rounded-xl overflow-hidden border-2 border-white shadow-md">
+                                            <img src="/images/redesign/product/image_3.png" alt="Companion formulation" className="w-full h-full object-cover" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="relative bg-[#0A4D0D] text-white grid grid-cols-12 items-center border-t border-white/15 overflow-hidden">
+                                <div className="col-span-7 p-10 flex flex-col gap-3 z-10">
+                                    <span className="w-fit px-3.5 py-1 rounded-full border border-white/40 text-[12px] leading-[14px] font-semibold tracking-wider">HOW TO USE</span>
+                                    <h3 className="font-headline text-[40px] leading-[46px] font-semibold">Start seeing results in 60 days</h3>
+                                    <p className="font-headline text-[26px] leading-8 font-semibold text-secondary">{howToUseText}</p>
+                                    <p className="text-[14px] leading-[22px] text-white/85 border-t border-white/20 pt-3 mt-1 max-w-md">Give on an empty stomach every morning • Pure Gir cow ghee & wild honey base</p>
+                                </div>
+                                <div className="col-span-5 relative min-h-[260px]">
+                                    <img src="/images/redesign/product/image_2.png" alt="Daily usage" className="w-full h-full object-cover absolute inset-0" />
+                                    <div className="absolute inset-0 bg-gradient-to-r from-[#0A4D0D] via-[#0A4D0D]/35 to-transparent" />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="mt-12 pt-8 border-t border-[#C9CECA]">
+                        <h2 className="font-headline text-[26px] leading-8 font-semibold mb-5">Product information</h2>
+                        <div className="grid grid-cols-2 gap-6">
+                            <div className="rounded-xl border border-[#C9CECA] bg-white overflow-hidden">
+                                <div className="grid grid-cols-2 border-b border-[#C9CECA] px-4 py-2.5 bg-[#F5F2EB]">
+                                    <span className="text-[12px] leading-[14px] font-semibold">Manufacturer</span>
+                                    <span className="text-[12px] leading-[18px] text-[#414844]">Hridved Ayurveda, Prantij, Gujarat</span>
+                                </div>
+                                <div className="grid grid-cols-2 border-b border-[#C9CECA] px-4 py-2.5">
+                                    <span className="text-[12px] leading-[14px] font-semibold">Batch Code</span>
+                                    <span className="font-mono text-[12px] text-[#414844]">{batchLabel}</span>
+                                </div>
+                                <div className="grid grid-cols-2 px-4 py-2.5 bg-[#F5F2EB]">
+                                    <span className="text-[12px] leading-[14px] font-semibold">Country of Origin</span>
+                                    <span className="text-[12px] leading-[18px] text-[#414844]">India</span>
+                                </div>
+                            </div>
+                            <div className="rounded-xl border border-[#C9CECA] bg-white overflow-hidden">
+                                <div className="grid grid-cols-2 border-b border-[#C9CECA] px-4 py-2.5 bg-[#F5F2EB]">
+                                    <span className="text-[12px] leading-[14px] font-semibold">Certification</span>
+                                    <span className="text-[12px] leading-[18px] text-[#414844]">Ayush GMP Certified</span>
+                                </div>
+                                <div className="grid grid-cols-2 border-b border-[#C9CECA] px-4 py-2.5">
+                                    <span className="text-[12px] leading-[14px] font-semibold">Shelf Life</span>
+                                    <span className="text-[12px] leading-[18px] text-[#414844]">{product.storage ? 'See pack' : '24 Months from Mfg.'}</span>
+                                </div>
+                                <div className="grid grid-cols-2 px-4 py-2.5 bg-[#F5F2EB]">
+                                    <span className="text-[12px] leading-[14px] font-semibold">Customer Care</span>
+                                    <span className="font-mono text-[12px] text-[#414844]">+91 89804 11390</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="customer-reviews" className="mt-12 pt-8 pb-8 border-t border-[#C9CECA]">
+                        <div className="grid grid-cols-12 gap-10 items-start">
+                            <div className="col-span-4 flex flex-col gap-4">
+                                <h2 className="font-headline text-[26px] leading-8 font-semibold">Customer reviews</h2>
+                                <div className="flex items-center gap-2">
+                                    <div className="flex items-center text-secondary">
+                                        {[...Array(5)].map((_, i) => (
+                                            <Star key={i} size={20} fill={i < Math.round(ratingValue) ? 'currentColor' : 'none'} />
+                                        ))}
+                                    </div>
+                                    <span className="text-[14px] leading-5 font-semibold tabular-nums">{hasGenuineReviews ? `${ratingValue.toFixed(1)} out of 5` : 'No ratings yet'}</span>
+                                </div>
+                                <p className="text-[12px] leading-[18px] text-[#414844] tabular-nums">{reviewCount.toLocaleString('en-IN')} global ratings</p>
+                                <div className="flex flex-col gap-2">
+                                    {starBuckets.map((bucket) => (
+                                        <div key={bucket.star} className="flex items-center gap-3">
+                                            <span className="text-[12px] leading-[18px] text-primary w-12 shrink-0">{bucket.star} star</span>
+                                            <div className="flex-1 h-4 rounded-sm bg-[#EDE9DF] overflow-hidden border border-[#C9CECA]">
+                                                <div className="h-full bg-secondary" style={{ width: `${bucket.pct}%` }} />
+                                            </div>
+                                            <span className="text-[12px] leading-[18px] text-primary w-9 text-right tabular-nums">{bucket.pct}%</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="col-span-8 flex flex-col gap-5">
+                                <h3 className="text-[20px] leading-7 font-bold">Top reviews from India</h3>
+                                {reviewList.length > 0 ? (
+                                    [...reviewList]
+                                        .sort((a, b) => new Date(b.reviewDate || b.createdAt || 0) - new Date(a.reviewDate || a.createdAt || 0))
+                                        .map((rev) => {
+                                            const initials = String(rev.name || 'HC').split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
+                                            const reviewDate = rev.reviewDate || rev.createdAt;
+                                            return (
+                                                <article key={`desk-${rev._id}`} className="pb-5 border-b border-[#C9CECA] flex flex-col gap-2">
+                                                    <div className="flex items-center gap-2.5">
+                                                        <span className="w-8 h-8 rounded-full bg-[#EDE9DF] flex items-center justify-center text-[12px] font-semibold text-primary">{initials}</span>
+                                                        <span className="text-[12px] leading-4 font-semibold">{rev.name || 'Hridved Customer'}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2 text-secondary">
+                                                        {[...Array(5)].map((_, i) => (
+                                                            <Star key={i} size={14} fill={i < (rev.rating || 5) ? 'currentColor' : 'none'} />
+                                                        ))}
+                                                    </div>
+                                                    <span className="text-[12px] leading-[18px] text-[#414844]">
+                                                        Reviewed in {rev.location || 'India'}{reviewDate ? ` on ${new Date(reviewDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''} • <strong className="text-[#8C6812]">Verified Purchase</strong>
+                                                    </span>
+                                                    <p className="text-[14px] leading-[22px]">{rev.comment}</p>
+                                                    {Array.isArray(rev.images) && rev.images.length > 0 && (
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {rev.images.map((imgUrl, idx) => (
+                                                                <button
+                                                                    key={idx}
+                                                                    type="button"
+                                                                    onClick={() => setActiveReviewLightboxUrl(getImageUrl(imgUrl))}
+                                                                    className="w-16 h-16 rounded-lg overflow-hidden border border-[#C9CECA]"
+                                                                >
+                                                                    <img src={getImageUrl(imgUrl)} alt={`Review photo by ${rev.name || 'Customer'}`} className="w-full h-full object-cover" />
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </article>
+                                            );
+                                        })
+                                ) : (
+                                    <p className="text-[14px] leading-[22px] text-[#414844]">No customer reviews posted for this product yet.</p>
+                                )}
+
+                                {user ? (
+                                    <form onSubmit={submitReviewHandler} className="rounded-xl bg-white border border-[#C9CECA] p-4 flex flex-col gap-3">
+                                        <h3 className="text-[16px] leading-6 font-bold">Write a Verified Review</h3>
+                                        <div className="flex gap-1.5">
+                                            {[1, 2, 3, 4, 5].map((star) => (
+                                                <button key={star} type="button" onClick={() => setRating(star)} className={rating >= star ? 'text-secondary' : 'text-gray-300'}>
+                                                    <Star size={22} fill={rating >= star ? 'currentColor' : 'none'} />
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <textarea
+                                            rows="3"
+                                            value={comment}
+                                            onChange={(e) => setComment(e.target.value)}
+                                            className="w-full px-3 py-2 bg-[#F5F2EB] border border-[#C9CECA] rounded-lg text-[12px] leading-[18px]"
+                                            placeholder="Share your authentic experience with this formulation..."
+                                            required
+                                        />
+                                        <button type="submit" disabled={reviewLoading} className="w-fit px-5 py-2.5 rounded-full bg-primary text-white text-[12px] font-semibold disabled:opacity-50">
+                                            {reviewLoading ? 'Submitting...' : 'Submit Review'}
+                                        </button>
+                                    </form>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => openAuthModal({ title: 'Sign In to Review', description: 'Verify your phone number to submit a verified product review.' })}
+                                        className="w-fit px-5 py-2.5 rounded-full bg-primary text-white text-[12px] font-semibold"
+                                    >
+                                        Sign In to Review
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     </section>
                 </main>
             </div>
