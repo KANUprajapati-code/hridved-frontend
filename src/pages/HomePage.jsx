@@ -45,7 +45,7 @@ import SEO from '../components/SEO';
 import { useCart } from '../context/CartContext';
 import { useFlyingElement } from '../hooks/useFlyingElement';
 import { trackLeadEvent } from '../utils/tracking';
-import { prefetchProductDetail, seedProductPreview } from '../utils/productCache';
+import { prefetchProductDetail, seedProductPreview, readCachedJson, readCachedProductList, readCachedArray, asProductList, asArray } from '../utils/productCache';
 
 const FALLBACK_PRODUCTS = [
     {
@@ -275,41 +275,13 @@ const HomePage = () => {
         restDelta: 0.001,
     });
 
-    const [content, setContent] = useState(() => {
-        try {
-            const cached = localStorage.getItem('hridved_cached_content');
-            return cached ? JSON.parse(cached) : null;
-        } catch {
-            return null;
-        }
-    });
+    const [content, setContent] = useState(() => readCachedJson('hridved_cached_content', null));
 
-    const [bestsellers, setBestsellers] = useState(() => {
-        try {
-            const cached = localStorage.getItem('hridved_cached_bestsellers');
-            return cached ? JSON.parse(cached) : [];
-        } catch {
-            return [];
-        }
-    });
+    const [bestsellers, setBestsellers] = useState(() => readCachedProductList('hridved_cached_bestsellers'));
 
-    const [allProducts, setAllProducts] = useState(() => {
-        try {
-            const cached = localStorage.getItem('hridved_cached_shop_products');
-            return cached ? JSON.parse(cached) : [];
-        } catch {
-            return [];
-        }
-    });
+    const [allProducts, setAllProducts] = useState(() => readCachedProductList('hridved_cached_shop_products'));
 
-    const [categories, setCategories] = useState(() => {
-        try {
-            const cached = localStorage.getItem('hridved_cached_categories');
-            return cached ? JSON.parse(cached) : [];
-        } catch {
-            return [];
-        }
-    });
+    const [categories, setCategories] = useState(() => readCachedArray('hridved_cached_categories'));
 
     // Interactive Stitch States
     const [heroSlide, setHeroSlide] = useState(0);
@@ -346,7 +318,7 @@ const HomePage = () => {
     const [userAttachedStories, setUserAttachedStories] = useState(() => {
         try {
             const saved = localStorage.getItem('hridved_client_stories');
-            return saved ? JSON.parse(saved) : [];
+            return asArray(saved ? JSON.parse(saved) : []);
         } catch {
             return [];
         }
@@ -357,7 +329,7 @@ const HomePage = () => {
     const [activeReelIndex, setActiveReelIndex] = useState(0);
 
     const resolveSrc = (img) => {
-        if (!img) return '/images/stitch/image_2.png';
+        if (!img || typeof img !== 'string') return '/images/stitch/image_2.png';
         if (img.startsWith('/images/stitch/') || img.startsWith('data:')) return img;
         return getImageUrl(img);
     };
@@ -413,23 +385,32 @@ const HomePage = () => {
                         localStorage.setItem('hridved_cached_content', JSON.stringify(contentRes.value.data));
                     } catch { /* ignore */ }
                 }
-                if (bestsellersRes.status === 'fulfilled' && bestsellersRes.value?.data?.products) {
-                    setBestsellers(bestsellersRes.value.data.products);
-                    try {
-                        localStorage.setItem('hridved_cached_bestsellers', JSON.stringify(bestsellersRes.value.data.products));
-                    } catch { /* ignore */ }
+                if (bestsellersRes.status === 'fulfilled') {
+                    const nextBestsellers = asProductList(bestsellersRes.value?.data);
+                    if (nextBestsellers.length > 0) {
+                        setBestsellers(nextBestsellers);
+                        try {
+                            localStorage.setItem('hridved_cached_bestsellers', JSON.stringify(nextBestsellers));
+                        } catch { /* ignore */ }
+                    }
                 }
-                if (allProductsRes.status === 'fulfilled' && allProductsRes.value?.data?.products) {
-                    setAllProducts(allProductsRes.value.data.products);
-                    try {
-                        localStorage.setItem('hridved_cached_shop_products', JSON.stringify(allProductsRes.value.data.products));
-                    } catch { /* ignore */ }
+                if (allProductsRes.status === 'fulfilled') {
+                    const nextProducts = asProductList(allProductsRes.value?.data);
+                    if (nextProducts.length > 0) {
+                        setAllProducts(nextProducts);
+                        try {
+                            localStorage.setItem('hridved_cached_shop_products', JSON.stringify(nextProducts));
+                        } catch { /* ignore */ }
+                    }
                 }
-                if (categoriesRes.status === 'fulfilled' && categoriesRes.value?.data) {
-                    setCategories(categoriesRes.value.data);
-                    try {
-                        localStorage.setItem('hridved_cached_categories', JSON.stringify(categoriesRes.value.data));
-                    } catch { /* ignore */ }
+                if (categoriesRes.status === 'fulfilled') {
+                    const nextCategories = asArray(categoriesRes.value?.data);
+                    if (nextCategories.length > 0) {
+                        setCategories(nextCategories);
+                        try {
+                            localStorage.setItem('hridved_cached_categories', JSON.stringify(nextCategories));
+                        } catch { /* ignore */ }
+                    }
                 }
             } catch (error) {
                 console.error('Failed to load home page data from MongoDB', error);
@@ -450,7 +431,7 @@ const HomePage = () => {
     // Pool of live products (merge bestsellers + allProducts deduplicated)
     const productPool = (() => {
         const map = new Map();
-        [...bestsellers, ...allProducts].forEach((p) => {
+        [...asProductList(bestsellers), ...asProductList(allProducts)].forEach((p) => {
             if (p && p._id && !map.has(p._id)) map.set(p._id, p);
         });
         return Array.from(map.values());
@@ -472,7 +453,8 @@ const HomePage = () => {
     const shilajitResin = findLiveProduct('6af1b08b74469a7580a31a1a', 'shilajit');
 
     const displayBestsellers = (() => {
-        const source = bestsellers.length > 0 ? bestsellers : productPool;
+        const liveBestsellers = asProductList(bestsellers);
+        const source = liveBestsellers.length > 0 ? liveBestsellers : productPool;
         if (source.length >= 4) return source.slice(0, 4);
         if (source.length > 0) {
             const ids = new Set(source.map((p) => p._id));
@@ -545,7 +527,7 @@ const HomePage = () => {
     };
 
     const displayCategories = (() => {
-        const filtered = (categories || []).filter(
+        const filtered = asArray(categories).filter(
             (cat) => cat?.name && cat.name.toLowerCase() !== 'consultation'
         );
         if (filtered.length > 0) {
@@ -874,7 +856,7 @@ const HomePage = () => {
             },
         ];
 
-        const merged = [...userAttachedStories, ...livePhotoReviews.slice(0, 2), ...baseStories];
+        const merged = [...asArray(userAttachedStories), ...livePhotoReviews.slice(0, 2), ...baseStories];
         const filtered = storyFilter === 'photo' ? merged.filter((m) => Boolean(m.photo)) : merged;
         return filtered.slice(0, 4);
     })();

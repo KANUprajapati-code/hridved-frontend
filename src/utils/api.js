@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const CACHE_SCHEMA_VERSION = '2026-12-12-v2';
+const CACHE_SCHEMA_VERSION = '2026-12-31-v3';
 
 // Automatically clear stale pre-update storefront caches once when browser loads new deploy
 if (typeof window !== 'undefined') {

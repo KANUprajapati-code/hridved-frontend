@@ -27,17 +27,14 @@ import BulkEnquiryModal from '../components/BulkEnquiryModal';
 import { trackLeadEvent } from '../utils/tracking';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
 import { prefetchCheckoutAssets } from '../utils/checkoutPrefetch';
-import { getCachedProduct, fetchProductFast } from '../utils/productCache';
+import { getCachedProduct, fetchProductFast, asProductList, readCachedJson } from '../utils/productCache';
 
 const getInitialCachedProductById = (targetId) => {
     const direct = getCachedProduct(targetId);
     if (direct) return direct;
     try {
         for (const key of ['hridved_cached_bestsellers', 'hridved_cached_shop_products']) {
-            const raw = localStorage.getItem(key);
-            if (!raw) continue;
-            const parsed = JSON.parse(raw);
-            const list = Array.isArray(parsed) ? parsed : parsed?.products || [];
+            const list = asProductList(readCachedJson(key, []));
             const found = list.find((p) => p?._id === targetId);
             if (found) return found;
         }
@@ -50,10 +47,7 @@ const getInitialCachedProductById = (targetId) => {
 const getInitialRelatedFromCache = (targetId, category) => {
     try {
         for (const key of ['hridved_cached_shop_products', 'hridved_cached_bestsellers']) {
-            const raw = localStorage.getItem(key);
-            if (!raw) continue;
-            const parsed = JSON.parse(raw);
-            const list = Array.isArray(parsed) ? parsed : parsed?.products || [];
+            const list = asProductList(readCachedJson(key, []));
             const matches = list.filter((p) => p?._id && p._id !== targetId && (!category || p.category === category));
             if (matches.length > 0) return matches.slice(0, 4);
         }

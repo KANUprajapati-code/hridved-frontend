@@ -14,6 +14,7 @@ import { ProductCardSkeleton } from '../components/SkeletonLoader';
 import Badge from '../components/Badge';
 import BulkEnquiryModal from '../components/BulkEnquiryModal';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
+import { asArray, asProductList, readCachedJson, readCachedProductList, readCachedArray } from '../utils/productCache';
 
 const ShopPage = () => {
     const navigate = useNavigate();
@@ -24,36 +25,16 @@ const ShopPage = () => {
     // Hydrate initial products immediately from localStorage to ensure 0ms cold load
     const [products, setProducts] = useState(() => {
         if (typeof window !== 'undefined' && !window.location.search) {
-            try {
-                const cached = localStorage.getItem('hridved_cached_shop_products');
-                if (cached) {
-                    const parsed = JSON.parse(cached);
-                    if (parsed.products && parsed.products.length > 0) return parsed.products;
-                }
-            } catch (e) {}
+            return readCachedProductList('hridved_cached_shop_products');
         }
         return [];
     });
 
-    const [categories, setCategories] = useState(() => {
-        if (typeof window !== 'undefined') {
-            try {
-                const cached = localStorage.getItem('hridved_cached_categories');
-                if (cached) return JSON.parse(cached);
-            } catch (e) {}
-        }
-        return [];
-    });
+    const [categories, setCategories] = useState(() => readCachedArray('hridved_cached_categories'));
 
     const [loading, setLoading] = useState(() => {
         if (typeof window !== 'undefined' && !window.location.search) {
-            try {
-                const cached = localStorage.getItem('hridved_cached_shop_products');
-                if (cached) {
-                    const parsed = JSON.parse(cached);
-                    if (parsed.products && parsed.products.length > 0) return false;
-                }
-            } catch (e) {}
+            return readCachedProductList('hridved_cached_shop_products').length === 0;
         }
         return true;
     });
@@ -79,15 +60,7 @@ const ShopPage = () => {
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
     const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
     const [showMobileFilters, setShowMobileFilters] = useState(false);
-    const [shopContent, setShopContent] = useState(() => {
-        if (typeof window !== 'undefined') {
-            try {
-                const cached = localStorage.getItem('hridved_cached_content');
-                if (cached) return JSON.parse(cached);
-            } catch (e) {}
-        }
-        return null;
-    });
+    const [shopContent, setShopContent] = useState(() => readCachedJson('hridved_cached_content', null));
     const [searchTerm, setSearchTerm] = useState('');
 
     // Accordion states
@@ -198,9 +171,10 @@ const ShopPage = () => {
 
                 // Fetch categories
                 api.get('/categories').then(({ data }) => {
-                    if (!isCancelled && data && Array.isArray(data)) {
-                        setCategories(data);
-                        try { localStorage.setItem('hridved_cached_categories', JSON.stringify(data)); } catch (e) {}
+                    const nextCategories = asArray(data);
+                    if (!isCancelled && nextCategories.length > 0) {
+                        setCategories(nextCategories);
+                        try { localStorage.setItem('hridved_cached_categories', JSON.stringify(nextCategories)); } catch (e) {}
                     }
                 }).catch(() => {});
 
@@ -259,13 +233,14 @@ const ShopPage = () => {
                 // Save to memory cache
                 queryCache.current.set(cacheKey, data);
 
-                setProducts(data.products || []);
+                const nextProducts = asProductList(data);
+                setProducts(nextProducts);
                 setTotalPages(data.pages || 1);
                 setTotalCount(data.count || 0);
                 setPage(data.page || 1);
 
                 if (!location.search) {
-                    try { localStorage.setItem('hridved_cached_shop_products', JSON.stringify(data)); } catch (e) {}
+                    try { localStorage.setItem('hridved_cached_shop_products', JSON.stringify(nextProducts)); } catch (e) {}
                 }
             } catch (error) {
                 if (!isCancelled) {

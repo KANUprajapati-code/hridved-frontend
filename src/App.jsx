@@ -18,6 +18,7 @@ import SimpleLoader from './components/SimpleLoader';
 import AnalyticsConsent from './components/AnalyticsConsent';
 import { trackWebsiteEvent, captureUtmParameters, initMarketingTracking } from './utils/websiteAnalytics';
 import HomePage from './pages/HomePage';
+import { clearStorefrontCaches } from './utils/productCache';
 
 // Resilient lazy load with auto-recovery on deployment bundle updates
 const lazyWithRetry = (importFn) =>
@@ -54,6 +55,7 @@ class RouteErrorBoundary extends Component {
         try {
             sessionStorage.clear();
         } catch (e) {}
+        clearStorefrontCaches();
         window.location.reload();
     };
     render() {
