@@ -95,8 +95,8 @@ const WebsiteEditor = () => {
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
                 {[
-                    { to: '/admin/homepage', label: 'Homepage banners & sections' },
-                    { to: '/admin/productlist', label: 'Products, prices & photos' },
+                    { to: '/admin/homepage', label: 'Homepage banners, doctor, trust wall & stores' },
+                    { to: '/admin/productlist', label: 'Products, description images & From the Brand' },
                     { to: '/admin/shoppage', label: 'Shop page' },
                     { to: '/admin/about', label: 'About page' },
                     { to: '/admin/bloglist', label: 'Blog posts' },

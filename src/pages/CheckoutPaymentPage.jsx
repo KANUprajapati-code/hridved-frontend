@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import CheckoutStepIndicator from '../components/CheckoutStepIndicator';
 import PaymentButton from '../components/PaymentButton';
 import api, { getImageUrl } from '../utils/api';
+import { getCatalogProductImage } from '../utils/productImages';
 import AnimatedPage from '../components/AnimatedPage';
 import AnimatedButton from '../components/AnimatedButton';
 import {
@@ -338,7 +339,7 @@ export default function CheckoutPaymentPage() {
                                                     className="flex items-center gap-3 pb-2.5 border-b border-stone-200/60 last:border-0 last:pb-0 text-xs"
                                                 >
                                                     <img
-                                                        src={getImageUrl(item.image)}
+                                                        src={getImageUrl(getCatalogProductImage(item) || item.image)}
                                                         alt={item.name}
                                                         className="w-12 h-12 rounded-xl object-contain bg-white border border-stone-200/80 p-1 shrink-0"
                                                     />

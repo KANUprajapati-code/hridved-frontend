@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api, { getImageUrl } from '../../utils/api';
 import { compressImage } from '../../utils/imageCompression';
 import { Save, ArrowLeft, Plus, Trash2, Leaf, ShieldCheck, Truck, Award, Heart, History, Users, CheckCircle, Droplets, Sparkles, Sun, Instagram, Video, Eye, Film, ExternalLink } from 'lucide-react';
+import HomeSectionEditors from './HomeSectionEditors';
 
 const HomePageEdit = () => {
     const [loading, setLoading] = useState(true);
@@ -37,6 +38,8 @@ const HomePageEdit = () => {
         videos: true,
         purity: true,
         consultation: true,
+        trustWall: true,
+        localStores: true,
         faqs: true,
         newsletter: true
     });
@@ -116,6 +119,8 @@ const HomePageEdit = () => {
                     videos: data.videos?.isVisible !== false,
                     purity: data.purity?.isVisible !== false,
                     consultation: data.consultation?.isVisible !== false,
+                    trustWall: data.trustWall?.isVisible !== false,
+                    localStores: data.localStores?.isVisible !== false,
                     faqs: data.faqs?.isVisible !== false,
                     newsletter: data.newsletter?.isVisible !== false,
                 });
@@ -619,8 +624,10 @@ const HomePageEdit = () => {
                         { key: 'videos', label: '9. Video Reviews & Reels', desc: 'Instagram reels & video player' },
                         { key: 'purity', label: '10. Quality & Purity Standards', desc: 'At Hridved Wellness badges' },
                         { key: 'consultation', label: '11. Doctor Consultation CTA', desc: 'Vaidya guidance & WhatsApp CTA' },
-                        { key: 'faqs', label: '12. FAQ Accordion', desc: 'Frequently asked questions' },
-                        { key: 'newsletter', label: '13. Wellness Circle Newsletter', desc: '10% discount email signup' },
+                        { key: 'trustWall', label: '12. Client Trust Wall', desc: 'Family stories, photos, ratings' },
+                        { key: 'localStores', label: '13. Local Stores', desc: 'Where Hridved is available locally' },
+                        { key: 'faqs', label: '14. FAQ Accordion', desc: 'Frequently asked questions' },
+                        { key: 'newsletter', label: '15. Wellness Circle Newsletter', desc: '10% discount email signup' },
                     ].map((sec) => (
                         <div key={sec.key} className="p-3 bg-gray-50/80 rounded-xl border border-gray-200 flex items-center justify-between gap-2 hover:bg-gray-100/80 transition">
                             <div className="overflow-hidden">
@@ -1685,6 +1692,10 @@ const HomePageEdit = () => {
                         </div>
                     </form>
                 </div>
+            </div>
+
+            <div className="mt-8">
+                <HomeSectionEditors />
             </div>
         </div>
     );

@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import api from '../../utils/api';
+import api, { getImageUrl } from '../../utils/api';
+import {
+    PRODUCT_MEDIA_SECTION,
+    getProductDescriptionMedia,
+    mergeProductMediaPayload,
+} from '../../utils/storefrontSections';
 import { compressImage } from '../../utils/imageCompression';
 import { Upload, ArrowLeft, Plus, Trash2, Layers, Sparkles, Check, AlertCircle } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
@@ -18,6 +23,9 @@ const ProductEditPage = () => {
     const [image, setImage] = useState('');
     const [imageMobile, setImageMobile] = useState('');
     const [imageDesktop, setImageDesktop] = useState('');
+    const [descriptionImage, setDescriptionImage] = useState('');
+    const [descriptionSideImage, setDescriptionSideImage] = useState('');
+    const [descriptionBannerImage, setDescriptionBannerImage] = useState('');
     const [brand, setBrand] = useState('');
     const [category, setCategory] = useState('');
     const [countInStock, setCountInStock] = useState(0);
@@ -49,7 +57,11 @@ const ProductEditPage = () => {
 
         const fetchProduct = async () => {
             try {
-                const { data } = await api.get(`/products/${id}?noCache=true&t=${Date.now()}`);
+                const [{ data }, contentRes] = await Promise.all([
+                    api.get(`/products/${id}?noCache=true&t=${Date.now()}`),
+                    api.get(`/content?t=${Date.now()}`).catch(() => ({ data: {} })),
+                ]);
+                const media = getProductDescriptionMedia(data, contentRes?.data || {});
                 setName(data.name || '');
                 setPrice(data.price || 0);
                 setMrp(data.mrp || 0);
@@ -58,6 +70,9 @@ const ProductEditPage = () => {
                 setImage(data.image || '');
                 setImageMobile(data.imageMobile || '');
                 setImageDesktop(data.imageDesktop || '');
+                setDescriptionImage(media.descriptionImage || '');
+                setDescriptionSideImage(media.descriptionSideImage || '');
+                setDescriptionBannerImage(media.descriptionBannerImage || '');
                 setBrand(data.brand || '');
                 setCategory(data.category || '');
                 setCountInStock(data.countInStock || 0);
@@ -208,6 +223,26 @@ const ProductEditPage = () => {
         }
     };
 
+    const uploadDescriptionImageHandler = async (e, setter) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        setUploading(true);
+        try {
+            const compressedFile = await compressImage(file, { quality: 0.75, maxWidth: 1400 });
+            const formData = new FormData();
+            formData.append('image', compressedFile);
+            const { data } = await api.post('/upload', formData);
+            setter(data);
+            if (addToast) addToast('Description image uploaded. Main product photo was not changed.', 'success');
+        } catch (error) {
+            console.error('Description image upload failed:', error);
+            alert('Image upload failed. If the image is very large, try a smaller one.');
+        } finally {
+            setUploading(false);
+        }
+    };
+
     const uploadMultipleHandler = async (e) => {
         const files = Array.from(e.target.files);
         if (files.length === 0) return;
@@ -259,6 +294,9 @@ const ProductEditPage = () => {
                 image: imageDesktop || imageMobile || image,
                 imageMobile,
                 imageDesktop,
+                descriptionImage,
+                descriptionSideImage,
+                descriptionBannerImage,
                 brand,
                 category,
                 description,
@@ -273,6 +311,20 @@ const ProductEditPage = () => {
                 weight: Number(weight) || 0.5,
                 variants: cleanVariants,
             });
+
+            try {
+                const { data: contentMap } = await api.get(`/content?t=${Date.now()}`);
+                await api.put(`/content/${PRODUCT_MEDIA_SECTION}`, {
+                    title: 'Product Description Images',
+                    payload: mergeProductMediaPayload(contentMap?.[PRODUCT_MEDIA_SECTION]?.payload, id, {
+                        descriptionImage,
+                        descriptionSideImage,
+                        descriptionBannerImage,
+                    }),
+                });
+            } catch (mediaError) {
+                console.error('Could not save description image fallback', mediaError);
+            }
 
             if (addToast) addToast('Product and variations updated successfully!', 'success');
             navigate('/admin/productlist');
@@ -735,6 +787,41 @@ const ProductEditPage = () => {
                                     <img src={imageDesktop} alt="PC product preview" className="mt-3 h-28 w-28 object-contain rounded-lg border bg-white" />
                                 )}
                             </div>
+                        </div>
+
+                        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/60 p-4 space-y-4">
+                            <div>
+                                <h3 className="text-sm font-bold text-gray-800">Product Description Images</h3>
+                                <p className="text-xs text-gray-500 mt-1">These photos appear only in the Product Description section. Changing them does not change the main product image.</p>
+                            </div>
+                            {[
+                                { key: 'description-main', label: 'Description main image', value: descriptionImage, setter: setDescriptionImage },
+                                { key: 'description-side', label: 'Description side image', value: descriptionSideImage, setter: setDescriptionSideImage },
+                                { key: 'description-banner', label: 'How to use banner image', value: descriptionBannerImage, setter: setDescriptionBannerImage },
+                            ].map((field) => (
+                                <div key={field.key}>
+                                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">{field.label}</label>
+                                    <input
+                                        type="text"
+                                        className="w-full border border-gray-200 p-3 rounded-xl focus:outline-none focus:border-primary text-sm font-medium mb-2"
+                                        value={field.value}
+                                        onChange={(e) => field.setter(e.target.value)}
+                                        placeholder="Image URL"
+                                    />
+                                    <input
+                                        type="file"
+                                        id={`${field.key}-file`}
+                                        className="hidden"
+                                        onChange={(e) => uploadDescriptionImageHandler(e, field.setter)}
+                                    />
+                                    <label htmlFor={`${field.key}-file`} className="cursor-pointer bg-white hover:bg-gray-100 py-2.5 px-4 rounded-xl border border-gray-200 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-colors">
+                                        <Upload size={15} /> Upload {field.label}
+                                    </label>
+                                    {field.value && (
+                                        <img src={getImageUrl(field.value)} alt={field.label} className="mt-3 h-28 w-28 object-contain rounded-lg border bg-white" />
+                                    )}
+                                </div>
+                            ))}
                         </div>
 
                         <div className="mt-4">

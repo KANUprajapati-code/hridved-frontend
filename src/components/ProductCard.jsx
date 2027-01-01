@@ -39,14 +39,14 @@ const ProductCard = ({ product, onQuickView }) => {
     return (
         <div
             data-vue-reveal
-            className="group bg-white flex flex-col h-full relative border border-[#E6E1D5] rounded-[1.25rem] shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ease-out overflow-hidden"
+            className="group bg-white flex flex-col h-full relative border border-[#E6E1D5] rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ease-out overflow-hidden"
         >
             {/* Image Container (Larger, edge-to-edge presentation) */}
-            <div className="p-0 bg-white">
-                <div className="relative aspect-[4/4.3] overflow-hidden bg-[#FDFBF7]/50 border-b border-gray-100 flex items-center justify-center">
+            <div className="p-2 pb-0 bg-white">
+                <div className="relative aspect-square overflow-hidden bg-[#FDFBF7] rounded-xl">
                     <Link 
                         to={`/product/${product._id}`} 
-                        className="w-full h-full block focus:outline-none focus:ring-2 focus:ring-primary" 
+                        className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-primary" 
                         ref={imageRef}
                         aria-label={`View details for ${product.name}`}
                         onMouseEnter={() => prefetchProductDetail(product._id, product)}
@@ -56,13 +56,13 @@ const ProductCard = ({ product, onQuickView }) => {
                         <ProductImage
                             src={getResponsiveProductImage(product, { mobile: isMobileViewport() }) || product.image}
                             alt={product.name}
-                            className="w-full h-full transition-transform duration-500 group-hover:scale-105"
-                            objectFit="contain"
+                            className="w-full h-full"
+                            objectFit="cover"
                         />
                     </Link>
 
-                    {/* Badges container */}
-                    <div className="absolute top-3 left-3 right-3 z-20 flex justify-between items-start pointer-events-none">
+                    {/* Badges stay off the product photo on mobile shop cards */}
+                    <div className="absolute top-3 left-3 right-3 z-20 hidden md:flex justify-between items-start pointer-events-none">
                         <div className="flex flex-col gap-1.5">
                             {product.isBestseller && (
                                 <span className="bg-[#D4AF37] text-gray-950 text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
@@ -125,7 +125,7 @@ const ProductCard = ({ product, onQuickView }) => {
                 >
                     <div className="text-left">
                         <p className="text-[11px] text-[#8C6812] font-semibold mb-1">{product.category || 'Classical Ayurveda'}{packSize ? ` • ${packSize}` : ''}</p>
-                        <h3 className="font-display text-lg sm:text-xl text-[#111827] leading-snug line-clamp-2">{product.name}</h3>
+                        <h3 className="font-display text-base sm:text-xl text-[#111827] leading-snug line-clamp-2 min-h-[2.6em]">{product.name}</h3>
                     </div>
                 </Link>
 
@@ -188,9 +188,6 @@ const ProductCard = ({ product, onQuickView }) => {
                         </span>
                     )}
                     </div>
-                    {hasGenuineReviews && (
-                        <span className="text-[11px] font-semibold text-amber-700">★ {product.rating?.toFixed(1)}</span>
-                    )}
                 </div>
 
                 {/* Action Buttons: Add to Cart & Buy Now */}
@@ -200,7 +197,7 @@ const ProductCard = ({ product, onQuickView }) => {
                             e.preventDefault();
                             const cartIcon = document.getElementById('cart-icon-container');
                             if (imageRef.current) {
-                                animateAddToCart(imageRef.current, cartIcon, product.image);
+                                animateAddToCart(imageRef.current, cartIcon, getResponsiveProductImage(product) || product.image);
                             }
                             setCardAdded(true);
                             setTimeout(() => setCardAdded(false), 1200);

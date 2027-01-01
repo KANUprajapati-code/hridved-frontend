@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useCheckout } from '../context/CheckoutContext';
 import CheckoutStepIndicator from '../components/CheckoutStepIndicator';
 import api, { getImageUrl } from '../utils/api';
+import { getCatalogProductImage } from '../utils/productImages';
 import AnimatedPage from '../components/AnimatedPage';
 import {
     Plus,
@@ -728,7 +729,7 @@ export default function CheckoutAddressPage() {
                                         {cartItems.map((item) => (
                                             <div key={item.product || item._id} className="flex items-center gap-3 pb-2.5 border-b border-stone-100 last:border-0 last:pb-0">
                                                 <img
-                                                    src={getImageUrl(item.image)}
+                                                    src={getImageUrl(getCatalogProductImage(item) || item.image)}
                                                     alt={item.name}
                                                     className="w-12 h-12 rounded-xl object-contain bg-[#FDFBF7] border border-stone-100 shrink-0 p-1"
                                                 />

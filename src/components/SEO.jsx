@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { getResponsiveProductImage } from '../utils/productImages';
 
 /**
  * Enhanced SEO Component with full Schema.org JSON-LD generation
@@ -131,7 +132,7 @@ const SEO = ({
             '@context': 'https://schema.org/',
             '@type': 'Product',
             'name': product.name,
-            'image': product.image ? [product.image] : [],
+            'image': (getResponsiveProductImage(product) || product.image) ? [getResponsiveProductImage(product) || product.image] : [],
             'description': product.description || 'Authentic Ayurvedic formulation by Hridved.',
             'sku': productSku,
             'category': product.category || 'Ayurvedic Formulations',

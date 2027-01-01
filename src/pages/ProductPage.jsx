@@ -22,6 +22,7 @@ import { getCachedProduct, fetchProductFast, asProductList, readCachedJson } fro
 import ProductScrollZoom from '../components/ProductScrollZoom';
 import { getResponsiveProductImage, isMobileViewport } from '../utils/productImages';
 import { useSiteContent } from '../context/SiteContentContext';
+import { parseFromBrand, getProductDescriptionMedia } from '../utils/storefrontSections';
 
 const getInitialCachedProductById = (targetId) => {
     const direct = getCachedProduct(targetId);
@@ -84,7 +85,7 @@ const ProductPage = () => {
     const [fbtSelectedIds, setFbtSelectedIds] = useState([]);
 
     const { addToCart, openCartDrawer, shippingConfig } = useCart();
-    const { text } = useSiteContent();
+    const { text, content } = useSiteContent();
     const { user, openAuthModal } = useAuth();
     const { isInWishlist, toggleWishlist } = useWishlist();
     const isWishlisted = isInWishlist(product?._id);
@@ -271,7 +272,8 @@ const ProductPage = () => {
     const galleryImages = useMemo(() => {
         if (!product) return [];
         const primary = getResponsiveProductImage(product, { mobile: isMobileViewport() }) || product.image;
-        const list = [primary, product.imageDesktop, product.imageMobile, product.image, ...(Array.isArray(product.images) ? product.images : [])]
+        const extraImages = Array.isArray(product.images) ? product.images : [];
+        const list = [primary, ...extraImages]
             .filter(Boolean)
             .map((src) => getImageUrl(src));
         return [...new Set(list)];
@@ -368,7 +370,7 @@ const ProductPage = () => {
         const cartIcon = document.getElementById(window.innerWidth >= 1024 ? 'cart-icon-container-desktop' : 'cart-icon-container');
         const imageNode = document.querySelector(window.innerWidth >= 1024 ? '[data-pdp="desktop"]' : '[data-pdp="mobile"]');
         if (imageNode) {
-            animateAddToCart(imageNode, cartIcon, product.image);
+            animateAddToCart(imageNode, cartIcon, getResponsiveProductImage(product) || product.image);
         }
 
         setIsAddedState(true);
@@ -438,6 +440,17 @@ const ProductPage = () => {
     const reviewCount = Number(product.numReviews) || 0;
     const monthlySold = Number(product.monthlySoldCount) || 0;
     const selectedImage = galleryImages[selectedImageIndex] || galleryImages[0] || getImageUrl(product.image);
+    const fromBrand = parseFromBrand(content?.fromTheBrand);
+    const descriptionMedia = getProductDescriptionMedia(product, content);
+    const descriptionImage = descriptionMedia.descriptionImage
+        ? getImageUrl(descriptionMedia.descriptionImage)
+        : selectedImage;
+    const descriptionSideImage = descriptionMedia.descriptionSideImage
+        ? getImageUrl(descriptionMedia.descriptionSideImage)
+        : '/images/redesign/product/image_3.png';
+    const descriptionBannerImage = descriptionMedia.descriptionBannerImage
+        ? getImageUrl(descriptionMedia.descriptionBannerImage)
+        : '/images/redesign/product/image_2.png';
     const batchLabel = product.sku || activeVariant.sku || `HRV-${(product._id || '').slice(-6).toUpperCase()}`;
     const deliveryDate = new Date();
     deliveryDate.setDate(deliveryDate.getDate() + 4);
@@ -482,7 +495,7 @@ const ProductPage = () => {
             <SEO
                 title={`${product.name} | Hridved Authentic Ayurveda`}
                 description={product.description}
-                ogImage={product.image}
+                ogImage={getResponsiveProductImage(product) || product.image}
                 ogType="product"
                 product={product}
                 breadcrumbs={productBreadcrumbs}
@@ -671,44 +684,28 @@ const ProductPage = () => {
                         </div>
                     </section>
 
+                    {fromBrand.isVisible && (
                     <section className="flex flex-col gap-3">
                         <div className="flex items-center justify-between">
-                            <h2 className="font-headline text-[26px] leading-8 font-semibold text-[#111827]">From the brand</h2>
-                            <span className="text-[12px] leading-[14px] font-semibold text-primary">Swipe →</span>
+                            <h2 className="font-headline text-[26px] leading-8 font-semibold text-[#111827]">{fromBrand.title}</h2>
+                            <span className="text-[12px] leading-[14px] font-semibold text-primary">{fromBrand.swipeHint}</span>
                         </div>
                         <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory">
-                            <article className="w-64 shrink-0 snap-start rounded-xl bg-white border border-[#C9CECA] overflow-hidden flex flex-col">
-                                <div className="w-full aspect-[16/10] bg-[#F5F2EB] overflow-hidden">
-                                    <img src="/images/redesign/product-mobile/image_2.png" alt="Hridved Ayurveda" className="w-full h-full object-cover" />
-                                </div>
-                                <div className="p-3.5 flex flex-col gap-1.5 flex-1">
-                                    <span className="w-fit px-2 py-0.5 rounded-[6px] bg-[#111827] text-[#FDFBF7] text-[12px] leading-[14px] font-semibold">HRIDVED</span>
-                                    <h3 className="text-[16px] leading-6 font-bold text-[#111827]">Healthier families with Ayurveda</h3>
-                                    <p className="text-[12px] leading-[18px] text-[#414844]">Classical Vedic formulations made accessible for daily family wellness.</p>
-                                </div>
-                            </article>
-                            <article className="w-64 shrink-0 snap-start rounded-xl bg-white border border-[#C9CECA] overflow-hidden flex flex-col">
-                                <div className="w-full aspect-[16/10] bg-[#F5F2EB] overflow-hidden">
-                                    <img src="/images/redesign/product-mobile/image_5.png" alt="Everyday Ayurveda" className="w-full h-full object-cover" />
-                                </div>
-                                <div className="p-3.5 flex flex-col gap-1.5 flex-1">
-                                    <span className="w-fit px-2 py-0.5 rounded-[6px] bg-[#F4E3B2] text-[#3B2A03] text-[12px] leading-[14px] font-semibold">AYUSH GMP</span>
-                                    <h3 className="text-[16px] leading-6 font-bold text-[#111827]">Everyday Ayurveda</h3>
-                                    <p className="text-[12px] leading-[18px] text-[#414844]">Pure, small-batch remedies crafted fresh in Prantij, Gujarat.</p>
-                                </div>
-                            </article>
-                            <article className="w-64 shrink-0 snap-start rounded-xl bg-white border border-[#C9CECA] overflow-hidden flex flex-col">
-                                <div className="w-full aspect-[16/10] bg-[#F5F2EB] overflow-hidden">
-                                    <img src="/images/redesign/product-mobile/image_6.png" alt="Vaidya Guided Care" className="w-full h-full object-cover object-top" />
-                                </div>
-                                <div className="p-3.5 flex flex-col gap-1.5 flex-1">
-                                    <span className="w-fit px-2 py-0.5 rounded-[6px] bg-[#F4E3B2] text-[#3B2A03] text-[12px] leading-[14px] font-semibold">VAIDYA GUIDED</span>
-                                    <h3 className="text-[16px] leading-6 font-bold text-[#111827]">Doctor-Backed Purity</h3>
-                                    <p className="text-[12px] leading-[18px] text-[#414844]">Every batch is lab-tested for heavy metals and microbial safety.</p>
-                                </div>
-                            </article>
+                            {fromBrand.mobileCards.map((card, idx) => (
+                                <article key={`${card.title}-${idx}`} className="w-64 shrink-0 snap-start rounded-xl bg-white border border-[#C9CECA] overflow-hidden flex flex-col">
+                                    <div className="w-full aspect-[16/10] bg-[#F5F2EB] overflow-hidden">
+                                        <img src={getImageUrl(card.image)} alt={card.title} className="w-full h-full object-cover" />
+                                    </div>
+                                    <div className="p-3.5 flex flex-col gap-1.5 flex-1">
+                                        <span className={`w-fit px-2 py-0.5 rounded-[6px] text-[12px] leading-[14px] font-semibold ${idx === 0 ? 'bg-[#111827] text-[#FDFBF7]' : 'bg-[#F4E3B2] text-[#3B2A03]'}`}>{card.badge}</span>
+                                        <h3 className="text-[16px] leading-6 font-bold text-[#111827]">{card.title}</h3>
+                                        <p className="text-[12px] leading-[18px] text-[#414844]">{card.description}</p>
+                                    </div>
+                                </article>
+                            ))}
                         </div>
                     </section>
+                    )}
 
                     <section className="flex flex-col gap-3">
                         <h2 className="font-headline text-[26px] leading-8 font-semibold text-[#111827]">{text('productDescriptionTitle')}</h2>
@@ -721,7 +718,7 @@ const ProductPage = () => {
                                     {descriptionHeadline}
                                 </h3>
                                 <img
-                                    src={selectedImage}
+                                    src={descriptionImage}
                                     alt={product.name}
                                     className="w-full aspect-square object-cover rounded-lg border border-[#C9CECA]"
                                 />
@@ -1131,7 +1128,7 @@ const ProductPage = () => {
                                         <div key={item._id} className="flex items-center gap-4">
                                             {index > 0 && <span className="font-headline text-[26px] text-[#414844]">+</span>}
                                             <div className="flex flex-col items-center gap-2 w-36 text-center">
-                                                <img src={getImageUrl(item.image)} alt={item.name} className="w-24 h-24 object-cover rounded-lg border border-[#C9CECA]" />
+                                                <img src={getImageUrl(getResponsiveProductImage(item) || item.image)} alt={item.name} className="w-24 h-24 object-contain object-center rounded-lg border border-[#C9CECA] bg-[#FDFBF7] p-1" />
                                                 <label className="flex items-start gap-1.5 cursor-pointer">
                                                     <input
                                                         type="checkbox"
@@ -1164,57 +1161,54 @@ const ProductPage = () => {
                         </section>
                     )}
 
+                    {fromBrand.isVisible && (
                     <section className="mt-12 pt-8 border-t border-[#C9CECA]">
-                        <h2 className="font-headline text-[26px] leading-8 font-semibold mb-4">From the brand</h2>
+                        <h2 className="font-headline text-[26px] leading-8 font-semibold mb-4">{fromBrand.title}</h2>
                         <div className="rounded-xl bg-[#EDE9DF] border border-[#C9CECA] p-5">
                             <div className="grid grid-cols-4 gap-4">
                                 <div className="rounded-lg bg-[#F5F2EB] border border-[#C9CECA] overflow-hidden flex flex-col justify-between min-h-[280px]">
                                     <div className="p-4 flex flex-col gap-2">
-                                        <span className="w-fit px-2.5 py-0.5 rounded-[6px] bg-[#111827] text-[#FDFBF7] text-[12px] leading-[14px] font-semibold tracking-widest">HRIDVED</span>
-                                        <h3 className="font-headline text-[26px] leading-8 font-semibold">Healthier families with Ayurveda</h3>
-                                        <p className="text-[12px] leading-[18px] text-[#414844]">Holistic Formulations For Every Need</p>
+                                        <span className="w-fit px-2.5 py-0.5 rounded-[6px] bg-[#111827] text-[#FDFBF7] text-[12px] leading-[14px] font-semibold tracking-widest">{fromBrand.desktopHero.badge}</span>
+                                        <h3 className="font-headline text-[26px] leading-8 font-semibold">{fromBrand.desktopHero.title}</h3>
+                                        <p className="text-[12px] leading-[18px] text-[#414844]">{fromBrand.desktopHero.subtitle}</p>
                                     </div>
                                     <div className="relative h-32">
-                                        <img src="/images/redesign/product/image_2.png" alt="Hridved Ayurveda natural formulations" className="w-full h-full object-cover" />
+                                        <img src={getImageUrl(fromBrand.desktopHero.image)} alt={fromBrand.desktopHero.title} className="w-full h-full object-cover" />
                                         <div className="absolute inset-x-0 bottom-0 bg-[#111827]/75 px-3 py-1.5">
-                                            <span className="text-[12px] leading-[14px] font-semibold text-white block truncate">Hridved — Embrace Ayurveda</span>
+                                            <span className="text-[12px] leading-[14px] font-semibold text-white block truncate">{fromBrand.desktopHero.caption}</span>
                                         </div>
                                     </div>
                                 </div>
                                 <div className="rounded-lg bg-white border border-[#C9CECA] p-3 flex flex-col gap-3 min-h-[280px]">
                                     <div className="relative h-28 rounded-md overflow-hidden">
-                                        <img src="/images/redesign/product/image_6.png" alt="Everyday Ayurveda" className="w-full h-full object-cover" />
+                                        <img src={getImageUrl(fromBrand.desktopGuide.image)} alt={fromBrand.desktopGuide.overlay} className="w-full h-full object-cover" />
                                         <div className="absolute inset-0 bg-[#111827]/55 flex items-center justify-center p-3 text-center">
-                                            <span className="font-headline text-[16px] leading-6 font-semibold text-white">Your simple guide to everyday Ayurveda</span>
+                                            <span className="font-headline text-[16px] leading-6 font-semibold text-white">{fromBrand.desktopGuide.overlay}</span>
                                         </div>
                                     </div>
-                                    <p className="text-[12px] leading-[18px] text-[#414844]">Hridved understands the worries in your mind. We strip away complexity and bring pure, unadulterated Ayurveda crafted fresh in Prantij, Gujarat.</p>
+                                    <p className="text-[12px] leading-[18px] text-[#414844]">{fromBrand.desktopGuide.description}</p>
                                 </div>
                                 <div className="rounded-lg bg-white border border-[#C9CECA] p-3 flex flex-col justify-between gap-2 min-h-[280px]">
-                                    <span className="text-[12px] leading-[14px] font-semibold text-primary text-center">Pure Ayurvedic Range</span>
+                                    <span className="text-[12px] leading-[14px] font-semibold text-primary text-center">{fromBrand.desktopRangeTitle}</span>
                                     <div className="grid grid-cols-2 gap-2 flex-1">
-                                        {[
-                                            { src: '/images/redesign/product/image_1.png', label: 'Immunity' },
-                                            { src: '/images/redesign/product/image_3.png', label: 'Avleh' },
-                                            { src: '/images/redesign/product/image_5.png', label: 'Hair Care' },
-                                            { src: '/images/redesign/product/image_7.png', label: 'Vitality' },
-                                        ].map((item) => (
+                                        {fromBrand.desktopRange.map((item) => (
                                             <div key={item.label} className="rounded-md bg-[#F5F2EB] p-1.5 flex flex-col items-center justify-center gap-1">
-                                                <img src={item.src} alt={item.label} className="w-16 h-16 object-cover rounded-sm" />
+                                                <img src={getImageUrl(item.image)} alt={item.label} className="w-16 h-16 object-cover rounded-sm" />
                                                 <span className="text-[12px] leading-[18px] truncate w-full text-center">{item.label}</span>
                                             </div>
                                         ))}
                                     </div>
                                 </div>
                                 <div className="rounded-lg bg-white border border-[#C9CECA] p-4 flex flex-col items-center justify-center text-center gap-3 min-h-[280px]">
-                                    <span className="text-[12px] leading-[18px] text-[#414844]">Formulated by the Experts</span>
-                                    <img src="/images/redesign/product/image_8.png" alt="Hridved Vaidya" className="w-20 h-20 rounded-full object-cover border-2 border-secondary" />
-                                    <span className="text-[12px] leading-4 font-semibold text-primary tracking-wide">HRIDVED VAIDYA PANEL</span>
-                                    <p className="text-[12px] leading-[18px] text-[#414844]">Run by experienced Ayurvedic Vaidyas who test and approve every batch.</p>
+                                    <span className="text-[12px] leading-[18px] text-[#414844]">{fromBrand.desktopDoctor.eyebrow}</span>
+                                    <img src={getImageUrl(fromBrand.desktopDoctor.image)} alt={fromBrand.desktopDoctor.title} className="w-20 h-20 rounded-full object-cover border-2 border-secondary" />
+                                    <span className="text-[12px] leading-4 font-semibold text-primary tracking-wide">{fromBrand.desktopDoctor.title}</span>
+                                    <p className="text-[12px] leading-[18px] text-[#414844]">{fromBrand.desktopDoctor.description}</p>
                                 </div>
                             </div>
                         </div>
                     </section>
+                    )}
 
                     <section className="mt-12 pt-8 border-t border-[#C9CECA]">
                         <h2 className="font-headline text-[26px] leading-8 font-semibold mb-4">{text('productDescriptionTitle')}</h2>
@@ -1237,13 +1231,13 @@ const ProductPage = () => {
                                 </div>
                                 <div className="col-span-6 relative flex items-center justify-center">
                                     <div className="relative w-full max-w-md">
-                                        <img src={selectedImage} alt={product.name} className="w-full aspect-square object-cover rounded-xl border border-[#C9CECA] shadow-md" />
+                                        <img src={descriptionImage} alt={product.name} className="w-full aspect-square object-cover rounded-xl border border-[#C9CECA] shadow-md" />
                                         <div className="absolute -top-3 -right-3 w-20 h-20 rounded-full bg-secondary text-primary border-2 border-white shadow-md flex flex-col items-center justify-center text-center p-1">
                                             <BadgeCheck size={16} />
                                             <span className="text-[12px] leading-[14px] font-semibold">AYUSH GMP</span>
                                         </div>
                                         <div className="absolute -bottom-4 -left-4 w-28 h-28 rounded-xl overflow-hidden border-2 border-white shadow-md">
-                                            <img src="/images/redesign/product/image_3.png" alt="Companion formulation" className="w-full h-full object-cover" />
+                                            <img src={descriptionSideImage} alt="Companion formulation" className="w-full h-full object-cover" />
                                         </div>
                                     </div>
                                 </div>
@@ -1256,7 +1250,7 @@ const ProductPage = () => {
                                     <p className="text-[14px] leading-[22px] text-white/85 border-t border-white/20 pt-3 mt-1 max-w-md">Give on an empty stomach every morning • Pure Gir cow ghee & wild honey base</p>
                                 </div>
                                 <div className="col-span-5 relative min-h-[260px]">
-                                    <img src="/images/redesign/product/image_2.png" alt="Daily usage" className="w-full h-full object-cover absolute inset-0" />
+                                    <img src={descriptionBannerImage} alt="Daily usage" className="w-full h-full object-cover absolute inset-0" />
                                     <div className="absolute inset-0 bg-gradient-to-r from-[#0A4D0D] via-[#0A4D0D]/35 to-transparent" />
                                 </div>
                             </div>

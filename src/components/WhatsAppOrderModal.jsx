@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackLeadEvent } from '../utils/tracking';
 import { trackWebsiteEvent, getUtmParams } from '../utils/websiteAnalytics';
+import { getResponsiveProductImage } from '../utils/productImages';
 
 const WhatsAppOrderModal = ({ product, isOpen, onClose }) => {
     const { addToast } = useContext(ToastContext) || {};
@@ -133,7 +134,7 @@ const WhatsAppOrderModal = ({ product, isOpen, onClose }) => {
                 orderItems: [{
                     product: product._id,
                     name: product.name,
-                    image: product.image,
+                    image: getResponsiveProductImage(product) || product.image,
                     price: product.price,
                     qty: 1, // Assuming 1 for quick order. UI doesn't have qty picker here.
                     weight: product.weight || 0.5
@@ -257,7 +258,7 @@ const WhatsAppOrderModal = ({ product, isOpen, onClose }) => {
                     
                     {/* Product Summary */}
                     <div className="flex gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                        <img src={product.image} alt={product.name} className="w-16 h-16 object-cover rounded-lg border border-gray-200" />
+                        <img src={getResponsiveProductImage(product) || product.image} alt={product.name} className="w-16 h-16 object-cover rounded-lg border border-gray-200" />
                         <div className="flex-1">
                             <h3 className="font-bold text-gray-800 text-sm line-clamp-2">{product.name}</h3>
                             <div className="mt-1 flex items-baseline gap-2">

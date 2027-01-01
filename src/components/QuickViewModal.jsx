@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import ProductImage from './ProductImage';
+import { getResponsiveProductImage } from '../utils/productImages';
 import { trackLeadEvent } from '../utils/tracking';
 
 const QuickViewModal = ({ product, isOpen, onClose }) => {
@@ -61,7 +62,7 @@ const QuickViewModal = ({ product, isOpen, onClose }) => {
                         <div className="flex items-center justify-center bg-gray-50 rounded-lg p-4">
                             <div className="max-w-xs max-h-80 w-full">
                                 <ProductImage
-                                    src={product.image}
+                                    src={getResponsiveProductImage(product) || product.image}
                                     alt={product.name}
                                     className="rounded"
                                     width={300}

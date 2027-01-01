@@ -5,6 +5,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import SEO from '../components/SEO';
+import { getCatalogProductImage, getResponsiveProductImage } from '../utils/productImages';
 
 const WishlistPage = () => {
     const { wishlist, removeFromWishlist, clearWishlist } = useWishlist();
@@ -142,12 +143,12 @@ const WishlistPage = () => {
                                         {/* Product Image */}
                                         <Link
                                             to={`/product/${productId}`}
-                                            className="block aspect-square overflow-hidden bg-gray-50 relative"
+                                            className="block aspect-square overflow-hidden bg-[#FDFBF7] relative rounded-xl"
                                         >
                                             <img
-                                                src={item.image || '/placeholder.png'}
+                                                src={getCatalogProductImage(item) || getResponsiveProductImage(item) || item.image || '/placeholder.png'}
                                                 alt={item.name}
-                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                className="w-full h-full object-cover object-center"
                                                 loading="lazy"
                                                 onError={(e) => {
                                                     e.target.onerror = null;

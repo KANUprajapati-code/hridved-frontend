@@ -52,7 +52,7 @@ const LazyImage = ({
             ref={observerTarget}
             src={imageSrc}
             alt={alt}
-            className={`transition-opacity duration-300 ${imageSrc === placeholder ? 'opacity-50' : 'opacity-100'} ${className}`}
+            className={`block transition-opacity duration-300 ${imageSrc === placeholder ? 'opacity-50' : 'opacity-100'} ${className}`}
             width={width}
             height={height}
             loading="lazy"

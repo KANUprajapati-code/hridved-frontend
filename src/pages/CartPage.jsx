@@ -18,6 +18,7 @@ import api from '../utils/api';
 import { trackLeadEvent } from '../utils/tracking';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
 import { prefetchCheckoutAssets } from '../utils/checkoutPrefetch';
+import { getCatalogProductImage } from '../utils/productImages';
 
 const CartPage = () => {
     const { 
@@ -438,7 +439,7 @@ const CartPage = () => {
                                                 className="w-20 h-20 sm:w-24 sm:h-24 bg-[#FDFBF7] rounded-xl border border-gray-100 p-1.5 shrink-0 flex items-center justify-center overflow-hidden hover:opacity-90"
                                             >
                                                 <img 
-                                                    src={item.image} 
+                                                    src={getCatalogProductImage(item) || item.image}
                                                     alt={item.name} 
                                                     className="w-full h-full object-contain" 
                                                 />

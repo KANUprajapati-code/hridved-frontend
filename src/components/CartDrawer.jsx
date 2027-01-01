@@ -7,6 +7,7 @@ import Badge from './Badge';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
 import { prefetchCheckoutAssets } from '../utils/checkoutPrefetch';
 import { useSiteContent } from '../context/SiteContentContext';
+import { getCatalogProductImage } from '../utils/productImages';
 
 const CartDrawer = () => {
   const { cart, isCartDrawerOpen, closeCartDrawer, updateCartItemQuantity, removeFromCart, calculateShipping, shippingConfig } = useCart();
@@ -177,7 +178,7 @@ const CartDrawer = () => {
                     className="w-16 h-16 bg-[#FDFBF7] rounded-xl border border-gray-100 p-1 shrink-0 flex items-center justify-center overflow-hidden hover:opacity-90"
                   >
                     <img
-                      src={item.image}
+                      src={getCatalogProductImage(item) || item.image}
                       alt={item.name}
                       className="w-full h-full object-contain"
                     />

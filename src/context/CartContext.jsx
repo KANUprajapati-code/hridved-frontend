@@ -2,6 +2,7 @@ import { createContext, useState, useEffect, useContext, useCallback, useRef } f
 import api from '../utils/api';
 import { useAuth } from './AuthContext';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
+import { getResponsiveProductImage } from '../utils/productImages';
 
 const CartContext = createContext();
 
@@ -292,7 +293,7 @@ export const CartProvider = ({ children }) => {
                 _id: product._id,
                 name: product.name,
                 qty: numQty,
-                image: product.image,
+                image: getResponsiveProductImage(product) || product.image,
                 price: itemPrice,
                 mrp: itemMrp,
                 sku: product.sku || '',

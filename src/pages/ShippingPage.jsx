@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { MapPin, Truck, CreditCard, ArrowLeft, ShieldCheck, Lock } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { getCatalogProductImage } from '../utils/productImages';
 
 const ShippingPage = () => {
     const [address, setAddress] = useState('');
@@ -213,7 +214,7 @@ const ShippingPage = () => {
                                 {cartItems.map((item) => (
                                     <div key={item.product} className="flex gap-4 items-start">
                                         <div className="w-16 h-16 bg-gray-50 rounded-lg overflow-hidden flex-shrink-0 border border-gray-100">
-                                            <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                                            <img src={getCatalogProductImage(item) || item.image} alt={item.name} className="w-full h-full object-cover" />
                                         </div>
                                         <div className="flex-grow">
                                             <h4 className="font-bold text-gray-800 text-sm line-clamp-2">{item.name}</h4>

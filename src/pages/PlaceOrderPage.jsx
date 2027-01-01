@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
+import { getCatalogProductImage } from '../utils/productImages';
 
 const PlaceOrderPage = () => {
     const { cart, clearCart, calculateShipping, calculateCodFee } = useCart();
@@ -112,7 +113,7 @@ const PlaceOrderPage = () => {
                             <div className="space-y-4">
                                 {cartItems.map((item, index) => (
                                     <div key={index} className="flex items-center gap-4 border-b last:border-0 pb-4 last:pb-0">
-                                        <img src={item.image} alt={item.name} className="w-12 h-12 rounded object-cover" />
+                                        <img src={getCatalogProductImage(item) || item.image} alt={item.name} className="w-12 h-12 rounded object-cover" />
                                         <Link to={`/product/${item.product}`} className="flex-1 hover:text-primary">
                                             {item.name}
                                         </Link>
