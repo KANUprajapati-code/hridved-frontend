@@ -936,7 +936,7 @@ const HomePage = () => {
                 <div className="min-h-screen bg-light-surface text-light-on-surface font-body overflow-x-clip">
                     {/* 1. HERO SECTION with Interactive Three.js 3D Particle, Drops & Sacred Geometry Canvas */}
                     <section
-                        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 lg:py-8"
+                        className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 pb-4 lg:py-8"
                         aria-label="Featured Banners"
                         onMouseEnter={() => setIsHeroPaused(true)}
                         onMouseLeave={() => setIsHeroPaused(false)}
@@ -949,24 +949,31 @@ const HomePage = () => {
                             />
 
                             {heroSlide === 0 && (
-                                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center min-h-[430px] lg:min-h-[500px] animate-fade-in">
-                                    <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 pb-14 lg:pb-14 flex flex-col items-start gap-4 sm:gap-5">
-                                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">
+                                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center min-h-0 lg:min-h-[500px] animate-fade-in">
+                                    <div className="lg:hidden relative w-full bg-[#FDFBF7]">
+                                        <img
+                                            src={heroSlideCopy[0].mobileImage}
+                                            alt={heroSlideCopy[0].title}
+                                            className="block w-full h-auto object-contain object-center"
+                                        />
+                                    </div>
+                                    <div className="lg:col-span-7 p-4 sm:p-8 lg:p-12 pb-12 lg:pb-14 flex flex-col items-start gap-3 sm:gap-5">
+                                        <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container max-w-full">
                                             <BadgeCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                                            <span className="font-label text-[11px] sm:text-label-sm tracking-wide">
+                                            <span className="font-label text-[10px] sm:text-label-sm tracking-wide truncate">
                                                 PRANTIJ CLINIC · EST. 2020 · AYUSH GMP
                                             </span>
                                         </div>
 
-                                        <h1 className="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface text-balance">
+                                        <h1 className="font-headline text-[24px] leading-8 sm:text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
                                             {heroSlideCopy[0].title}
                                         </h1>
 
-                                        <p className="font-body text-body-md sm:text-body-lg text-light-on-surface-variant text-pretty max-w-xl">
+                                        <p className="font-body text-sm sm:text-body-lg text-light-on-surface-variant text-pretty max-w-xl line-clamp-2 sm:line-clamp-none">
                                             {heroSlideCopy[0].subtitle}
                                         </p>
 
-                                        <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-light-on-surface">
+                                        <div className="hidden sm:flex flex-wrap items-center gap-3 sm:gap-4 text-light-on-surface">
                                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant">
                                                 <Star className="w-3.5 h-3.5 fill-light-secondary text-light-secondary" aria-hidden="true" />
                                                 <span className="font-label text-label-sm tabular-nums">
@@ -978,10 +985,10 @@ const HomePage = () => {
                                             </span>
                                         </div>
 
-                                        <div className="flex flex-wrap items-center gap-3 pt-1 w-full sm:w-auto">
+                                        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1 w-full sm:w-auto">
                                             <Link
                                                 to={heroSlideCopy[0].ctaLink}
-                                                className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150 shadow-sm"
+                                                className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150 shadow-sm"
                                             >
                                                 <span>{heroSlideCopy[0].ctaText}</span>
                                             </Link>
@@ -991,18 +998,18 @@ const HomePage = () => {
                                                     e.preventDefault();
                                                     scrollToTarget('#consultation');
                                                 }}
-                                                className="inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-surface-container transition-colors duration-150"
+                                                className="inline-flex items-center justify-center px-6 py-3 sm:py-3.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-surface-container transition-colors duration-150"
                                             >
                                                 <span>{text('homeTalkCta')}</span>
                                             </a>
                                         </div>
 
-                                        <p className="font-body text-body-sm text-light-on-surface-variant">
+                                        <p className="hidden sm:block font-body text-body-sm text-light-on-surface-variant">
                                             Prepared fresh weekly at Prantij Clinic · Zero synthetic fillers
                                         </p>
                                     </div>
 
-                                    <div className="lg:col-span-5 relative flex items-center justify-center px-6 pb-14 lg:p-8 lg:pl-0">
+                                    <div className="hidden lg:flex lg:col-span-5 relative items-center justify-center px-6 pb-14 lg:p-8 lg:pl-0">
                                         <div className="relative w-full max-w-[360px] sm:max-w-[380px] aspect-square rounded-xl overflow-hidden bg-[#FDFBF7] border border-light-outline-variant shadow-sm p-3">
                                             <picture>
                                                 <source media="(max-width: 1023px)" srcSet={heroSlideCopy[0].mobileImage} />
@@ -1036,36 +1043,43 @@ const HomePage = () => {
                             )}
 
                             {heroSlide === 1 && (
-                                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center min-h-[430px] lg:min-h-[500px] animate-fade-in">
-                                    <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 pb-14 lg:pb-14 flex flex-col items-start gap-4 sm:gap-5">
-                                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">
+                                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center min-h-0 lg:min-h-[500px] animate-fade-in">
+                                    <div className="lg:hidden relative w-full bg-[#FDFBF7]">
+                                        <img
+                                            src={heroSlideCopy[1].mobileImage}
+                                            alt={heroSlideCopy[1].title}
+                                            className="block w-full h-auto object-contain object-center"
+                                        />
+                                    </div>
+                                    <div className="lg:col-span-7 p-4 sm:p-8 lg:p-12 pb-12 lg:pb-14 flex flex-col items-start gap-3 sm:gap-5">
+                                        <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container max-w-full">
                                             <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-                                            <span className="font-label text-[11px] sm:text-label-sm">
+                                            <span className="font-label text-[10px] sm:text-label-sm truncate">
                                                 HAIR CARE · ROSEMARY + SAFFRON
                                             </span>
                                         </div>
 
-                                        <h2 className="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface text-balance">
+                                        <h2 className="font-headline text-[24px] leading-8 sm:text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
                                             {heroSlideCopy[1].title}
                                         </h2>
 
-                                        <p className="font-body text-body-md sm:text-body-lg text-light-on-surface-variant text-pretty max-w-xl">
+                                        <p className="font-body text-sm sm:text-body-lg text-light-on-surface-variant text-pretty max-w-xl line-clamp-2 sm:line-clamp-none">
                                             {heroSlideCopy[1].subtitle}
                                         </p>
 
-                                        <div className="flex flex-wrap items-center gap-3 pt-1">
+                                        <div className="flex flex-wrap items-center gap-3 pt-1 w-full sm:w-auto">
                                             <Link
                                                 to={heroSlideCopy[1].ctaLink}
                                                 onMouseEnter={() => prefetchProductDetail(rosemaryOil._id, rosemaryOil)}
                                                 onClick={() => seedProductPreview(rosemaryOil)}
-                                                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150 shadow-sm"
+                                                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-7 py-3 sm:py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150 shadow-sm"
                                             >
                                                 <span>{heroSlideCopy[1].ctaText}</span>
                                             </Link>
                                         </div>
                                     </div>
 
-                                    <div className="lg:col-span-5 relative flex items-center justify-center px-6 pb-14 lg:p-8 lg:pl-0">
+                                    <div className="hidden lg:flex lg:col-span-5 relative items-center justify-center px-6 pb-14 lg:p-8 lg:pl-0">
                                         <div className="relative w-full max-w-[360px] sm:max-w-[400px] aspect-square rounded-xl overflow-hidden bg-[#FDFBF7] border border-light-outline-variant shadow-sm p-3">
                                             <picture>
                                                 <source media="(max-width: 1023px)" srcSet={heroSlideCopy[1].mobileImage} />
@@ -1081,34 +1095,41 @@ const HomePage = () => {
                             )}
 
                             {heroSlide === 2 && (
-                                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center min-h-[430px] lg:min-h-[500px] animate-fade-in">
-                                    <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 pb-14 lg:pb-14 flex flex-col items-start gap-4 sm:gap-5">
-                                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">
+                                <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center min-h-0 lg:min-h-[500px] animate-fade-in">
+                                    <div className="lg:hidden relative w-full bg-[#FDFBF7]">
+                                        <img
+                                            src={heroSlideCopy[2].mobileImage}
+                                            alt={heroSlideCopy[2].title}
+                                            className="block w-full h-auto object-contain object-center"
+                                        />
+                                    </div>
+                                    <div className="lg:col-span-7 p-4 sm:p-8 lg:p-12 pb-12 lg:pb-14 flex flex-col items-start gap-3 sm:gap-5">
+                                        <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container max-w-full">
                                             <Baby className="w-4 h-4 shrink-0" aria-hidden="true" />
-                                            <span className="font-label text-[11px] sm:text-label-sm">
+                                            <span className="font-label text-[10px] sm:text-label-sm truncate">
                                                 CHILD CARE · SUVARNA BHASMA
                                             </span>
                                         </div>
 
-                                        <h2 className="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface text-balance">
+                                        <h2 className="font-headline text-[24px] leading-8 sm:text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
                                             {heroSlideCopy[2].title}
                                         </h2>
 
-                                        <p className="font-body text-body-md sm:text-body-lg text-light-on-surface-variant text-pretty max-w-xl">
+                                        <p className="font-body text-sm sm:text-body-lg text-light-on-surface-variant text-pretty max-w-xl line-clamp-2 sm:line-clamp-none">
                                             {heroSlideCopy[2].subtitle}
                                         </p>
 
-                                        <div className="flex flex-wrap items-center gap-3 pt-1">
+                                        <div className="flex flex-wrap items-center gap-3 pt-1 w-full sm:w-auto">
                                             <Link
                                                 to={heroSlideCopy[2].ctaLink}
-                                                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150 shadow-sm"
+                                                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-7 py-3 sm:py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150 shadow-sm"
                                             >
                                                 <span>{heroSlideCopy[2].ctaText}</span>
                                             </Link>
                                         </div>
                                     </div>
 
-                                    <div className="lg:col-span-5 relative flex items-center justify-center px-6 pb-14 lg:p-8 lg:pl-0">
+                                    <div className="hidden lg:flex lg:col-span-5 relative items-center justify-center px-6 pb-14 lg:p-8 lg:pl-0">
                                         <div className="relative w-full max-w-[360px] sm:max-w-[400px] aspect-square rounded-xl overflow-hidden bg-[#FDFBF7] border border-light-outline-variant shadow-sm p-3">
                                             <picture>
                                                 <source media="(max-width: 1023px)" srcSet={heroSlideCopy[2].mobileImage} />
@@ -1124,7 +1145,7 @@ const HomePage = () => {
                             )}
 
                             {/* 1 to 3 Banner Selector Indicators */}
-                            <div className="absolute bottom-4 left-6 sm:left-8 lg:left-12 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+                            <div className="absolute bottom-3 left-4 sm:bottom-4 sm:left-8 lg:left-12 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
                                 {[0, 1, 2].map((idx) => (
                                     <button
                                         key={idx}
@@ -1161,7 +1182,7 @@ const HomePage = () => {
                             <AyurvedicWave
                                 height={42}
                                 waves={HERO_INNER_WAVES}
-                                className="absolute bottom-0 left-0 right-0 z-[5] opacity-90"
+                                className="absolute bottom-0 left-0 right-0 z-[5] opacity-90 hidden lg:block"
                             />
                         </div>
                     </section>
@@ -1198,14 +1219,14 @@ const HomePage = () => {
 
                     {/* 3. TRUST BAR (Buyer Assurances) */}
                     <section className="border-b border-light-outline-variant bg-light-surface-container-low">
-                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
                             <div className="flex items-center gap-3">
                                 <ShieldCheck className="w-6 h-6 sm:w-7 sm:h-7 text-light-primary shrink-0" aria-hidden="true" />
                                 <div className="flex flex-col min-w-0">
-                                    <span className="font-title text-sm sm:text-title-md text-light-on-surface tabular-nums">
+                                    <span className="font-title text-[12px] sm:text-title-md text-light-on-surface tabular-nums">
                                         4.8 ★ Verified Rating
                                     </span>
-                                    <span className="font-body text-body-sm text-light-on-surface-variant">
+                                    <span className="font-body text-[11px] sm:text-body-sm text-light-on-surface-variant">
                                         Verified buyer reviews
                                     </span>
                                 </div>
@@ -1214,10 +1235,10 @@ const HomePage = () => {
                             <div className="flex items-center gap-3">
                                 <Banknote className="w-6 h-6 sm:w-7 sm:h-7 text-light-primary shrink-0" aria-hidden="true" />
                                 <div className="flex flex-col min-w-0">
-                                    <span className="font-title text-sm sm:text-title-md text-light-on-surface">
+                                    <span className="font-title text-[12px] sm:text-title-md text-light-on-surface">
                                         Cash on Delivery
                                     </span>
-                                    <span className="font-body text-body-sm text-light-on-surface-variant">
+                                    <span className="font-body text-[11px] sm:text-body-sm text-light-on-surface-variant">
                                         Pay safely at your doorstep
                                     </span>
                                 </div>
@@ -1226,10 +1247,10 @@ const HomePage = () => {
                             <div className="flex items-center gap-3">
                                 <RotateCcw className="w-6 h-6 sm:w-7 sm:h-7 text-light-primary shrink-0" aria-hidden="true" />
                                 <div className="flex flex-col min-w-0">
-                                    <span className="font-title text-sm sm:text-title-md text-light-on-surface">
+                                    <span className="font-title text-[12px] sm:text-title-md text-light-on-surface">
                                         7-Day Easy Returns
                                     </span>
-                                    <span className="font-body text-body-sm text-light-on-surface-variant">
+                                    <span className="font-body text-[11px] sm:text-body-sm text-light-on-surface-variant">
                                         100% money-back promise
                                     </span>
                                 </div>
@@ -1238,10 +1259,10 @@ const HomePage = () => {
                             <div className="flex items-center gap-3">
                                 <FlaskConical className="w-6 h-6 sm:w-7 sm:h-7 text-light-primary shrink-0" aria-hidden="true" />
                                 <div className="flex flex-col min-w-0">
-                                    <span className="font-title text-sm sm:text-title-md text-light-on-surface">
+                                    <span className="font-title text-[12px] sm:text-title-md text-light-on-surface">
                                         Ayush GMP &amp; Lab Tested
                                     </span>
-                                    <span className="font-body text-body-sm text-light-on-surface-variant">
+                                    <span className="font-body text-[11px] sm:text-body-sm text-light-on-surface-variant">
                                         Zero heavy metals · {shippingLabel}
                                     </span>
                                 </div>
@@ -1305,7 +1326,7 @@ const HomePage = () => {
                                 </Link>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 items-stretch">
                                 {displayBestsellers.map((product, idx) => {
                                     const price = Number(product.price) || 0;
                                     const mrp = Number(product.mrp) || price;
@@ -1324,7 +1345,7 @@ const HomePage = () => {
                                             key={product._id}
                                             className="group h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
                                         >
-                                            <div className="p-2 pb-0">
+                                            <div className="p-1.5 sm:p-2 pb-0">
                                                 <Link
                                                     to={`/product/${product._id}`}
                                                     onMouseEnter={() => prefetchProductDetail(product._id, product)}
@@ -1349,28 +1370,28 @@ const HomePage = () => {
                                                     )}
                                                 </Link>
 
-                                                <div className="px-4 pt-3.5 pb-1 flex flex-col gap-1.5">
+                                                <div className="px-2.5 sm:px-4 pt-2.5 sm:pt-3.5 pb-1 flex flex-col gap-1.5 min-w-0">
                                                     <Link
                                                         to={`/product/${product._id}`}
                                                         onMouseEnter={() => prefetchProductDetail(product._id, product)}
                                                         onClick={() => seedProductPreview(product)}
                                                         className="hover:text-light-primary transition-colors"
                                                     >
-                                                        <h3 className="font-title text-title-md text-light-on-surface truncate">
+                                                        <h3 className="font-title text-[13px] sm:text-title-md text-light-on-surface line-clamp-2 sm:truncate">
                                                             {product.shortName || product.name}
                                                         </h3>
                                                     </Link>
 
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-sm bg-light-primary/10 border border-light-primary/20 text-light-primary font-label text-label-sm tabular-nums">
+                                                        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-sm bg-light-primary/10 border border-light-primary/20 text-light-primary font-label text-[11px] sm:text-label-sm tabular-nums">
                                                             {rating} <Star className="w-3 h-3 fill-light-primary text-light-primary" aria-hidden="true" />
                                                         </span>
-                                                        <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                                                        <span className="hidden sm:inline font-body text-body-sm text-light-on-surface-variant tabular-nums">
                                                             ({monthlySold}+ bought this month)
                                                         </span>
                                                     </div>
 
-                                                    <div className="flex flex-wrap gap-1.5 pt-1">
+                                                    <div className="hidden sm:flex flex-wrap gap-1.5 pt-1">
                                                         {highlightTags.map((tag) => (
                                                             <span
                                                                 key={tag}
@@ -1383,13 +1404,13 @@ const HomePage = () => {
                                                 </div>
                                             </div>
 
-                                            <footer className="px-4 pb-4 pt-3 flex items-center justify-between gap-2">
+                                            <footer className="px-2.5 sm:px-4 pb-3 sm:pb-4 pt-2 sm:pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                                 <div className="flex items-baseline gap-1.5">
-                                                    <span className="font-title text-title-md text-light-on-surface tabular-nums">
+                                                    <span className="font-title text-sm sm:text-title-md text-light-on-surface tabular-nums">
                                                         ₹{price.toLocaleString('en-IN')}
                                                     </span>
                                                     {mrp > price && (
-                                                        <span className="font-body text-body-sm text-light-on-surface-variant line-through tabular-nums">
+                                                        <span className="font-body text-[11px] sm:text-body-sm text-light-on-surface-variant line-through tabular-nums">
                                                             ₹{mrp.toLocaleString('en-IN')}
                                                         </span>
                                                     )}
@@ -1399,7 +1420,7 @@ const HomePage = () => {
                                                     type="button"
                                                     disabled={product.countInStock === 0}
                                                     onClick={(e) => handleAddProduct(e, product, imgId)}
-                                                    className={`px-4 py-2 rounded-full font-label text-label-md transition-colors duration-150 cursor-pointer disabled:opacity-50 ${
+                                                    className={`w-full sm:w-auto px-4 py-2 rounded-full font-label text-[12px] sm:text-label-md transition-colors duration-150 cursor-pointer disabled:opacity-50 ${
                                                         isAdded
                                                             ? 'bg-emerald-700 text-white'
                                                             : 'bg-light-primary text-light-on-primary hover:bg-light-primary-container'
@@ -1437,7 +1458,7 @@ const HomePage = () => {
                                     {localStores.subtitle}
                                 </p>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
                                 {localStores.items.map((store, idx) => (
                                     <article
                                         key={`${store.name}-${idx}`}
@@ -1606,7 +1627,7 @@ const HomePage = () => {
                                     </div>
                                 </div>
 
-                                <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                                <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                                     {bundleCatalog.map((item) => {
                                         const isSelected = bundleSelectedIds.includes(item.id);
                                         return (
@@ -1666,7 +1687,7 @@ const HomePage = () => {
                     <section id="consultation" className="bg-light-surface-container-low pt-8 pb-12 scroll-mt-24">
                         <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
                             {/* 4-Promise Client Trust Solver (Human Editorial Craft) */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                                 {consultation.promises.map((promise) => (
                                     <div
                                         key={promise.num}
@@ -2010,7 +2031,7 @@ const HomePage = () => {
                                         </form>
                                     )}
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                         {clientAttachmentReviews.map((rev, idx) => (
                                             <article
                                                 key={`${rev.name}-${idx}`}
@@ -2260,7 +2281,7 @@ const HomePage = () => {
                                 </a>
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
                                 {parentingGuides.map((guide) => (
                                     <article
                                         key={guide.title}

@@ -9,6 +9,7 @@ const WhatsAppSupportButton = () => {
         location.pathname.startsWith('/admin') ||
         location.pathname.startsWith('/cart') ||
         location.pathname.startsWith('/checkout');
+    const isProductPage = location.pathname.startsWith('/product/');
     if (isHidden) return null;
 
     const handleClick = () => {
@@ -26,7 +27,7 @@ const WhatsAppSupportButton = () => {
             onClick={handleClick}
             aria-label="WhatsApp Customer Support"
             title="Chat with us on WhatsApp"
-            className="fixed bottom-[84px] lg:bottom-8 right-3.5 sm:right-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#1fb858] text-white shadow-xl border-2 border-white/90 flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95"
+            className={`fixed ${isProductPage ? 'bottom-[92px]' : 'bottom-[84px]'} lg:bottom-8 right-3.5 sm:right-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#1fb858] text-white shadow-xl border-2 border-white/90 flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95`}
         >
             <svg
                 xmlns="http://www.w3.org/2000/svg"

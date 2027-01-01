@@ -341,17 +341,17 @@ const ShopPage = () => {
             />
             <div className="bg-background min-h-screen font-sans">
                 {/* Minimal Header with Breadcrumbs, Search, and Category Quick Chips */}
-                <div className="bg-[#FDFBF7] border-b border-[#E6E1D5] py-6">
+                <div className="bg-[#FDFBF7] border-b border-[#E6E1D5] py-4 sm:py-6">
                     <div className="container mx-auto px-4">
                         <Breadcrumbs items={[
                             { label: 'Shop', path: '/shop' },
                             ...(selectedCategories.length > 0 ? [{ label: selectedCategories.join(', ') }] : []),
                             ...(selectedConcerns.length > 0 ? [{ label: selectedConcerns.join(', ') }] : [])
                         ]} />
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
                             <div>
-                                <h1 className="text-3xl md:text-5xl font-display font-bold text-[#111827]">Authentic Formulations</h1>
-                                <p className="text-gray-500 mt-2 text-sm max-w-2xl font-body">
+                                <h1 className="text-2xl sm:text-3xl md:text-5xl font-display font-bold text-[#111827]">Authentic Formulations</h1>
+                                <p className="text-gray-500 mt-1.5 sm:mt-2 text-sm max-w-2xl font-body">
                                     Filter by wellness concern to find pure, small-batch Ayurvedic remedies.
                                 </p>
                             </div>
@@ -433,7 +433,7 @@ const ShopPage = () => {
                     </div>
                 </div>
 
-                <div className="container mx-auto px-4 py-6 sm:py-8">
+                <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
                     <div className="flex flex-col gap-4">
                         {/* Mobile Filter Toggle */}
                         <div className="mb-4">
@@ -722,7 +722,7 @@ const ShopPage = () => {
                             )}
 
                             {loading && products.length === 0 ? (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-sm sm:max-w-none mx-auto w-full">
+                                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 w-full">
                                     <ProductCardSkeleton count={6} />
                                 </div>
                             ) : products.length === 0 ? (

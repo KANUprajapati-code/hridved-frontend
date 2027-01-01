@@ -502,7 +502,7 @@ const ProductPage = () => {
             />
 
             <div className="bg-[#FDFBF7] min-h-screen pdp-stitch text-[#111827]">
-                <main className="lg:hidden max-w-[720px] mx-auto px-4 py-4 flex flex-col gap-6">
+                <main className="lg:hidden max-w-[720px] mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col gap-4 sm:gap-6">
                     <section className="flex flex-col gap-1.5">
                         <div className="flex items-center justify-between gap-2">
                             <Link to="/shop" className="text-[12px] leading-[14px] font-semibold tracking-[0.3px] text-primary">
@@ -866,6 +866,40 @@ const ProductPage = () => {
                         )}
                     </section>
                 </main>
+
+                <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[#C9CECA] bg-white/95 backdrop-blur px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+                    <div className="mx-auto flex max-w-[720px] items-center gap-2">
+                        <div className="flex items-center rounded-full border border-[#C9CECA] bg-[#F5F2EB] shrink-0">
+                            <button
+                                type="button"
+                                aria-label="Decrease quantity"
+                                disabled={isOutOfStock || qty <= 1}
+                                onClick={() => setQty((value) => Math.max(1, value - 1))}
+                                className="h-10 w-10 text-lg font-semibold text-primary disabled:opacity-40"
+                            >
+                                −
+                            </button>
+                            <span className="w-6 text-center text-sm font-semibold tabular-nums">{qty}</span>
+                            <button
+                                type="button"
+                                aria-label="Increase quantity"
+                                disabled={isOutOfStock || qty >= qtyMax}
+                                onClick={() => setQty((value) => Math.min(qtyMax, value + 1))}
+                                className="h-10 w-10 text-lg font-semibold text-primary disabled:opacity-40"
+                            >
+                                +
+                            </button>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleAddToCart}
+                            disabled={isOutOfStock}
+                            className="flex-1 h-11 rounded-full bg-primary text-white text-[13px] font-semibold disabled:opacity-50"
+                        >
+                            {isAddedState ? text('productAdded') : `${text('productAddToCart')} · ${formatInr(activeVariant.price)}`}
+                        </button>
+                    </div>
+                </div>
 
                 <main className="hidden lg:block max-w-7xl w-full mx-auto px-8 py-6">
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-6">

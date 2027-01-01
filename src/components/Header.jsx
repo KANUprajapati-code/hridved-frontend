@@ -94,8 +94,8 @@ const Header = () => {
         return (
             <>
                 <header className="sticky top-0 z-50 lg:hidden">
-                    <div className="bg-[#0A4D0D] text-white py-1.5 px-4 text-center border-b border-white/15">
-                        <p className="text-[12px] leading-[18px] font-normal">{text('productAnnouncementMobile')}</p>
+                    <div className="bg-[#0A4D0D] text-white py-1.5 px-3 text-center border-b border-white/15">
+                        <p className="text-[11px] leading-[16px] font-normal truncate">{text('productAnnouncementMobile')}</p>
                     </div>
                     <div className="bg-[#053807] text-white border-b border-white/15">
                         <div className="px-4 h-16 flex items-center justify-between gap-2 max-w-[720px] mx-auto">
@@ -118,10 +118,10 @@ const Header = () => {
                                 id="cart-icon-container"
                                 onClick={() => (openCartDrawer ? openCartDrawer() : navigate('/cart'))}
                                 aria-label="Open Herbal Cart"
-                                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-secondary text-primary font-semibold text-[12px] shrink-0"
+                                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full bg-secondary text-primary font-semibold text-[12px] shrink-0 whitespace-nowrap"
                             >
                                 <ShoppingBag size={16} />
-                                <span className="tabular-nums">Bag ({cartCount})</span>
+                                <span className="tabular-nums whitespace-nowrap">Bag ({cartCount})</span>
                             </button>
                         </div>
                     </div>
@@ -207,7 +207,7 @@ const Header = () => {
         >
             {/* Row 1: Brand Announcement Bar */}
             <div className="bg-[#032304] text-[#E5D3B3] py-1.5 sm:py-2 text-center text-[10px] sm:text-xs font-bold tracking-wide sm:tracking-wider uppercase border-b border-white/10 px-3 sm:px-4 flex items-center justify-center leading-snug">
-                <span>{isHome ? text('announcementHome') : text('announcementOther')}</span>
+                <span className="block max-w-full truncate sm:whitespace-normal sm:overflow-visible">{isHome ? text('announcementHome') : text('announcementOther')}</span>
             </div>
 
             {/* Row 2: Location and Socials - Desktop only */}
@@ -230,7 +230,7 @@ const Header = () => {
                     <img
                         src="/logo-asset4.png"
                         alt="HRIDVED AYURVEDA"
-                        className="h-8 sm:h-10 w-auto object-contain transition-transform hover:scale-105"
+                        className="h-7 sm:h-10 w-auto max-w-[108px] sm:max-w-none object-contain transition-transform hover:scale-105"
                     />
                 </Link>
 
@@ -419,10 +419,10 @@ const Header = () => {
                             aria-label="Open Herbal Cart"
                             className={isHome
                                 ? 'relative p-2 block hover:text-secondary transition text-white cursor-pointer'
-                                : 'relative inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-primary font-bold text-xs cursor-pointer'}
+                                : 'relative inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 sm:px-3 py-1.5 text-primary font-bold text-xs cursor-pointer whitespace-nowrap'}
                         >
                             <ShoppingCart size={isHome ? 22 : 16} />
-                            {!isHome && <span>Bag ({cartCount})</span>}
+                            {!isHome && <span className="whitespace-nowrap">Bag ({cartCount})</span>}
                             {isHome && cart?.cartItems?.length > 0 && (
                                 <motion.span
                                     className="absolute top-0 right-0 bg-secondary text-primary text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center border-2 border-white"

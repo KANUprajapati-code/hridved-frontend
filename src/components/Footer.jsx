@@ -22,8 +22,8 @@ const Footer = () => {
     if (!isHome) {
         return (
             <footer className="relative z-20 bg-primary text-white pt-12 sm:pt-16 pb-10 lg:pb-8 border-t border-white/5 overflow-hidden">
-                <div className="container mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 px-4 sm:px-6">
-                    <div className="space-y-6">
+                <div className="container mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-10 px-4 sm:px-6">
+                    <div className="col-span-2 lg:col-span-1 space-y-6">
                         <img src="/logo-asset4.png" alt="HRIDVED AYURVEDA" className="h-14 w-auto object-contain" />
                         <p className="text-gray-300 text-sm font-light leading-relaxed">
                             {text('footerAddress')}
@@ -106,7 +106,7 @@ const Footer = () => {
                         </nav>
                     </div>
 
-                    <div>
+                    <div className="col-span-2 lg:col-span-1">
                         <h3 className="text-sm font-black uppercase tracking-wider text-secondary mb-6 relative">
                             {text('footerContact')}
                             <span className="absolute bottom-[-8px] left-0 w-8 h-0.5 bg-secondary"></span>
@@ -174,10 +174,10 @@ const Footer = () => {
 
     return (
         <footer className="bg-primary text-white pt-12 sm:pt-16 pb-10 lg:pb-8 border-t border-white/5 overflow-hidden">
-            <div className="container mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 px-4 sm:px-6">
+            <div className="container mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-10 px-4 sm:px-6">
                 
                 {/* About & Socials */}
-                <div className="space-y-6">
+                <div className="col-span-2 lg:col-span-1 space-y-6">
                     <img src="/logo-asset4.png" alt="HRIDVED AYURVEDA" className="h-14 w-auto object-contain" />
                     <p className="text-gray-300 text-sm font-light leading-relaxed">
                         {text('footerBlurb')}
@@ -282,7 +282,7 @@ const Footer = () => {
                 </div>
 
                 {/* Get in Touch Section */}
-                <div>
+                <div className="col-span-2 lg:col-span-1">
                     <h3 className="text-sm font-black uppercase tracking-wider text-secondary mb-6 relative">
                         {text('footerContact')}
                         <span className="absolute bottom-[-8px] left-0 w-8 h-0.5 bg-secondary"></span>

@@ -42,7 +42,7 @@ const ProductCard = ({ product, onQuickView }) => {
             className="group bg-white flex flex-col h-full relative border border-[#E6E1D5] rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ease-out overflow-hidden"
         >
             {/* Image Container (Larger, edge-to-edge presentation) */}
-            <div className="p-2 pb-0 bg-white">
+            <div className="p-1.5 sm:p-2 pb-0 bg-white">
                 <div className="relative aspect-square overflow-hidden bg-[#FDFBF7] rounded-xl">
                     <Link 
                         to={`/product/${product._id}`} 
@@ -115,29 +115,29 @@ const ProductCard = ({ product, onQuickView }) => {
             </div>
 
             {/* Product Details Section */}
-            <div className="p-3 sm:p-4 flex flex-col flex-grow bg-white">
+            <div className="p-2 sm:p-4 flex flex-col flex-grow bg-white min-w-0">
                 {/* Product Name */}
                 <Link 
                     to={`/product/${product._id}`} 
-                    className="block mb-2 focus:outline-none focus:ring-1 focus:ring-primary rounded-full"
+                    className="block mb-1.5 sm:mb-2 focus:outline-none focus:ring-1 focus:ring-primary rounded-full"
                     onMouseEnter={() => import('../pages/ProductPage')}
                     onTouchStart={() => import('../pages/ProductPage')}
                 >
-                    <div className="text-left">
-                        <p className="text-[11px] text-[#8C6812] font-semibold mb-1">{product.category || 'Classical Ayurveda'}{packSize ? ` • ${packSize}` : ''}</p>
-                        <h3 className="font-display text-base sm:text-xl text-[#111827] leading-snug line-clamp-2 min-h-[2.6em]">{product.name}</h3>
+                    <div className="text-left min-w-0">
+                        <p className="text-[10px] sm:text-[11px] text-[#8C6812] font-semibold mb-1 truncate">{product.category || 'Classical Ayurveda'}{packSize ? ` • ${packSize}` : ''}</p>
+                        <h3 className="font-display text-sm sm:text-xl text-[#111827] leading-snug line-clamp-2 min-h-[2.4em] sm:min-h-[2.6em]">{product.name}</h3>
                     </div>
                 </Link>
 
                 {/* Meta Row: Pack Size, Genuine Rating, Wishlist */}
-                <div className="flex items-center justify-between px-1 mb-2.5 sm:mb-3">
+                <div className="flex items-center justify-between gap-1 px-0.5 sm:px-1 mb-2 sm:mb-3 min-w-0">
                     {/* Pack size indicator */}
                     {packSize ? (
-                        <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                        <span className="hidden sm:inline text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md uppercase tracking-wider">
                             {packSize}
                         </span>
                     ) : (
-                        <span className="text-[10px] font-medium text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md">
+                        <span className="hidden sm:inline text-[10px] font-medium text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md">
                             Classical Ayurveda
                         </span>
                     )}
@@ -177,13 +177,13 @@ const ProductCard = ({ product, onQuickView }) => {
                 </div>
 
                 {/* Pricing Display */}
-                <div className="flex items-baseline justify-between gap-2 mb-3 min-h-[26px] px-1">
-                    <div className="flex items-baseline gap-2">
-                    <span className="text-sm sm:text-base font-black text-primary font-sans">
+                <div className="flex items-baseline justify-between gap-2 mb-2 sm:mb-3 min-h-[22px] px-0.5 sm:px-1">
+                    <div className="flex items-baseline gap-1.5 sm:gap-2 min-w-0">
+                    <span className="text-sm sm:text-base font-black text-primary font-sans tabular-nums">
                         ₹{product.price}
                     </span>
                     {hasDiscount && (
-                        <span className="text-xs sm:text-sm text-gray-400 line-through font-medium">
+                        <span className="text-[11px] sm:text-sm text-gray-400 line-through font-medium tabular-nums">
                             ₹{product.mrp}
                         </span>
                     )}
@@ -206,7 +206,7 @@ const ProductCard = ({ product, onQuickView }) => {
                             if (openCartDrawer) openCartDrawer();
                         }}
                         aria-label={`Add ${product.name} to cart`}
-                        className={`w-full h-10 rounded-full transition-colors duration-100 flex items-center justify-center gap-1.5 font-bold text-[11px] sm:text-xs tracking-wider active:scale-[0.98] disabled:opacity-50 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${
+                        className={`w-full h-9 sm:h-10 rounded-full transition-colors duration-100 flex items-center justify-center gap-1.5 font-bold text-[11px] sm:text-xs tracking-wider active:scale-[0.98] disabled:opacity-50 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${
                             cardAdded
                                 ? 'bg-emerald-700 text-white shadow-sm'
                                 : 'bg-primary text-white hover:bg-opacity-95 hover:shadow-md'
@@ -229,7 +229,7 @@ const ProductCard = ({ product, onQuickView }) => {
                 </div>
 
                 {/* Clear COD & Fast Delivery Trust Line */}
-                <p className="mt-2 text-center text-[10px] font-semibold text-gray-500">
+                <p className="mt-2 hidden sm:block text-center text-[10px] font-semibold text-gray-500">
                     COD Available • 3–5 Days Delivery
                 </p>
             </div>
