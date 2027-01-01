@@ -6,9 +6,9 @@ import { Save, ArrowLeft, Plus, Trash2, Leaf, ShieldCheck, Truck, Award, Heart, 
 
 const HomePageEdit = () => {
     const [loading, setLoading] = useState(true);
-    const [hero, setHero] = useState({ title: '', subtitle: '', ctaText: '', ctaLink: '', image: '' });
-    const [hero2, setHero2] = useState({ title: '', subtitle: '', ctaText: '', ctaLink: '', image: '' });
-    const [hero3, setHero3] = useState({ title: '', subtitle: '', ctaText: '', ctaLink: '', image: '' });
+    const [hero, setHero] = useState({ title: '', subtitle: '', ctaText: '', ctaLink: '', image: '', image1: '', imageMobile: '' });
+    const [hero2, setHero2] = useState({ title: '', subtitle: '', ctaText: '', ctaLink: '', image: '', image1: '', imageMobile: '' });
+    const [hero3, setHero3] = useState({ title: '', subtitle: '', ctaText: '', ctaLink: '', image: '', image1: '', imageMobile: '' });
     const [activeHeroTab, setActiveHeroTab] = useState(1);
     const [videos, setVideos] = useState({ items: [] });
     const [tradition, setTradition] = useState({ title: '', subtitle: '', image: '' });
@@ -18,7 +18,7 @@ const HomePageEdit = () => {
     const [trustBar, setTrustBar] = useState({ items: [] });
     const [communityStats, setCommunityStats] = useState({
         items: [
-            { title: '50+', badge: 'Doctors Connected', description: 'Certified Ayurvedic Doctors & Vaidyas', icon: 'Stethoscope' },
+            { title: '5000+', badge: 'Doctors Connected', description: 'Certified Ayurvedic Doctors & Vaidyas', icon: 'Stethoscope' },
             { title: '15,000+', badge: 'Products Sold', description: 'Classical Formulations Delivered', icon: 'ShoppingBag' },
             { title: '10,000+', badge: 'Happy Families', description: 'Families Connected Across India', icon: 'Users' },
         ],
@@ -212,6 +212,29 @@ const HomePageEdit = () => {
             setUploading(false);
         } catch (error) {
             console.error('Hero 3 image upload failed:', error);
+            setUploading(false);
+            alert('Upload failed. Try a smaller image.');
+        }
+    };
+
+    const uploadHeroMobileImageHandler = async (e, slide) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        setUploading(true);
+        try {
+            const compressedFile = await compressImage(file, { quality: 0.7, maxWidth: 1080 });
+            const formData = new FormData();
+            formData.append('image', compressedFile);
+
+            const { data } = await api.post('/upload', formData);
+            const normalizedPath = data.replace(/\\/g, '/');
+            if (slide === 1) setHero({ ...hero, image1: normalizedPath, imageMobile: normalizedPath });
+            if (slide === 2) setHero2({ ...hero2, image1: normalizedPath, imageMobile: normalizedPath });
+            if (slide === 3) setHero3({ ...hero3, image1: normalizedPath, imageMobile: normalizedPath });
+            setUploading(false);
+        } catch (error) {
+            console.error('Hero mobile image upload failed:', error);
             setUploading(false);
             alert('Upload failed. Try a smaller image.');
         }
@@ -780,7 +803,7 @@ const HomePageEdit = () => {
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-sm font-bold mb-1">Hero Image</label>
+                                <label className="block text-sm font-bold mb-1">PC Hero Image (wide)</label>
                                 <input
                                     type="text"
                                     value={hero.image}
@@ -799,10 +822,40 @@ const HomePageEdit = () => {
                                 </label>
                                 {hero.image && (
                                     <div className="mt-4">
-                                        <p className="text-xs text-gray-400 mb-2">Image Preview:</p>
+                                        <p className="text-xs text-gray-400 mb-2">PC Image Preview (16:9 / wide):</p>
                                         <img 
                                             src={getImageUrl(hero.image)} 
                                             alt="Hero Preview" 
+                                            className="h-32 w-auto rounded border shadow-sm"
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold mb-1">Mobile Hero Image</label>
+                                <p className="text-[10px] text-gray-400 italic mb-1">Use a 4:5 portrait photo for phones.</p>
+                                <input
+                                    type="text"
+                                    value={hero.imageMobile || hero.image1 || ''}
+                                    onChange={(e) => setHero({ ...hero, imageMobile: e.target.value, image1: e.target.value })}
+                                    className="w-full border p-2 rounded mb-2"
+                                    placeholder="Mobile image URL or Upload"
+                                />
+                                <input
+                                    type="file"
+                                    id="hero-mobile-image-file"
+                                    className="hidden"
+                                    onChange={(e) => uploadHeroMobileImageHandler(e, 1)}
+                                />
+                                <label htmlFor="hero-mobile-image-file" className="cursor-pointer bg-gray-100 py-2 px-4 rounded border hover:bg-gray-200 inline-block text-sm font-bold">
+                                    {uploading ? 'Uploading...' : 'Upload Mobile Image'}
+                                </label>
+                                {(hero.imageMobile || hero.image1) && (
+                                    <div className="mt-4">
+                                        <p className="text-xs text-gray-400 mb-2">Mobile Preview:</p>
+                                        <img
+                                            src={getImageUrl(hero.imageMobile || hero.image1)}
+                                            alt="Hero Mobile Preview"
                                             className="h-32 w-auto rounded border shadow-sm"
                                         />
                                     </div>
@@ -859,7 +912,7 @@ const HomePageEdit = () => {
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-sm font-bold mb-1">Hero Image</label>
+                                <label className="block text-sm font-bold mb-1">PC Hero Image (wide)</label>
                                 <input
                                     type="text"
                                     value={hero2.image}
@@ -878,7 +931,7 @@ const HomePageEdit = () => {
                                 </label>
                                 {hero2.image && (
                                     <div className="mt-4">
-                                        <p className="text-xs text-gray-400 mb-2">Image Preview:</p>
+                                        <p className="text-xs text-gray-400 mb-2">PC Image Preview:</p>
                                         <img 
                                             src={getImageUrl(hero2.image)} 
                                             alt="Hero 2 Preview" 
@@ -886,6 +939,25 @@ const HomePageEdit = () => {
                                         />
                                     </div>
                                 )}
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold mb-1">Mobile Hero Image (4:5)</label>
+                                <input
+                                    type="text"
+                                    value={hero2.imageMobile || hero2.image1 || ''}
+                                    onChange={(e) => setHero2({ ...hero2, imageMobile: e.target.value, image1: e.target.value })}
+                                    className="w-full border p-2 rounded mb-2"
+                                    placeholder="Mobile image URL or Upload"
+                                />
+                                <input
+                                    type="file"
+                                    id="hero2-mobile-image-file"
+                                    className="hidden"
+                                    onChange={(e) => uploadHeroMobileImageHandler(e, 2)}
+                                />
+                                <label htmlFor="hero2-mobile-image-file" className="cursor-pointer bg-gray-100 py-2 px-4 rounded border hover:bg-gray-200 inline-block text-sm font-bold">
+                                    {uploading ? 'Uploading...' : 'Upload Mobile Image'}
+                                </label>
                             </div>
                             <button type="submit" className="bg-primary text-white px-4 py-2 rounded flex items-center gap-2 hover:bg-opacity-90 transition-all">
                                 <Save size={16} /> Save Slide 2 Content
@@ -938,7 +1010,7 @@ const HomePageEdit = () => {
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-sm font-bold mb-1">Hero Image</label>
+                                <label className="block text-sm font-bold mb-1">PC Hero Image (wide)</label>
                                 <input
                                     type="text"
                                     value={hero3.image}
@@ -957,7 +1029,7 @@ const HomePageEdit = () => {
                                 </label>
                                 {hero3.image && (
                                     <div className="mt-4">
-                                        <p className="text-xs text-gray-400 mb-2">Image Preview:</p>
+                                        <p className="text-xs text-gray-400 mb-2">PC Image Preview:</p>
                                         <img 
                                             src={getImageUrl(hero3.image)} 
                                             alt="Hero 3 Preview" 
@@ -965,6 +1037,25 @@ const HomePageEdit = () => {
                                         />
                                     </div>
                                 )}
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold mb-1">Mobile Hero Image (4:5)</label>
+                                <input
+                                    type="text"
+                                    value={hero3.imageMobile || hero3.image1 || ''}
+                                    onChange={(e) => setHero3({ ...hero3, imageMobile: e.target.value, image1: e.target.value })}
+                                    className="w-full border p-2 rounded mb-2"
+                                    placeholder="Mobile image URL or Upload"
+                                />
+                                <input
+                                    type="file"
+                                    id="hero3-mobile-image-file"
+                                    className="hidden"
+                                    onChange={(e) => uploadHeroMobileImageHandler(e, 3)}
+                                />
+                                <label htmlFor="hero3-mobile-image-file" className="cursor-pointer bg-gray-100 py-2 px-4 rounded border hover:bg-gray-200 inline-block text-sm font-bold">
+                                    {uploading ? 'Uploading...' : 'Upload Mobile Image'}
+                                </label>
                             </div>
                             <button type="submit" className="bg-primary text-white px-4 py-2 rounded flex items-center gap-2 hover:bg-opacity-90 transition-all">
                                 <Save size={16} /> Save Slide 3 Content

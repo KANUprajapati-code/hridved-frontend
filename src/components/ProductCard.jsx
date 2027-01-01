@@ -7,6 +7,7 @@ import ProductImage from './ProductImage';
 import { useFlyingElement } from '../hooks/useFlyingElement';
 import { trackLeadEvent } from '../utils/tracking';
 import { prefetchProductDetail, seedProductPreview } from '../utils/productCache';
+import { getResponsiveProductImage, isMobileViewport } from '../utils/productImages';
 
 /**
  * ProductCard Component (Prompt 06 Deliverable)
@@ -53,7 +54,7 @@ const ProductCard = ({ product, onQuickView }) => {
                         onClick={() => seedProductPreview(product)}
                     >
                         <ProductImage
-                            src={product.image}
+                            src={getResponsiveProductImage(product, { mobile: isMobileViewport() }) || product.image}
                             alt={product.name}
                             className="w-full h-full transition-transform duration-500 group-hover:scale-105"
                             objectFit="contain"

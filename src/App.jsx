@@ -3,6 +3,7 @@ import { Component, useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { RotateCw, AlertTriangle } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { SiteContentProvider } from './context/SiteContentContext';
 import { AuthProvider } from './context/AuthContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { CartProvider } from './context/CartContext';
@@ -140,6 +141,7 @@ const ShopPageEdit = lazy(() => import('./pages/admin/ShopPageEdit'));
 const AudienceMarketingPage = lazy(() => import('./pages/admin/AudienceMarketingPage'));
 const WebsiteAnalyticsPage = lazy(() => import('./pages/admin/WebsiteAnalyticsPage'));
 const SystemHealthPage = lazy(() => import('./pages/admin/SystemHealthPage'));
+const WebsiteEditor = lazy(() => import('./pages/admin/WebsiteEditor'));
 
 // Preload high-priority storefront routes during browser idle time for instant, zero-lag navigation
 if (typeof window !== 'undefined') {
@@ -187,8 +189,9 @@ function App() {
             <WebsiteEventTracker />
             <ToastProvider>
                 <FlyingElementProvider>
-                    <AuthProvider>
-                        <WishlistProvider>
+                <SiteContentProvider>
+                <AuthProvider>
+                    <WishlistProvider>
                             <CartProvider>
                                 <CheckoutProvider>
                                     <div className="min-h-screen bg-background">
@@ -244,6 +247,7 @@ function App() {
                                                         <Route path="blog/:id/edit" element={<BlogEditPage />} />
                                                         <Route path="contactlist" element={<ContactListPage />} />
                                                         <Route path="homepage" element={<HomePageEdit />} />
+                                                        <Route path="website" element={<WebsiteEditor />} />
                                                         <Route path="doctorlist" element={<DoctorListPage />} />
                                                         <Route path="doctor/:id/edit" element={<DoctorEditPage />} />
                                                         <Route path="tiplist" element={<TipListPage />} />
@@ -273,6 +277,7 @@ function App() {
                     </WishlistProvider>
                     <LoginModal />
                 </AuthProvider>
+                </SiteContentProvider>
                     <Toast />
                     <FlyingElement />
                 </FlyingElementProvider>

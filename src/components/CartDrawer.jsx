@@ -6,9 +6,11 @@ import Drawer from './Drawer';
 import Badge from './Badge';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
 import { prefetchCheckoutAssets } from '../utils/checkoutPrefetch';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const CartDrawer = () => {
   const { cart, isCartDrawerOpen, closeCartDrawer, updateCartItemQuantity, removeFromCart, calculateShipping, shippingConfig } = useCart();
+  const { text } = useSiteContent();
   const navigate = useNavigate();
 
   const cartItems = cart?.cartItems || [];
@@ -54,8 +56,8 @@ const CartDrawer = () => {
       onClose={closeCartDrawer}
       position="right"
       width="md"
-      title="Your Bag"
-      subtitle={itemsCount > 0 ? `${itemsCount} formulation${itemsCount > 1 ? 's' : ''} selected` : 'Your basket is empty'}
+      title={text('cartTitle')}
+      subtitle={itemsCount > 0 ? `${itemsCount} formulation${itemsCount > 1 ? 's' : ''} selected` : text('cartEmpty')}
       footer={
         itemsCount > 0 ? (
           <div className="p-4 sm:p-5 bg-[#FDFBF7] border-t border-accent/40 space-y-3 font-body">
@@ -63,7 +65,7 @@ const CartDrawer = () => {
             <div className="space-y-1.5 text-xs">
               {totalSavings > 0 && (
                 <div className="flex justify-between text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-lg font-bold">
-                  <span>Your Instant Savings</span>
+                  <span>{text('cartSavings')}</span>
                   <span>-₹{totalSavings.toLocaleString()}</span>
                 </div>
               )}
@@ -78,7 +80,7 @@ const CartDrawer = () => {
                 </span>
               </div>
               <div className="border-t border-accent/30 pt-2 flex justify-between items-baseline">
-                <span className="text-sm font-bold text-primary">Total Payable</span>
+                <span className="text-sm font-bold text-primary">{text('cartTotal')}</span>
                 <div className="text-right">
                   <span className="text-xl font-sans font-black text-primary">
                     ₹{(subtotal + shippingCharge).toLocaleString()}
@@ -96,7 +98,7 @@ const CartDrawer = () => {
                 className="w-full h-12 bg-[#053807] text-white rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-[#074609] transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Lock size={14} className="text-secondary" />
-                <span>Proceed to Fast Checkout</span>
+                <span>{text('cartCheckout')}</span>
                 <ArrowRight size={16} />
               </button>
 

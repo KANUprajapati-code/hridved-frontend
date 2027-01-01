@@ -1,10 +1,10 @@
 import { useLocation } from 'react-router-dom';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
-
-const SUPPORT_WHATSAPP_NUMBER = '917990934095';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const WhatsAppSupportButton = () => {
     const location = useLocation();
+    const { text } = useSiteContent();
     const isHidden =
         location.pathname.startsWith('/admin') ||
         location.pathname.startsWith('/cart') ||
@@ -15,13 +15,12 @@ const WhatsAppSupportButton = () => {
         trackWebsiteEvent('whatsapp_click', { source: 'floating_support_button' });
     };
 
-    const message = encodeURIComponent(
-        'Namaste Hridved Support! Mujhe aapke Ayurvedic products, delivery, ya order ke baare mein jankari chahiye.'
-    );
+    const message = encodeURIComponent(text('whatsappMessage'));
+    const whatsappNumber = text('whatsappNumber').replace(/\D/g, '') || '917990934095';
 
     return (
         <a
-            href={`https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${message}`}
+            href={`https://wa.me/${whatsappNumber}?text=${message}`}
             target="_blank"
             rel="noopener noreferrer"
             onClick={handleClick}

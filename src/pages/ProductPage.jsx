@@ -19,6 +19,9 @@ import { trackLeadEvent } from '../utils/tracking';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
 import { prefetchCheckoutAssets } from '../utils/checkoutPrefetch';
 import { getCachedProduct, fetchProductFast, asProductList, readCachedJson } from '../utils/productCache';
+import ProductScrollZoom from '../components/ProductScrollZoom';
+import { getResponsiveProductImage, isMobileViewport } from '../utils/productImages';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const getInitialCachedProductById = (targetId) => {
     const direct = getCachedProduct(targetId);
@@ -81,6 +84,7 @@ const ProductPage = () => {
     const [fbtSelectedIds, setFbtSelectedIds] = useState([]);
 
     const { addToCart, openCartDrawer, shippingConfig } = useCart();
+    const { text } = useSiteContent();
     const { user, openAuthModal } = useAuth();
     const { isInWishlist, toggleWishlist } = useWishlist();
     const isWishlisted = isInWishlist(product?._id);
@@ -266,7 +270,8 @@ const ProductPage = () => {
 
     const galleryImages = useMemo(() => {
         if (!product) return [];
-        const list = [product.image, ...(Array.isArray(product.images) ? product.images : [])]
+        const primary = getResponsiveProductImage(product, { mobile: isMobileViewport() }) || product.image;
+        const list = [primary, product.imageDesktop, product.imageMobile, product.image, ...(Array.isArray(product.images) ? product.images : [])]
             .filter(Boolean)
             .map((src) => getImageUrl(src));
         return [...new Set(list)];
@@ -545,10 +550,10 @@ const ProductPage = () => {
                                     <Heart size={14} fill={isWishlisted ? 'currentColor' : 'none'} />
                                 </button>
                             </div>
-                            <img
+                            <ProductScrollZoom
                                 src={selectedImage}
                                 alt={product.name}
-                                className="w-full aspect-square object-contain rounded-lg"
+                                className="w-full aspect-square rounded-lg"
                             />
                         </div>
                         {galleryImages.length > 1 && (
@@ -597,7 +602,7 @@ const ProductPage = () => {
                         </div>
 
                         <div className="flex flex-col gap-2">
-                            <span className="text-[12px] leading-4 font-semibold tracking-[0.25px] text-[#111827]">Select Pack Size</span>
+                            <span className="text-[12px] leading-4 font-semibold tracking-[0.25px] text-[#111827]">{text('productSelectPack')}</span>
                             <div className={`grid gap-2 ${variants.length >= 3 ? 'grid-cols-3' : variants.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
                                 {variants.map((variant) => {
                                     const isSelected = variant.id === selectedVariantId;
@@ -649,7 +654,7 @@ const ProductPage = () => {
                                 disabled={isOutOfStock}
                                 className="w-full py-3 rounded-full bg-secondary text-primary text-[14px] leading-5 font-semibold tracking-[0.15px] disabled:opacity-50"
                             >
-                                {isAddedState ? 'Added to Cart!' : 'Add to Cart'}
+                                {isAddedState ? text('productAdded') : text('productAddToCart')}
                             </button>
                             <button
                                 type="button"
@@ -657,7 +662,7 @@ const ProductPage = () => {
                                 disabled={isOutOfStock}
                                 className="w-full py-3 rounded-full bg-primary text-white text-center text-[14px] leading-5 font-semibold tracking-[0.15px] disabled:opacity-50"
                             >
-                                Buy Now
+                                {text('productBuyNow')}
                             </button>
                             {isAddedState && (
                                 <p className="text-[12px] leading-[14px] font-semibold text-primary text-center">Added to Cart!</p>
@@ -706,7 +711,7 @@ const ProductPage = () => {
                     </section>
 
                     <section className="flex flex-col gap-3">
-                        <h2 className="font-headline text-[26px] leading-8 font-semibold text-[#111827]">Product Description</h2>
+                        <h2 className="font-headline text-[26px] leading-8 font-semibold text-[#111827]">{text('productDescriptionTitle')}</h2>
                         <div className="rounded-xl overflow-hidden border border-[#C9CECA]">
                             <div className="bg-gradient-to-b from-[#F5F2EB] to-white p-5 flex flex-col gap-4">
                                 <span className="text-[12px] leading-4 font-semibold tracking-[0.25px] text-[#414844]">
@@ -909,9 +914,13 @@ const ProductPage = () => {
                                     >
                                         <Heart size={16} fill={isWishlisted ? 'currentColor' : 'none'} />
                                     </button>
-                                    <img src={selectedImage} alt={product.name} className="w-full aspect-square object-contain rounded-lg" />
+                                    <ProductScrollZoom
+                                        src={selectedImage}
+                                        alt={product.name}
+                                        className="w-full aspect-square rounded-lg"
+                                    />
                                 </div>
-                                <p className="text-center text-[12px] leading-[18px] text-[#414844]">Click thumbnails on the left to inspect packaging & usage</p>
+                                <p className="text-center text-[12px] leading-[18px] text-[#414844]">Scroll on the image to zoom. Click thumbnails to inspect packaging & usage</p>
                             </div>
                         </div>
 
@@ -1085,7 +1094,7 @@ const ProductPage = () => {
                                     disabled={isOutOfStock}
                                     className="w-full py-3 px-4 rounded-full bg-secondary text-primary text-[14px] leading-5 font-semibold disabled:opacity-50"
                                 >
-                                    {isAddedState ? 'Added to Cart!' : 'Add to Cart'}
+                                    {isAddedState ? text('productAdded') : text('productAddToCart')}
                                 </button>
                                 <button
                                     type="button"
@@ -1093,7 +1102,7 @@ const ProductPage = () => {
                                     disabled={isOutOfStock}
                                     className="w-full py-3 px-4 rounded-full bg-primary text-white text-[14px] leading-5 font-semibold disabled:opacity-50"
                                 >
-                                    Buy Now
+                                    {text('productBuyNow')}
                                 </button>
                             </div>
                             {isAddedState && <p className="text-[12px] leading-[14px] font-semibold text-primary text-center">Added to your Cart!</p>}
@@ -1208,7 +1217,7 @@ const ProductPage = () => {
                     </section>
 
                     <section className="mt-12 pt-8 border-t border-[#C9CECA]">
-                        <h2 className="font-headline text-[26px] leading-8 font-semibold mb-4">Product Description</h2>
+                        <h2 className="font-headline text-[26px] leading-8 font-semibold mb-4">{text('productDescriptionTitle')}</h2>
                         <div className="rounded-xl overflow-hidden border border-[#C9CECA]">
                             <div className="bg-gradient-to-br from-[#F5F2EB] via-white to-[#EDE9DF] p-10 grid grid-cols-12 gap-8 items-center">
                                 <div className="col-span-6 flex flex-col gap-5">

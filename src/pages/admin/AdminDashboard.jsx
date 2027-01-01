@@ -30,6 +30,20 @@ const AdminDashboard = () => {
 
     return (
         <div>
+            <div className="mb-8 rounded-3xl border border-secondary/30 bg-white p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 className="text-lg font-bold text-primary">Website Editor</h3>
+                    <p className="text-sm text-gray-500 mt-1">Edit popup, header, homepage text, product buttons, cart, footer, and WhatsApp from one place.</p>
+                </div>
+                <Link
+                    to="/admin/website"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white text-xs font-bold uppercase tracking-wider rounded-xl"
+                >
+                    Open Website Editor
+                    <ArrowRight size={14} />
+                </Link>
+            </div>
+
             {/* System Health & Autonomous Monitor Banner */}
             <div className="mb-8 bg-gradient-to-r from-emerald-950 via-primary to-[#063308] text-white p-5 sm:p-6 rounded-3xl shadow-sm border border-emerald-900/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">

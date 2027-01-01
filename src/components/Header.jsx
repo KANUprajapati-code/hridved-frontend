@@ -9,6 +9,7 @@ import { headerVariants, dropdownVariants, tapVariants } from '../utils/animatio
 import LoadingSpinner from './LoadingSpinner';
 import SearchBar from './SearchBar';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -18,6 +19,7 @@ const Header = () => {
     const [showUserMenu, setShowUserMenu] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const { user, logout, loading } = useAuth();
+    const { text } = useSiteContent();
     const { cart, openCartDrawer } = useCart();
     const { wishlistCount } = useWishlist();
     const navigate = useNavigate();
@@ -93,7 +95,7 @@ const Header = () => {
             <>
                 <header className="sticky top-0 z-50 lg:hidden">
                     <div className="bg-[#0A4D0D] text-white py-1.5 px-4 text-center border-b border-white/15">
-                        <p className="text-[12px] leading-[18px] font-normal">Free Shipping ₹999+ • COD Available • Ayush GMP</p>
+                        <p className="text-[12px] leading-[18px] font-normal">{text('productAnnouncementMobile')}</p>
                     </div>
                     <div className="bg-[#053807] text-white border-b border-white/15">
                         <div className="px-4 h-16 flex items-center justify-between gap-2 max-w-[720px] mx-auto">
@@ -108,7 +110,7 @@ const Header = () => {
                                 </button>
                                 <Link to="/" className="flex items-center gap-2 min-w-0">
                                     <Leaf size={20} className="text-secondary shrink-0" />
-                                    <span className="font-headline text-[16px] leading-none font-semibold truncate">HRIDVED</span>
+                                    <span className="font-headline text-[16px] leading-none font-semibold truncate">{text('brandName')}</span>
                                 </Link>
                             </div>
                             <button
@@ -127,21 +129,21 @@ const Header = () => {
 
                 <header className="sticky top-0 z-50 hidden lg:block">
                     <div className="bg-[#0A4D0D] text-white py-2 px-8 text-center border-b border-white/15">
-                        <p className="text-[12px] leading-[18px]">Free Shipping above ₹999 • Cash on Delivery Available • Ayush GMP Certified • Vaidya Helpline: +91 89804 11390</p>
+                        <p className="text-[12px] leading-[18px]">{text('productAnnouncementDesktop')}</p>
                     </div>
                     <div className="bg-[#053807] text-white border-b border-white/15">
                         <div className="max-w-7xl mx-auto px-8 h-20 flex items-center justify-between gap-8">
                             <Link to="/" className="flex items-center gap-3">
                                 <Leaf size={26} className="text-secondary" />
                                 <div className="flex flex-col">
-                                    <span className="font-headline text-[26px] leading-none font-semibold">HRIDVED</span>
-                                    <span className="text-[12px] leading-[14px] font-semibold tracking-widest text-secondary">AYURVEDA</span>
+                                    <span className="font-headline text-[26px] leading-none font-semibold">{text('brandName')}</span>
+                                    <span className="text-[12px] leading-[14px] font-semibold tracking-widest text-secondary">{text('brandTagline')}</span>
                                 </div>
                             </Link>
                             <nav aria-label="Primary" className="flex items-center gap-6">
                                 <Link to="/" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Home</Link>
                                 <Link to="/shop" className="text-[14px] leading-5 font-semibold text-secondary border-b-2 border-secondary py-1">Shop</Link>
-                                <Link to="/#age-stages" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Shop by Age</Link>
+                                <Link to="/#shop" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Shop by Concern</Link>
                                 <Link to="/#family-box" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Build Bundle</Link>
                                 <Link to="/contact" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Consultation</Link>
                                 <Link to="/track-order" className="text-[14px] leading-5 font-semibold text-white/85 hover:text-white py-1">Track Order</Link>
@@ -205,20 +207,20 @@ const Header = () => {
         >
             {/* Row 1: Brand Announcement Bar */}
             <div className="bg-[#032304] text-[#E5D3B3] py-1.5 sm:py-2 text-center text-[10px] sm:text-xs font-bold tracking-wide sm:tracking-wider uppercase border-b border-white/10 px-3 sm:px-4 flex items-center justify-center leading-snug">
-                <span>{isHome ? '🌿 100% Authentic Classical Ayurveda • Free Shipping ₹999+' : 'Free Shipping above ₹999 • Cash on Delivery Available • Ayush GMP Certified • Vaidya Helpline: +91 89804 11390'}</span>
+                <span>{isHome ? text('announcementHome') : text('announcementOther')}</span>
             </div>
 
             {/* Row 2: Location and Socials - Desktop only */}
             <div className={`${isHome ? 'hidden md:flex' : 'hidden'} bg-black/20 border-b border-white/5 py-1.5 px-6 text-[10px] justify-between items-center text-gray-300 tracking-wider uppercase font-bold`}>
                 <div className="flex items-center gap-1.5">
                     <MapPin size={12} className="text-secondary" />
-                    <span>Delivering to India | Free Shipping above ₹999</span>
+                    <span>{text('announcementDesktop')}</span>
                 </div>
                 <div className="flex items-center gap-4">
-                    <a href="https://facebook.com" target="_blank" rel="noreferrer" className="hover:text-secondary transition-colors"><Facebook size={12} /></a>
-                    <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-secondary transition-colors"><Instagram size={12} /></a>
-                    <a href="https://twitter.com" target="_blank" rel="noreferrer" className="hover:text-secondary transition-colors"><Twitter size={12} /></a>
-                    <a href="mailto:hridved.customercare@gmail.com" className="hover:text-secondary transition-colors"><Mail size={12} /></a>
+                    <a href={text('facebookUrl')} target="_blank" rel="noreferrer" className="hover:text-secondary transition-colors"><Facebook size={12} /></a>
+                    <a href={text('instagramUrl')} target="_blank" rel="noreferrer" className="hover:text-secondary transition-colors"><Instagram size={12} /></a>
+                    <a href={text('twitterUrl')} target="_blank" rel="noreferrer" className="hover:text-secondary transition-colors"><Twitter size={12} /></a>
+                    <a href={`mailto:${text('headerEmail')}`} className="hover:text-secondary transition-colors"><Mail size={12} /></a>
                 </div>
             </div>
 
@@ -326,7 +328,7 @@ const Header = () => {
                         </>
                     ) : (
                         <>
-                            <Link to="/#age-stages" className="hover:text-secondary transition text-gray-100">Shop by Age</Link>
+                            <Link to="/#shop" className="hover:text-secondary transition text-gray-100">Shop by Concern</Link>
                             <Link to="/#family-box" className="hover:text-secondary transition text-gray-100">Build Bundle</Link>
                             <Link to="/contact" className="hover:text-secondary transition text-gray-100">Consultation</Link>
                             <Link to="/track-order" className={`hover:text-secondary transition ${location.pathname === '/track-order' ? 'text-secondary underline underline-offset-8' : 'text-gray-100'}`}>Track Order</Link>
@@ -501,7 +503,7 @@ const Header = () => {
                             </div>
                         ) : (
                             <motion.div whileTap={{ scale: 0.95 }}>
-                                <Link to="/login" className="text-sm font-bold tracking-tight hover:text-secondary transition text-white">LOGIN</Link>
+                                <Link to="/login" className="text-sm font-bold tracking-tight hover:text-secondary transition text-white">{text('loginLabel')}</Link>
                             </motion.div>
                         )}
                     </div>

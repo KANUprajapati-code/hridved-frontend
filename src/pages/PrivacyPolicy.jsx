@@ -1,7 +1,9 @@
 import React from 'react';
 import { Shield, Lock, Eye, FileText } from 'lucide-react';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const PrivacyPolicy = () => {
+    const { text } = useSiteContent();
     return (
         <div className="min-h-screen bg-background pb-12">
             {/* Header */}
@@ -10,7 +12,7 @@ const PrivacyPolicy = () => {
                     <span className="rounded-full bg-[#F5F2EB] px-3 py-1 text-xs font-semibold text-primary">Your Trust & Data Privacy</span>
                     <span className="rounded-full bg-[#F4E3B2] px-3 py-1 text-xs font-semibold text-[#3B2A03]">Prantij Clinic • AYUSH GMP</span>
                 </div>
-                <h1 className="text-4xl md:text-5xl font-display text-[#111827] mb-3">Privacy Policy</h1>
+                <h1 className="text-4xl md:text-5xl font-display text-[#111827] mb-3">{text('privacyTitle')}</h1>
                 <p className="text-gray-600">Last updated: {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
                     <div className="rounded-2xl border border-[#E6E1D5] bg-white p-5"><Lock className="text-primary mb-3" size={20} /><h2 className="text-lg mb-2">Encrypted Payments</h2><p className="text-sm text-gray-600">UPI, card, and netbanking stay on 256-bit SSL checkout.</p></div>
@@ -24,7 +26,7 @@ const PrivacyPolicy = () => {
 
                     <div className="prose prose-lg text-gray-600 max-w-none">
                         <p className="lead text-xl text-gray-700 font-medium mb-8">
-                            At HRIDVED AYURVEDA, we are committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy outlines how we collect, use, and safeguard your data when you visit our website or purchase our Ayurvedic products.
+                            {text('privacyIntro')}
                         </p>
 
                         <div className="mb-8">

@@ -2,8 +2,10 @@ import React from 'react';
 import { FileText, Shield, AlertCircle, HelpCircle } from 'lucide-react';
 import AnimatedPage from '../components/AnimatedPage';
 import ScrollReveal from '../components/ScrollReveal';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const TermsAndConditions = () => {
+    const { text } = useSiteContent();
     return (
         <AnimatedPage>
             <div className="min-h-screen bg-background pb-12">
@@ -13,7 +15,7 @@ const TermsAndConditions = () => {
                         <span className="rounded-full bg-[#F5F2EB] px-3 py-1 text-xs font-semibold text-primary">Your Trust & Data Privacy</span>
                         <span className="rounded-full bg-[#F4E3B2] px-3 py-1 text-xs font-semibold text-[#3B2A03]">Prantij Clinic • AYUSH GMP</span>
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-display text-[#111827] mb-3">Terms and Conditions</h1>
+                    <h1 className="text-4xl md:text-5xl font-display text-[#111827] mb-3">{text('termsTitle')}</h1>
                     <p className="text-gray-600">Effective Date: {new Date().toLocaleDateString()}</p>
                 </div>
 

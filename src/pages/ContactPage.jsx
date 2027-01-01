@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import api from '../utils/api';
 import SEO from '../components/SEO';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const WHATSAPP_PHONE = '918980411390';
 
@@ -21,6 +22,7 @@ const INQUIRY_CATEGORIES = [
 ];
 
 const ContactPage = () => {
+    const { text } = useSiteContent();
     const [selectedCategory, setSelectedCategory] = useState('product');
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -90,10 +92,10 @@ const ContactPage = () => {
                         <Sparkles size={14} className="text-secondary" /> Dedicated Assistance
                     </div>
                     <h1 className="text-3xl sm:text-4xl font-display text-[#111827]">
-                        Customer Support & Wellness Desk
+                        {text('contactTitle')}
                     </h1>
                     <p className="text-xs sm:text-sm text-gray-600 mt-2 max-w-xl mx-auto">
-                        Whether you need guidance on Ayurvedic rasayanas, tracking support, or clinical advice, our dedicated team is here to assist.
+                        {text('contactSubtitle')}
                     </p>
                 </div>
 

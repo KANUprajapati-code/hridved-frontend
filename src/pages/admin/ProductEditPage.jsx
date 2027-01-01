@@ -16,6 +16,8 @@ const ProductEditPage = () => {
     const [sku, setSku] = useState('');
     const [packSize, setPackSize] = useState('');
     const [image, setImage] = useState('');
+    const [imageMobile, setImageMobile] = useState('');
+    const [imageDesktop, setImageDesktop] = useState('');
     const [brand, setBrand] = useState('');
     const [category, setCategory] = useState('');
     const [countInStock, setCountInStock] = useState(0);
@@ -54,6 +56,8 @@ const ProductEditPage = () => {
                 setSku(data.sku || '');
                 setPackSize(data.packSize || '');
                 setImage(data.image || '');
+                setImageMobile(data.imageMobile || '');
+                setImageDesktop(data.imageDesktop || '');
                 setBrand(data.brand || '');
                 setCategory(data.category || '');
                 setCountInStock(data.countInStock || 0);
@@ -176,6 +180,34 @@ const ProductEditPage = () => {
         }
     };
 
+    const uploadRatioImageHandler = async (e, target) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        setUploading(true);
+        try {
+            const compressedFile = await compressImage(file, {
+                quality: 0.75,
+                maxWidth: target === 'mobile' ? 1080 : 1600,
+            });
+            const formData = new FormData();
+            formData.append('image', compressedFile);
+
+            const { data } = await api.post('/upload', formData);
+            if (target === 'mobile') setImageMobile(data);
+            if (target === 'desktop') {
+                setImageDesktop(data);
+                if (!image) setImage(data);
+            }
+            setUploading(false);
+            if (addToast) addToast(`${target === 'mobile' ? 'Mobile' : 'PC'} image uploaded successfully`, 'success');
+        } catch (error) {
+            console.error('Ratio image upload failed:', error);
+            alert('Image upload failed. If the image is very large, try a smaller one.');
+            setUploading(false);
+        }
+    };
+
     const uploadMultipleHandler = async (e) => {
         const files = Array.from(e.target.files);
         if (files.length === 0) return;
@@ -224,7 +256,9 @@ const ProductEditPage = () => {
                 mrp: Number(mrp) || Number(price) || 0,
                 sku,
                 packSize,
-                image,
+                image: imageDesktop || imageMobile || image,
+                imageMobile,
+                imageDesktop,
                 brand,
                 category,
                 description,
@@ -652,6 +686,53 @@ const ProductEditPage = () => {
                                     <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
                                         <Check size={14} /> Image Attached
                                     </span>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="rounded-xl border border-gray-200 p-4">
+                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Mobile Image (1:1 / 4:5)</label>
+                                <input
+                                    type="text"
+                                    className="w-full border border-gray-200 p-3 rounded-xl focus:outline-none focus:border-primary text-sm font-medium mb-2"
+                                    value={imageMobile}
+                                    onChange={(e) => setImageMobile(e.target.value)}
+                                    placeholder="Mobile ratio image URL"
+                                />
+                                <input
+                                    type="file"
+                                    id="image-mobile-file"
+                                    className="hidden"
+                                    onChange={(e) => uploadRatioImageHandler(e, 'mobile')}
+                                />
+                                <label htmlFor="image-mobile-file" className="cursor-pointer bg-gray-100 hover:bg-gray-200 py-2.5 px-4 rounded-xl border border-gray-200 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-colors">
+                                    <Upload size={15} /> Upload Mobile Image
+                                </label>
+                                {imageMobile && (
+                                    <img src={imageMobile} alt="Mobile product preview" className="mt-3 h-28 w-28 object-contain rounded-lg border bg-white" />
+                                )}
+                            </div>
+                            <div className="rounded-xl border border-gray-200 p-4">
+                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">PC Image (1:1 square)</label>
+                                <input
+                                    type="text"
+                                    className="w-full border border-gray-200 p-3 rounded-xl focus:outline-none focus:border-primary text-sm font-medium mb-2"
+                                    value={imageDesktop}
+                                    onChange={(e) => setImageDesktop(e.target.value)}
+                                    placeholder="Desktop ratio image URL"
+                                />
+                                <input
+                                    type="file"
+                                    id="image-desktop-file"
+                                    className="hidden"
+                                    onChange={(e) => uploadRatioImageHandler(e, 'desktop')}
+                                />
+                                <label htmlFor="image-desktop-file" className="cursor-pointer bg-gray-100 hover:bg-gray-200 py-2.5 px-4 rounded-xl border border-gray-200 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-colors">
+                                    <Upload size={15} /> Upload PC Image
+                                </label>
+                                {imageDesktop && (
+                                    <img src={imageDesktop} alt="PC product preview" className="mt-3 h-28 w-28 object-contain rounded-lg border bg-white" />
                                 )}
                             </div>
                         </div>

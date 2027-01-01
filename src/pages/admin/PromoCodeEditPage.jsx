@@ -16,10 +16,22 @@ const PromoCodeEditPage = () => {
         type: 'percentage',
         expiryDate: '',
         minOrderAmount: 0,
-        isActive: true
+        isActive: true,
+        productScope: [],
     });
+    const [products, setProducts] = useState([]);
 
     useEffect(() => {
+        const fetchProducts = async () => {
+            try {
+                const { data } = await api.get('/products?pageSize=100');
+                setProducts(Array.isArray(data?.products) ? data.products : (Array.isArray(data) ? data : []));
+            } catch (error) {
+                console.error('Error fetching products for promo scope:', error);
+            }
+        };
+        fetchProducts();
+
         if (isEdit) {
             const fetchCoupon = async () => {
                 try {
@@ -32,7 +44,8 @@ const PromoCodeEditPage = () => {
                             type: coupon.type,
                             expiryDate: coupon.expiryDate.split('T')[0],
                             minOrderAmount: coupon.minOrderAmount,
-                            isActive: coupon.isActive
+                            isActive: coupon.isActive,
+                            productScope: Array.isArray(coupon.productScope) ? coupon.productScope.map(String) : [],
                         });
                     }
                     setLoading(false);
@@ -163,6 +176,37 @@ const PromoCodeEditPage = () => {
                                 className="w-full border border-gray-200 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition"
                                 min="0"
                             />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-bold text-gray-700 mb-2">Apply to specific products</label>
+                        <p className="text-xs text-gray-500 mb-3">Leave empty to apply this promo code to the whole cart. Select one product to make a single-product promo.</p>
+                        <div className="max-h-56 overflow-y-auto rounded-lg border border-gray-200 divide-y">
+                            {products.map((product) => {
+                                const checked = formData.productScope.includes(String(product._id));
+                                return (
+                                    <label key={product._id} className="flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-gray-50">
+                                        <input
+                                            type="checkbox"
+                                            checked={checked}
+                                            onChange={() => {
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    productScope: checked
+                                                        ? prev.productScope.filter((id) => id !== String(product._id))
+                                                        : [...prev.productScope, String(product._id)],
+                                                }));
+                                            }}
+                                            className="w-4 h-4 accent-primary"
+                                        />
+                                        <span className="truncate">{product.name}</span>
+                                    </label>
+                                );
+                            })}
+                            {products.length === 0 && (
+                                <p className="px-3 py-4 text-sm text-gray-400">No products loaded yet.</p>
+                            )}
                         </div>
                     </div>
 

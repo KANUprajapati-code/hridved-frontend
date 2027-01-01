@@ -26,8 +26,6 @@ import {
     Baby,
     BadgeCheck,
     Banknote,
-    GraduationCap,
-    HeartHandshake,
     Store,
     ShoppingBag,
     Pill,
@@ -43,6 +41,7 @@ import AyurvedicWave from '../components/AyurvedicWave';
 import Suvarnaprashan3DStory from '../components/Suvarnaprashan3DStory';
 import SEO from '../components/SEO';
 import { useCart } from '../context/CartContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import { useFlyingElement } from '../hooks/useFlyingElement';
 import { trackLeadEvent } from '../utils/tracking';
 import { prefetchProductDetail, seedProductPreview, readCachedJson, readCachedProductList, readCachedArray, asProductList, asArray } from '../utils/productCache';
@@ -115,41 +114,6 @@ const FALLBACK_CONCERN_CATEGORIES = [
     { name: 'Hair Care', image: '/images/stitch/image_4.png', alt: 'Hair Care Oil' },
     { name: 'Immunity', image: '/images/stitch/image_3.png', alt: 'Immunity & Vitality' },
     { name: 'Skin Care', image: '/images/stitch/skin_care.png', alt: 'Skin Care Elixirs' },
-];
-
-const AGE_STAGES = [
-    {
-        badge: '0–2 Years',
-        title: 'Infants & Toddlers',
-        description: 'Gentle Suvarnaprashan drops, colic comfort & baby massage oils.',
-        cta: 'View 6 formulations',
-        to: '/shop?category=Child%20care',
-        icon: 'baby',
-    },
-    {
-        badge: '2–5 Years',
-        title: 'Early Childhood',
-        description: 'Seasonal immunity shield, appetite support & daily digestion care.',
-        cta: 'View 9 formulations',
-        to: '/shop?category=Child%20care',
-        icon: 'child',
-    },
-    {
-        badge: '5–15 Years',
-        title: 'School & Teens',
-        description: 'Brahmi memory & focus rituals, bone strength & active stamina.',
-        cta: 'View 7 formulations',
-        to: '/shop?category=Immunity',
-        icon: 'school',
-    },
-    {
-        badge: 'Adults & Parents',
-        title: 'Hair, Skin & Vitality',
-        description: 'Keshya hair oil, Kumkumadi saffron glow & Tibet Shilajit resin.',
-        cta: 'View 11 formulations',
-        to: '/shop',
-        icon: 'adults',
-    },
 ];
 
 const VAIDYA_CONCERNS = [
@@ -232,6 +196,7 @@ const isDirectVideoFile = (url) => Boolean(url && /\.(mp4|mov|webm)(?:\?|$)/i.te
 
 const HomePage = () => {
     const { addToCart, openCartDrawer, isCartDrawerOpen, shippingConfig } = useCart();
+    const { text } = useSiteContent();
     const { animateAddToCart } = useFlyingElement();
     const lenisRef = useRef(null);
 
@@ -332,6 +297,19 @@ const HomePage = () => {
         if (!img || typeof img !== 'string') return '/images/stitch/image_2.png';
         if (img.startsWith('/images/stitch/') || img.startsWith('data:')) return img;
         return getImageUrl(img);
+    };
+
+    const toStorePath = (link, fallback = '/shop') => {
+        if (!link || typeof link !== 'string') return fallback;
+        try {
+            if (link.startsWith('http')) {
+                const url = new URL(link);
+                return `${url.pathname}${url.search}` || fallback;
+            }
+        } catch {
+            return fallback;
+        }
+        return link;
     };
 
     const isYouTubeUrl = (url) => Boolean(url && (url.includes('youtube.com') || url.includes('youtu.be')));
@@ -551,6 +529,43 @@ const HomePage = () => {
     const freeShippingThreshold = Number(shippingConfig?.freeShippingThreshold) || 499;
     const isAlwaysFreeShipping = Boolean(shippingConfig?.isFreeShipping || Number(shippingConfig?.shippingFee) === 0);
     const shippingLabel = isAlwaysFreeShipping ? 'Free Pan-India Shipping' : `Free Shipping ₹${freeShippingThreshold}+`;
+
+    const heroSlideCopy = [0, 1, 2].map((index) => {
+        const cms = [content?.hero, content?.hero2, content?.hero3][index] || {};
+        const fallbacks = [
+            {
+                title: 'Pure, Small-Batch Ayurveda for Your Family.',
+                subtitle: 'Prepared fresh at our Prantij clinic using classical Vedic methods — trusted by 25,000+ Indian households for daily immunity, hair, and skin care.',
+                ctaText: 'Shop Formulations',
+                ctaLink: '/shop',
+                image: '/images/stitch/image_1.png',
+            },
+            {
+                title: 'Gentle Daily Immunity for Growing Kids.',
+                subtitle: 'Pure Suvarnaprashan Drops prepared with 24K Swarna Bhasma, Brahmi, and Kashmiri Saffron in Gir cow ghee.',
+                ctaText: 'Shop Suvarnaprashan',
+                ctaLink: `/product/${suvarnaprashanDrop._id}`,
+                image: '/images/stitch/image_2.png',
+            },
+            {
+                title: 'Honest Care for Every Generation.',
+                subtitle: 'Lab-purified Tibet Shilajit Resin & Keshya Hair Care with free pan-India Cash on Delivery.',
+                ctaText: 'Explore Formulations',
+                ctaLink: '/shop',
+                image: '/images/stitch/image_3.png',
+            },
+        ][index];
+        const desktopImage = cms.image ? resolveSrc(cms.image) : fallbacks.image;
+        const mobileImage = (cms.imageMobile || cms.image1) ? resolveSrc(cms.imageMobile || cms.image1) : desktopImage;
+        return {
+            title: cms.title || fallbacks.title,
+            subtitle: cms.subtitle || fallbacks.subtitle,
+            ctaText: cms.ctaText || fallbacks.ctaText,
+            ctaLink: toStorePath(cms.ctaLink, fallbacks.ctaLink),
+            desktopImage,
+            mobileImage,
+        };
+    });
 
     const valueCombos = [
         {
@@ -797,14 +812,14 @@ const HomePage = () => {
         const dbStats = content?.communityStats?.items;
         if (Array.isArray(dbStats) && dbStats.length >= 3) {
             return dbStats.slice(0, 3).map((s, idx) => ({
-                count: s.count || s.value || ['25,000+', '120+', '68,500+'][idx],
-                label: s.label || s.title || ['Indian Families', 'Partner Vaidyas', 'Bottles Delivered'][idx],
+                count: s.count || s.value || s.title || ['25,000+', '5000+', '68,500+'][idx],
+                label: s.label || s.badge || ['Indian Families', 'Doctors Connected', 'Bottles Delivered'][idx],
                 sub: s.sub || s.description || ['Served across 28+ states', 'Certified B.A.M.S. doctors', 'Ayush GMP lab-tested batches'][idx],
             }));
         }
         return [
             { count: '25,000+', label: 'Indian Families', sub: 'Served across 28+ states' },
-            { count: '120+', label: 'Partner Vaidyas', sub: 'Certified B.A.M.S. doctors' },
+            { count: '5000+', label: 'Doctors Connected', sub: 'Certified B.A.M.S. doctors' },
             { count: '68,500+', label: 'Bottles Delivered', sub: 'Ayush GMP lab-tested batches' },
         ];
     })();
@@ -949,19 +964,21 @@ const HomePage = () => {
                             {heroSlide === 0 && (
                                 <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center min-h-[430px] lg:min-h-[500px] animate-fade-in">
                                     <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 pb-14 lg:pb-14 flex flex-col items-start gap-4 sm:gap-5">
+                                        {!content?.hero?.title && (
                                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">
                                             <BadgeCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                                             <span className="font-label text-[11px] sm:text-label-sm tracking-wide">
                                                 PRANTIJ CLINIC · EST. 2020 · AYUSH GMP
                                             </span>
                                         </div>
+                                        )}
 
                                         <h1 className="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface text-balance">
-                                            Pure, Small-Batch Ayurveda for Your Family.
+                                            {heroSlideCopy[0].title}
                                         </h1>
 
                                         <p className="font-body text-body-md sm:text-body-lg text-light-on-surface-variant text-pretty max-w-xl">
-                                            Prepared fresh at our Prantij clinic using classical Vedic methods — trusted by 25,000+ Indian households for daily immunity, hair, and skin care.
+                                            {heroSlideCopy[0].subtitle}
                                         </p>
 
                                         <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-light-on-surface">
@@ -978,10 +995,10 @@ const HomePage = () => {
 
                                         <div className="flex flex-wrap items-center gap-3 pt-1 w-full sm:w-auto">
                                             <Link
-                                                to="/shop"
+                                                to={heroSlideCopy[0].ctaLink}
                                                 className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150 shadow-sm"
                                             >
-                                                <span>Shop Formulations</span>
+                                                <span>{heroSlideCopy[0].ctaText}</span>
                                             </Link>
                                             <a
                                                 href="#consultation"
@@ -991,7 +1008,7 @@ const HomePage = () => {
                                                 }}
                                                 className="inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-surface-container transition-colors duration-150"
                                             >
-                                                <span>Talk to Vaidya</span>
+                                                <span>{text('homeTalkCta')}</span>
                                             </a>
                                         </div>
 
@@ -1007,11 +1024,14 @@ const HomePage = () => {
 
                                     <div className="lg:col-span-5 relative flex items-center justify-center px-6 pb-14 lg:p-8 lg:pl-0">
                                         <div className="relative w-full max-w-[360px] sm:max-w-[380px] aspect-[4/5] rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
-                                            <img
-                                                src="/images/stitch/image_1.png"
-                                                alt="A Mother's Love, Ayurveda's Wisdom — Hridved Suvarnaprashan 24K Gold Ayurvedic Drops"
-                                                className="w-full h-full object-contain"
-                                            />
+                                            <picture>
+                                                <source media="(max-width: 1023px)" srcSet={heroSlideCopy[0].mobileImage} />
+                                                <img
+                                                    src={heroSlideCopy[0].desktopImage}
+                                                    alt={heroSlideCopy[0].title}
+                                                    className="w-full h-full object-contain"
+                                                />
+                                            </picture>
                                             <Link
                                                 to={`/product/${suvarnaprashanDrop._id}`}
                                                 onMouseEnter={() => prefetchProductDetail(suvarnaprashanDrop._id, suvarnaprashanDrop)}
@@ -1038,40 +1058,45 @@ const HomePage = () => {
                             {heroSlide === 1 && (
                                 <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center min-h-[430px] lg:min-h-[500px] animate-fade-in">
                                     <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 pb-14 lg:pb-14 flex flex-col items-start gap-4 sm:gap-5">
+                                        {!content?.hero2?.title && (
                                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">
                                             <Baby className="w-4 h-4 shrink-0" aria-hidden="true" />
                                             <span className="font-label text-[11px] sm:text-label-sm">
                                                 CHILD IMMUNITY · AGES 0–16
                                             </span>
                                         </div>
+                                        )}
 
                                         <h2 className="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface text-balance">
-                                            Gentle Daily Immunity for Growing Kids.
+                                            {heroSlideCopy[1].title}
                                         </h2>
 
                                         <p className="font-body text-body-md sm:text-body-lg text-light-on-surface-variant text-pretty max-w-xl">
-                                            Pure Suvarnaprashan Drops prepared with 24K Swarna Bhasma, Brahmi, and Kashmiri Saffron in Gir cow ghee.
+                                            {heroSlideCopy[1].subtitle}
                                         </p>
 
                                         <div className="flex flex-wrap items-center gap-3 pt-1">
                                             <Link
-                                                to={`/product/${suvarnaprashanDrop._id}`}
+                                                to={heroSlideCopy[1].ctaLink}
                                                 onMouseEnter={() => prefetchProductDetail(suvarnaprashanDrop._id, suvarnaprashanDrop)}
                                                 onClick={() => seedProductPreview(suvarnaprashanDrop)}
                                                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150 shadow-sm"
                                             >
-                                                <span>Shop Suvarnaprashan</span>
+                                                <span>{heroSlideCopy[1].ctaText}</span>
                                             </Link>
                                         </div>
                                     </div>
 
                                     <div className="lg:col-span-5 relative flex items-center justify-center px-6 pb-14 lg:p-8 lg:pl-0">
                                         <div className="relative w-full max-w-[360px] sm:max-w-[400px] aspect-square rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
-                                            <img
-                                                src="/images/stitch/image_2.png"
-                                                alt="HRIDVED Suvarnaprashan Drop 15ml"
-                                                className="w-full h-full object-contain"
-                                            />
+                                            <picture>
+                                                <source media="(max-width: 1023px)" srcSet={heroSlideCopy[1].mobileImage} />
+                                                <img
+                                                    src={heroSlideCopy[1].desktopImage}
+                                                    alt={heroSlideCopy[1].title}
+                                                    className="w-full h-full object-contain"
+                                                />
+                                            </picture>
                                         </div>
                                     </div>
                                 </div>
@@ -1080,38 +1105,43 @@ const HomePage = () => {
                             {heroSlide === 2 && (
                                 <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center min-h-[430px] lg:min-h-[500px] animate-fade-in">
                                     <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 pb-14 lg:pb-14 flex flex-col items-start gap-4 sm:gap-5">
+                                        {!content?.hero3?.title && (
                                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">
                                             <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
                                             <span className="font-label text-[11px] sm:text-label-sm">
                                                 DAILY VITALITY · PURE HIMALAYAN RESIN
                                             </span>
                                         </div>
+                                        )}
 
                                         <h2 className="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface text-balance">
-                                            Honest Care for Every Generation.
+                                            {heroSlideCopy[2].title}
                                         </h2>
 
                                         <p className="font-body text-body-md sm:text-body-lg text-light-on-surface-variant text-pretty max-w-xl">
-                                            Lab-purified Tibet Shilajit Resin &amp; Keshya Hair Care with free pan-India Cash on Delivery.
+                                            {heroSlideCopy[2].subtitle}
                                         </p>
 
                                         <div className="flex flex-wrap items-center gap-3 pt-1">
                                             <Link
-                                                to="/shop"
+                                                to={heroSlideCopy[2].ctaLink}
                                                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150 shadow-sm"
                                             >
-                                                <span>Explore Formulations</span>
+                                                <span>{heroSlideCopy[2].ctaText}</span>
                                             </Link>
                                         </div>
                                     </div>
 
                                     <div className="lg:col-span-5 relative flex items-center justify-center px-6 pb-14 lg:p-8 lg:pl-0">
                                         <div className="relative w-full max-w-[360px] sm:max-w-[400px] aspect-square rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
-                                            <img
-                                                src={shilajitResin._id === '6af1b08b74469a7580a31a1a' && shilajitResin.image?.startsWith('http') ? getImageUrl(shilajitResin.image) : '/images/stitch/image_3.png'}
-                                                alt="HRIDVED Tibet Shilajit Resin 25g"
-                                                className="w-full h-full object-contain"
-                                            />
+                                            <picture>
+                                                <source media="(max-width: 1023px)" srcSet={heroSlideCopy[2].mobileImage} />
+                                                <img
+                                                    src={heroSlideCopy[2].desktopImage}
+                                                    alt={heroSlideCopy[2].title}
+                                                    className="w-full h-full object-contain"
+                                                />
+                                            </picture>
                                         </div>
                                     </div>
                                 </div>
@@ -1243,103 +1273,40 @@ const HomePage = () => {
                         </div>
                     </section>
 
-                    {/* 3B. INTERACTIVE SCROLL-DRIVEN 3D VIDEO STORY (Bottle Opens -> Drop -> Maa Ritual -> Immunity Rises) */}
-                    <Suvarnaprashan3DStory
-                        product={suvarnaprashanDrop}
-                        onAddToCart={(e, prod) => handleAddProduct(e, prod)}
-                    />
-
-                    {/* 4. SHOP BY CONCERN (Image-First 4-Category Strip) */}
+                    {/* 4. SHOP BY CONCERN (compact circular categories) */}
                     <ScrollReveal>
-                        <section id="shop" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-                            <div className="flex items-end justify-between gap-4 mb-6">
-                                <h2 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface">
-                                    Shop by Concern
+                        <section id="shop" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+                            <div className="flex items-end justify-between gap-4 mb-4">
+                                <h2 className="font-headline text-xl sm:text-headline-md text-light-on-surface">
+                                    {text('homeConcernTitle')}
                                 </h2>
                                 <Link
                                     to="/shop"
                                     className="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-1 shrink-0"
                                 >
-                                    <span>View All</span>
+                                    <span>{text('homeConcernCta')}</span>
                                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                                 </Link>
                             </div>
 
-                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-stretch">
+                            <div className="flex gap-4 overflow-x-auto pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible">
                                 {displayCategories.map((cat) => (
                                     <Link
                                         key={cat._id || cat.name}
                                         to={`/shop?category=${encodeURIComponent(cat.name)}`}
-                                        className="group rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant flex flex-col hover:border-light-primary transition-colors duration-150"
+                                        className="group flex min-w-[84px] flex-col items-center gap-2 lg:min-w-0"
                                     >
-                                        <div className="aspect-square w-full overflow-hidden bg-light-surface-container">
+                                        <div className="h-16 w-16 overflow-hidden rounded-full border border-light-outline-variant bg-light-surface-container sm:h-20 sm:w-20">
                                             <img
                                                 src={cat.image}
                                                 alt={cat.alt || cat.name}
                                                 loading="lazy"
-                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                                             />
                                         </div>
-                                        <div className="px-3.5 sm:px-4 py-3 sm:py-3.5 flex items-center justify-between gap-2 bg-light-surface-container-lowest">
-                                            <h3 className="font-headline text-lg sm:text-headline-md text-light-on-surface truncate">
-                                                {cat.name}
-                                            </h3>
-                                            <ArrowRight className="w-5 h-5 text-light-primary shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                                        </div>
-                                    </Link>
-                                ))}
-                            </div>
-                        </section>
-                    </ScrollReveal>
-
-                    {/* 5. SHOP BY AGE & FAMILY STAGE */}
-                    <ScrollReveal delay={0.05}>
-                        <section id="shop-by-age" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 scroll-mt-24">
-                            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-                                <div className="flex flex-col gap-1">
-                                    <span className="font-label text-label-sm text-light-secondary uppercase tracking-wider">
-                                        Tailored by Life Stage
-                                    </span>
-                                    <h2 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface">
-                                        Shop by Age &amp; Family Stage
-                                    </h2>
-                                </div>
-                                <Link
-                                    to="/shop"
-                                    className="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-1"
-                                >
-                                    <span>Explore All Stages</span>
-                                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                                </Link>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                                {AGE_STAGES.map((stage) => (
-                                    <Link
-                                        key={stage.title}
-                                        to={stage.to}
-                                        className="group rounded-xl bg-light-surface-container-low border border-light-outline-variant p-5 flex flex-col justify-between gap-3 hover:border-light-primary hover:bg-light-surface-container-lowest transition-colors duration-150"
-                                    >
-                                        <div className="flex items-center justify-between gap-3">
-                                            <span className="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
-                                                {stage.badge}
-                                            </span>
-                                            {stage.icon === 'baby' && <Baby className="w-6 h-6 text-light-primary shrink-0" aria-hidden="true" />}
-                                            {stage.icon === 'child' && <HeartHandshake className="w-6 h-6 text-light-primary shrink-0" aria-hidden="true" />}
-                                            {stage.icon === 'school' && <GraduationCap className="w-6 h-6 text-light-primary shrink-0" aria-hidden="true" />}
-                                            {stage.icon === 'adults' && <Users className="w-6 h-6 text-light-primary shrink-0" aria-hidden="true" />}
-                                        </div>
-                                        <div className="flex flex-col gap-1">
-                                            <h3 className="font-headline text-xl sm:text-headline-md text-light-on-surface">
-                                                {stage.title}
-                                            </h3>
-                                            <p className="font-body text-body-sm text-light-on-surface-variant">
-                                                {stage.description}
-                                            </p>
-                                        </div>
-                                        <span className="inline-flex items-center gap-1 font-label text-label-md text-light-primary group-hover:translate-x-0.5 transition-transform">
-                                            {stage.cta} <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                                        </span>
+                                        <h3 className="max-w-[92px] truncate text-center font-label text-[12px] leading-4 text-light-on-surface sm:text-label-md">
+                                            {cat.name}
+                                        </h3>
                                     </Link>
                                 ))}
                             </div>
@@ -1351,13 +1318,13 @@ const HomePage = () => {
                         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
                             <div className="flex items-end justify-between gap-4 mb-6">
                                 <h2 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface">
-                                    Loved by Families
+                                    {text('homeProductsTitle')}
                                 </h2>
                                 <Link
                                     to="/shop"
                                     className="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-1 shrink-0"
                                 >
-                                    <span>All Products</span>
+                                    <span>{text('homeProductsCta')}</span>
                                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                                 </Link>
                             </div>
@@ -1391,7 +1358,7 @@ const HomePage = () => {
                                                 >
                                                     <img
                                                         id={imgId}
-                                                        src={resolveSrc(product.image)}
+                                                        src={resolveSrc(product.imageMobile || product.imageDesktop || product.image)}
                                                         alt={product.name}
                                                         loading="lazy"
                                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -1480,12 +1447,41 @@ const HomePage = () => {
                         </section>
                     </ScrollReveal>
 
+                    {/* Mobile double-row image section */}
+                    <section className="lg:hidden max-w-7xl mx-auto px-4 pb-8" aria-label="Featured formulation photos">
+                        <div className="grid grid-cols-2 gap-3">
+                            {displayBestsellers.slice(0, 4).map((product) => (
+                                <Link
+                                    key={`mobile-grid-${product._id}`}
+                                    to={`/product/${product._id}`}
+                                    onClick={() => seedProductPreview(product)}
+                                    className="overflow-hidden rounded-xl border border-light-outline-variant bg-white"
+                                >
+                                    <img
+                                        src={resolveSrc(product.imageMobile || product.image)}
+                                        alt={product.name}
+                                        loading="lazy"
+                                        className="aspect-square w-full object-contain bg-white"
+                                    />
+                                    <p className="truncate px-2.5 py-2 font-label text-[12px] text-light-on-surface">
+                                        {product.shortName || product.name}
+                                    </p>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+
+                    <Suvarnaprashan3DStory
+                        product={suvarnaprashanDrop}
+                        onAddToCart={(e, prod) => handleAddProduct(e, prod)}
+                    />
+
                     {/* 7. FAMILY VALUE COMBOS */}
                     <ScrollReveal delay={0.05}>
                         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
                             <div className="flex items-end justify-between gap-4 mb-6">
                                 <h2 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface">
-                                    Family Value Combos
+                                    {text('homeCombosTitle')}
                                 </h2>
                             </div>
 
@@ -2343,7 +2339,7 @@ const HomePage = () => {
                     <ScrollReveal>
                         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
                             <h2 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface text-center mb-8">
-                                Questions Families Often Ask
+                                {text('homeFaqTitle')}
                             </h2>
                             <div className="flex flex-col gap-3">
                                 {displayFaqs.map((faq, idx) => {

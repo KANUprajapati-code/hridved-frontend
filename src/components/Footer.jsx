@@ -1,5 +1,6 @@
 import { Facebook, Instagram, Twitter, Mail, Phone, MapPin } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const PaymentStrip = () => (
     <div className="container mx-auto mt-8 border-t border-white/10 px-4 sm:px-6 pt-4 text-xs text-white/70 flex flex-wrap items-center justify-center gap-2">
@@ -14,6 +15,9 @@ const PaymentStrip = () => (
 const Footer = () => {
     const location = useLocation();
     const isHome = location.pathname === '/';
+    const { text } = useSiteContent();
+    const phone1Digits = text('footerPhone1').replace(/\D/g, '');
+    const phone2Digits = text('footerPhone2').replace(/\D/g, '');
 
     if (!isHome) {
         return (
@@ -22,12 +26,12 @@ const Footer = () => {
                     <div className="space-y-6">
                         <img src="/logo-asset4.png" alt="HRIDVED AYURVEDA" className="h-14 w-auto object-contain" />
                         <p className="text-gray-300 text-sm font-light leading-relaxed">
-                            1st Floor, Girishbhai Hospital Complex, Prantij, Gujarat — 383205. Authentic Ayurvedic formulations since 2020.
+                            {text('footerAddress')}
                         </p>
-                        <p className="text-sm text-white/80 leading-relaxed">Ayush GMP Certified • Cruelty Free • Lab Tested Purity</p>
+                        <p className="text-sm text-white/80 leading-relaxed">{text('footerPromise')}</p>
                         <div className="flex space-x-3 pt-2">
                             <a
-                                href="https://facebook.com"
+                                href={text('facebookUrl')}
                                 target="_blank"
                                 rel="noreferrer"
                                 aria-label="HRIDVED on Facebook"
@@ -36,7 +40,7 @@ const Footer = () => {
                                 <Facebook size={18} />
                             </a>
                             <a
-                                href="https://instagram.com"
+                                href={text('instagramUrl')}
                                 target="_blank"
                                 rel="noreferrer"
                                 aria-label="HRIDVED on Instagram"
@@ -45,7 +49,7 @@ const Footer = () => {
                                 <Instagram size={18} />
                             </a>
                             <a
-                                href="https://twitter.com"
+                                href={text('twitterUrl')}
                                 target="_blank"
                                 rel="noreferrer"
                                 aria-label="HRIDVED on Twitter"
@@ -104,7 +108,7 @@ const Footer = () => {
 
                     <div>
                         <h3 className="text-sm font-black uppercase tracking-wider text-secondary mb-6 relative">
-                            Get In Touch
+                            {text('footerContact')}
                             <span className="absolute bottom-[-8px] left-0 w-8 h-0.5 bg-secondary"></span>
                         </h3>
                         <div className="space-y-4">
@@ -116,18 +120,18 @@ const Footer = () => {
                                     <p className="text-[9px] text-gray-400 uppercase font-bold tracking-wider leading-none mb-1">Phone & WhatsApp</p>
                                     <div className="flex flex-col gap-0.5">
                                         <a
-                                            href="https://wa.me/918980411390"
+                                            href={`https://wa.me/${phone1Digits}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-xs font-bold text-gray-200 hover:text-secondary transition-colors"
                                         >
-                                            +91 89804 11390
+                                            {text('footerPhone1')}
                                         </a>
                                         <a
-                                            href="tel:+917990934095"
+                                            href={`tel:+${phone2Digits}`}
                                             className="text-xs font-medium text-gray-300 hover:text-secondary transition-colors"
                                         >
-                                            +91 79909 34095
+                                            {text('footerPhone2')}
                                         </a>
                                     </div>
                                 </div>
@@ -139,10 +143,10 @@ const Footer = () => {
                                 <div className="min-w-0">
                                     <p className="text-[9px] text-gray-400 uppercase font-bold tracking-wider leading-none mb-1">Email</p>
                                     <a
-                                        href="mailto:hridved.customercare@gmail.com"
+                                        href={`mailto:${text('footerEmail')}`}
                                         className="text-xs font-bold text-gray-200 hover:text-secondary transition-colors break-all sm:break-normal"
                                     >
-                                        hridved.customercare@gmail.com
+                                        {text('footerEmail')}
                                     </a>
                                 </div>
                             </div>
@@ -162,7 +166,7 @@ const Footer = () => {
                 <PaymentStrip />
 
                 <div className="border-t border-white/5 mt-8 pt-6 text-center text-xs text-gray-400 tracking-wide">
-                    <p>&copy; {new Date().getFullYear()} HRIDVED AYURVEDA. All rights reserved.</p>
+                    <p>&copy; {new Date().getFullYear()} {text('footerCopyright')}</p>
                 </div>
             </footer>
         );
@@ -176,12 +180,11 @@ const Footer = () => {
                 <div className="space-y-6">
                     <img src="/logo-asset4.png" alt="HRIDVED AYURVEDA" className="h-14 w-auto object-contain" />
                     <p className="text-gray-300 text-sm font-light leading-relaxed">
-                        Authentic Ayurvedic medicines and treatments since 2020.
-                        Bringing the wisdom of Ayurveda to the modern world.
+                        {text('footerBlurb')}
                     </p>
                     <div className="flex space-x-3 pt-2">
                         <a 
-                            href="https://facebook.com" 
+                            href={text('facebookUrl')} 
                             target="_blank" 
                             rel="noreferrer" 
                             aria-label="HRIDVED on Facebook"
@@ -190,7 +193,7 @@ const Footer = () => {
                             <Facebook size={18} />
                         </a>
                         <a 
-                            href="https://instagram.com" 
+                            href={text('instagramUrl')} 
                             target="_blank" 
                             rel="noreferrer" 
                             aria-label="HRIDVED on Instagram"
@@ -199,7 +202,7 @@ const Footer = () => {
                             <Instagram size={18} />
                         </a>
                         <a 
-                            href="https://twitter.com" 
+                            href={text('twitterUrl')} 
                             target="_blank" 
                             rel="noreferrer" 
                             aria-label="HRIDVED on Twitter"
@@ -213,7 +216,7 @@ const Footer = () => {
                 {/* Quick Links */}
                 <div>
                     <h3 className="text-sm font-black uppercase tracking-wider text-secondary mb-6 relative">
-                        Quick Links
+                        {text('footerQuickLinks')}
                         <span className="absolute bottom-[-8px] left-0 w-8 h-0.5 bg-secondary"></span>
                     </h3>
                     <nav aria-label="Footer Quick Links">
@@ -241,7 +244,7 @@ const Footer = () => {
                 {/* Support & Legal Links */}
                 <div>
                     <h3 className="text-sm font-black uppercase tracking-wider text-secondary mb-6 relative">
-                        Support & Legal
+                        {text('footerSupport')}
                         <span className="absolute bottom-[-8px] left-0 w-8 h-0.5 bg-secondary"></span>
                     </h3>
                     <nav aria-label="Footer Support and Legal Links">
@@ -281,7 +284,7 @@ const Footer = () => {
                 {/* Get in Touch Section */}
                 <div>
                     <h3 className="text-sm font-black uppercase tracking-wider text-secondary mb-6 relative">
-                        Get In Touch
+                        {text('footerContact')}
                         <span className="absolute bottom-[-8px] left-0 w-8 h-0.5 bg-secondary"></span>
                     </h3>
                     
@@ -294,18 +297,18 @@ const Footer = () => {
                                 <p className="text-[9px] text-gray-400 uppercase font-bold tracking-wider leading-none mb-1">Phone & WhatsApp</p>
                                 <div className="flex flex-col gap-0.5">
                                     <a 
-                                        href="https://wa.me/918980411390" 
+                                        href={`https://wa.me/${phone1Digits}`} 
                                         target="_blank" 
                                         rel="noopener noreferrer" 
                                         className="text-xs font-bold text-gray-200 hover:text-secondary transition-colors"
                                     >
-                                        +91 89804 11390
+                                        {text('footerPhone1')}
                                     </a>
                                     <a 
-                                        href="tel:+917990934095" 
+                                        href={`tel:+${phone2Digits}`} 
                                         className="text-xs font-medium text-gray-300 hover:text-secondary transition-colors"
                                     >
-                                        +91 79909 34095
+                                        {text('footerPhone2')}
                                     </a>
                                 </div>
                             </div>
@@ -318,10 +321,10 @@ const Footer = () => {
                             <div className="min-w-0">
                                 <p className="text-[9px] text-gray-400 uppercase font-bold tracking-wider leading-none mb-1">Email</p>
                                 <a 
-                                    href="mailto:hridved.customercare@gmail.com"
+                                    href={`mailto:${text('footerEmail')}`}
                                     className="text-xs font-bold text-gray-200 hover:text-secondary transition-colors break-all sm:break-normal"
                                 >
-                                    hridved.customercare@gmail.com
+                                    {text('footerEmail')}
                                 </a>
                             </div>
                         </div>
@@ -341,7 +344,7 @@ const Footer = () => {
 
             {/* Copyright Note */}
             <div className="border-t border-white/5 mt-12 pt-6 text-center text-xs text-gray-400 tracking-wide">
-                <p>&copy; {new Date().getFullYear()} HRIDVED AYURVEDA. All rights reserved.</p>
+                <p>&copy; {new Date().getFullYear()} {text('footerCopyright')}</p>
             </div>
         </footer>
     );

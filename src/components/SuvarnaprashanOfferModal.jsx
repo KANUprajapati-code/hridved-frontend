@@ -6,6 +6,9 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { trackWebsiteEvent } from '../utils/websiteAnalytics';
 import { trackLeadEvent } from '../utils/tracking';
+import { useSiteContent } from '../context/SiteContentContext';
+import { isCopyEnabled } from '../utils/siteCopy';
+import { getImageUrl } from '../utils/api';
 
 const SUVARNA_PRODUCT = {
     _id: '69999d3f601a51e1407f45cc',
@@ -29,6 +32,16 @@ const SuvarnaprashanOfferModal = () => {
     const navigate = useNavigate();
     const { addToCart, openCartDrawer, shippingConfig } = useCart();
     const { addToast } = useToast() || {};
+    const { text } = useSiteContent();
+    const popupProduct = {
+        ...SUVARNA_PRODUCT,
+        _id: text('popupProductId') || SUVARNA_PRODUCT._id,
+        product: text('popupProductId') || SUVARNA_PRODUCT.product,
+        name: text('popupProductName') || SUVARNA_PRODUCT.name,
+        image: text('popupImage') || SUVARNA_PRODUCT.image,
+        price: Number(text('popupPrice')) || SUVARNA_PRODUCT.price,
+        mrp: Number(text('popupMrp')) || SUVARNA_PRODUCT.mrp,
+    };
 
     useEffect(() => {
         // Exclude admin and checkout routes
@@ -40,18 +53,22 @@ const SuvarnaprashanOfferModal = () => {
         }
 
         // Check if already dismissed in this browser session
+        if (!isCopyEnabled(text('popupEnabled'))) {
+            return;
+        }
+
         const hasSeen = sessionStorage.getItem('hridved_suvarna_popup_seen');
         if (!hasSeen) {
             const timer = setTimeout(() => {
                 setIsOpen(true);
                 trackWebsiteEvent('offer_modal_view', {
-                    product: SUVARNA_PRODUCT.name,
+                    product: popupProduct.name,
                 });
-            }, 1800);
+            }, Number(text('popupDelayMs')) || 1800);
 
             return () => clearTimeout(timer);
         }
-    }, [location.pathname]);
+    }, [location.pathname, popupProduct.name, text]);
 
     const handleClose = () => {
         setIsOpen(false);
@@ -60,8 +77,8 @@ const SuvarnaprashanOfferModal = () => {
 
     const handleAddToCart = async () => {
         setIsAdding(true);
-        addToCart(SUVARNA_PRODUCT, 1);
-        trackLeadEvent({ actionType: 'add_to_cart', product: SUVARNA_PRODUCT });
+        addToCart(popupProduct, 1);
+        trackLeadEvent({ actionType: 'add_to_cart', product: popupProduct });
 
         if (addToast) addToast('Suvarnaprashan Drops added to your bag!', 'success');
         handleClose();
@@ -74,8 +91,8 @@ const SuvarnaprashanOfferModal = () => {
 
     const handleBuyNow = async () => {
         setIsAdding(true);
-        addToCart(SUVARNA_PRODUCT, 1);
-        trackLeadEvent({ actionType: 'buy_now', product: SUVARNA_PRODUCT });
+        addToCart(popupProduct, 1);
+        trackLeadEvent({ actionType: 'buy_now', product: popupProduct });
 
         handleClose();
         navigate('/checkout/address');
@@ -113,7 +130,7 @@ const SuvarnaprashanOfferModal = () => {
                             <div className="flex items-center justify-center gap-2">
                                 <Sparkles size={16} className="text-secondary animate-pulse" />
                                 <span className="text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-secondary">
-                                    Classical Bal Sanskar
+                                    {text('popupBadge')}
                                 </span>
                                 <Sparkles size={16} className="text-secondary animate-pulse" />
                             </div>
@@ -121,7 +138,7 @@ const SuvarnaprashanOfferModal = () => {
                                 id="offer-modal-title"
                                 className="text-base sm:text-xl font-display font-black text-white mt-1"
                             >
-                                Hridved 24K Gold Suvarnaprashan Drops
+                                {text('popupTitle')}
                             </h2>
 
                             {/* Close Button */}
@@ -140,47 +157,47 @@ const SuvarnaprashanOfferModal = () => {
                                 {/* Product Image Card */}
                                 <div className="relative w-40 sm:w-48 shrink-0 aspect-square rounded-2xl bg-white p-1 border border-amber-200/60 shadow-sm flex items-center justify-center">
                                     <img
-                                        src={SUVARNA_PRODUCT.image}
-                                        alt={SUVARNA_PRODUCT.name}
+                                        src={getImageUrl(popupProduct.image)}
+                                        alt={popupProduct.name}
                                         className="w-full h-full object-contain hover:scale-105 transition-transform duration-300"
                                     />
                                     {/* 24K Gold Badge */}
                                     <div className="absolute -top-2.5 -left-2 bg-gradient-to-r from-secondary to-[#c59e2b] text-primary text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-md uppercase tracking-wider flex items-center gap-1">
-                                        <Sparkles size={11} /> 24K Gold Ash
+                                        <Sparkles size={11} /> {text('popupGoldBadge')}
                                     </div>
                                     {/* Ayush Certified Badge */}
                                     <div className="absolute -bottom-2 right-2 bg-emerald-800 text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-xs flex items-center gap-1">
                                         <ShieldCheck size={11} className="text-secondary" />
-                                        <span>100% Ayush Certified</span>
+                                        <span>{text('popupCertBadge')}</span>
                                     </div>
                                 </div>
 
                                 {/* Product Info & Pricing */}
                                 <div className="text-center sm:text-left flex-1">
                                     <div className="inline-block bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-md border border-emerald-200 mb-1.5">
-                                        👶 For Kids (0 - 16 Years)
+                                        {text('popupAgeLabel')}
                                     </div>
                                     <h3 className="text-sm sm:text-base font-bold text-gray-900 leading-snug">
-                                        Hridved 24K Gold Suvarnaprashan Drops (15ml)
+                                        {text('popupProductName')}
                                     </h3>
                                     <p className="text-[11px] sm:text-xs text-gray-500 mt-1.5 leading-relaxed">
-                                        Prepared with 24K Swarna Bhasma, Brahmi, Shankhpushpi, Desi Cow Ghee & Honey for memory, immunity, and healthy growth.
+                                        {text('popupDescription')}
                                     </p>
 
                                     {/* Price Breakdown */}
                                     <div className="mt-3 flex items-baseline justify-center sm:justify-start gap-2.5">
                                         <span className="text-2xl sm:text-3xl font-black text-primary font-sans">
-                                            ₹{SUVARNA_PRODUCT.price}
+                                            ₹{popupProduct.price}
                                         </span>
                                         <span className="text-xs sm:text-sm text-gray-400 line-through">
-                                            ₹{SUVARNA_PRODUCT.mrp}
+                                            ₹{popupProduct.mrp}
                                         </span>
                                         <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2.5 py-0.5 rounded-md">
-                                            Save ₹{SUVARNA_PRODUCT.mrp - SUVARNA_PRODUCT.price}
+                                            Save ₹{popupProduct.mrp - popupProduct.price}
                                         </span>
                                     </div>
                                     <p className="text-[10px] text-gray-500 font-medium mt-1">
-                                        {shippingConfig?.isFreeShipping || Number(shippingConfig?.shippingFee) === 0 || SUVARNA_PRODUCT.price >= (Number(shippingConfig?.freeShippingThreshold) || 999)
+                                        {shippingConfig?.isFreeShipping || Number(shippingConfig?.shippingFee) === 0 || popupProduct.price >= (Number(shippingConfig?.freeShippingThreshold) || 999)
                                             ? 'FREE Delivery (3–5 Days)'
                                             : `Delivery ₹${Number(shippingConfig?.shippingFee) || 50} (FREE ₹${Number(shippingConfig?.freeShippingThreshold) || 999}+) · 3–5 Days`}{' '}
                                         • COD Available
@@ -196,7 +213,7 @@ const SuvarnaprashanOfferModal = () => {
                                     className="w-full py-3.5 px-4 bg-gradient-to-r from-secondary to-[#c59e2b] text-primary font-black text-xs uppercase tracking-wider rounded-2xl hover:brightness-105 transition-all shadow-md active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <Zap size={15} className="fill-current shrink-0" />
-                                    <span>Buy Now @ ₹{SUVARNA_PRODUCT.price}</span>
+                                    <span>{text('popupBuyText')} @ ₹{popupProduct.price}</span>
                                 </button>
 
                                 <button
@@ -205,7 +222,7 @@ const SuvarnaprashanOfferModal = () => {
                                     className="w-full py-3.5 px-4 bg-primary text-white font-black text-xs uppercase tracking-wider rounded-2xl hover:bg-primary/95 transition-all shadow-md active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <ShoppingCart size={15} className="shrink-0" />
-                                    <span>Add to Cart</span>
+                                    <span>{text('popupCartText')}</span>
                                 </button>
                             </div>
 
@@ -215,7 +232,7 @@ const SuvarnaprashanOfferModal = () => {
                                     onClick={handleClose}
                                     className="text-xs text-gray-400 hover:text-gray-600 transition-colors cursor-pointer underline-offset-4 hover:underline"
                                 >
-                                    No thanks, continue browsing site
+                                    {text('popupDismissText')}
                                 </button>
                             </div>
                         </div>
